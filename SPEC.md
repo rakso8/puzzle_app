@@ -299,8 +299,11 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 - One chat per step: grill → `SPEC.md`; mockups (`design/mockups.html`, 2–3 directions, iPhone size, light + dark, sample data) → **Visual design** section; build stage; later stages = mockups first, then build.
 - `SPEC.md` is the source of truth; update it when decisions change.
-- Ask before committing, pushing, making the repo public or enabling Pages. **Pushing deploys straight to the phone.**
-- **Before pushing any change to the data layer, ask for a fresh backup export on the iPhone first.**
+- Ask before committing. **Every commit is pushed right away** (decided 2026-12-18). **Pushing deploys straight to the phone**, so only commit app changes after `npm run build` passes and the change is verified in the browser pane.
+- Exceptions that still need a stop and a question:
+  - **Data-layer changes:** before pushing, ask for a fresh backup export on the iPhone first.
+  - **One-time GitHub settings** (e.g. enabling Pages): ask once.
+- Commits use the GitHub account `rakso8` and its private email, never the LiU address (set in this repo's local git config).
 - A `CHANGELOG.md` entry with every commit.
 - Explain technical things plainly, with analogies; give a clear recommendation when asked.
 
