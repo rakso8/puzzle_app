@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku — design mockups (step 2)</title>
+<style>
+/* =========================================================
+   Page (gallery) chrome — not part of the app design
+   ========================================================= */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.82);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:14px 28px 12px}
+.ph-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-right:auto}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.ctl-group{display:flex;align-items:center;gap:8px;font-size:12px;color:#6e6e73}
+.pill{display:flex;background:rgba(118,118,128,.14);border-radius:9px;padding:2px}
+.pill button{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:500;color:#1d1d1f}
+.pill button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.intro{max-width:980px;padding:22px 28px 4px;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.dir-desc{margin:18px 28px 0;max-width:980px;background:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.dir-desc h2{font-size:22px;letter-spacing:-.015em;margin-bottom:6px}
+.dir-desc p{font-size:15px;line-height:1.5;color:#3a3a3c}
+.dir-desc ul{margin:10px 0 0 18px;font-size:14px;line-height:1.55;color:#3a3a3c}
+.swatches{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:6px;font-size:12px;color:#6e6e73;margin-right:10px}
+.sw i{width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18)}
+.gal{padding:10px 28px 80px}
+.shot{margin-top:34px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:900px;line-height:1.45}
+.phones{display:flex;flex-wrap:wrap;gap:34px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500}
+.cmp-row-h{font-size:13px;font-weight:600;color:#1d1d1f;margin:24px 0 10px}
+
+/* =========================================================
+   App design — shared structure. Each direction only sets
+   tokens (CSS variables) plus a few overrides further down.
+   ========================================================= */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--f-ui);flex:none;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);-webkit-font-smoothing:antialiased;margin:11px}
+.phone *{font-family:inherit}
+.phone,.pc{font-variant-numeric:lining-nums tabular-nums}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font:600 17px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;z-index:20;color:var(--text)}
+.sb-ic{display:flex;gap:6px;align-items:center}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:30;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column}
+.ic{display:block;flex:none}
+
+/* Large title */
+.lt{font-family:var(--f-title);font-size:var(--lt-size);font-weight:var(--lt-w);letter-spacing:var(--lt-track);line-height:1.1;padding:8px 20px 14px}
+.sec-h{font-size:13px;font-weight:var(--sech-w);text-transform:var(--sech-tt);letter-spacing:var(--sech-track);color:var(--text2);padding:22px 36px 8px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 36px 0}
+
+/* Cards / lists */
+.card{margin:0 16px;background:var(--card);border-radius:var(--card-r);box-shadow:var(--card-shadow);border:var(--card-border);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;position:relative;font-size:17px}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row-t{flex:1}
+.row-v{color:var(--text2)}
+.row-chk{width:20px;color:var(--accent)}
+.lvl{display:flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:2px;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+
+/* Segmented control */
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:var(--seg-r);background:var(--seg-track);border:var(--seg-border)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:calc(var(--seg-r) - 2px);color:var(--text)}
+.seg span.on{background:var(--seg-thumb);color:var(--seg-thumb-fg);box-shadow:var(--seg-shadow);font-weight:600}
+.seg-note{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 24px 0}
+
+/* Buttons */
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:var(--btn-r);border:0;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--btn-bg);color:var(--btn-fg)}
+.btn2{background:var(--btn2-bg);color:var(--btn2-fg)}
+
+/* Toggle switch */
+.tg{width:51px;height:31px;border-radius:16px;background:var(--tg-off);position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.06)}
+.tg.on{background:var(--tg-on)}
+.tg.on::after{left:22px}
+
+/* Tab bar — translucent material, content scrolls under it */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;justify-content:space-around;padding:7px 8px 0;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--tab-on)}
+
+/* Play home */
+.cont{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;background:var(--cont-bg);color:var(--cont-fg);border:var(--cont-border)}
+.cont-txt{flex:1}
+.eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--cont-sub)}
+.cont-title{font-size:20px;font-weight:600;margin-top:3px;letter-spacing:-.01em;font-family:var(--f-title)}
+.cont-sub{font-size:14px;color:var(--cont-sub);margin-top:2px;font-variant-numeric:tabular-nums}
+.cont-go{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--cont-btn);color:var(--cont-btn-fg);flex:none}
+.cont-go .ic{margin-left:3px}
+
+/* Game */
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 8px}
+.tb-back{display:flex;align-items:center;gap:2px;color:var(--accent-ui);font-size:17px;width:90px}
+.tb-title{font-size:16px;font-weight:600;font-family:var(--f-title);letter-spacing:-.005em}
+.tb-more{width:90px;display:flex;justify-content:flex-end;color:var(--accent-ui)}
+.tb-more span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.info{display:flex;align-items:center;justify-content:space-between;padding:4px 22px 0;height:50px}
+.inf{width:90px;font-size:12px;color:var(--text2)}
+.inf.r{text-align:right}
+.inf-v{font-size:17px;font-weight:600;color:var(--text);margin-top:1px;font-variant-numeric:tabular-nums}
+.inf-v.mis{color:var(--wrong)}
+.timer{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 12px;border-radius:99px;background:var(--chip);font-family:var(--f-timer);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text)}
+.timer .ic{color:var(--text2)}
+.spacer{flex:1}
+.board-wrap{padding:0 var(--board-side)}
+.board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:var(--box-gap);background:var(--grid-thick);padding:var(--board-pad);border-radius:var(--board-r);aspect-ratio:1;overflow:hidden;box-shadow:var(--board-shadow)}
+.box{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:var(--cell-gap);background:var(--grid-thin);border-radius:var(--box-r);overflow:hidden}
+.cell{background:var(--cell);display:flex;align-items:center;justify-content:center;position:relative;border-radius:var(--cell-r);min-width:0;min-height:0}
+.cell .n{font-family:var(--f-num);font-size:var(--num-size);line-height:1;color:var(--user);font-weight:var(--w-user)}
+.cell.given .n{color:var(--given);font-weight:var(--w-given)}
+.cell.peer{background:var(--peer)}
+.cell.same{background:var(--same)}
+.cell.clash{background:var(--clash-bg)}
+.cell.clash .n{color:var(--clash-fg)}
+.cell.sel{background:var(--sel)}
+.cell.sel .n{color:var(--sel-fg,var(--user))}
+.cell.sel.given .n{color:var(--sel-fg,var(--given))}
+.cell.hint .n{color:var(--hint)}
+.cell.hint::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--hint-dot)}
+.cell.wrong .n{color:var(--wrong)}
+.cell.sel.wrong .n{color:var(--wrong-on-sel,var(--wrong))}
+.notes{position:absolute;inset:2px 3px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:10px;line-height:1;color:var(--note);text-align:center;align-items:center;font-weight:500;font-family:var(--f-ui);font-variant-numeric:tabular-nums}
+.notes .hl{color:var(--note-hl);font-weight:800}
+.paused{aspect-ratio:1;border-radius:var(--board-r);background:var(--paused-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:var(--paused-border)}
+.pbtn{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--btn-bg);color:var(--btn-fg);margin-bottom:12px}
+.pbtn .ic{margin-left:4px}
+.p-t{font-size:22px;font-weight:600;font-family:var(--f-title)}
+.p-s{font-size:14px;color:var(--text2)}
+.ctrls{display:flex;justify-content:space-around;padding:0 18px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:11.5px;font-weight:500;color:var(--ctl-label);position:relative}
+.ctl .ib{width:var(--ctl-size);height:var(--ctl-size);display:grid;place-items:center;border-radius:50%;background:var(--ctl-bg);color:var(--ctl-ic)}
+.ctl.on .ib{background:var(--ctl-on-bg);color:var(--ctl-on-fg)}
+.ctl.on{color:var(--ctl-on-label)}
+.ctl .bdg{position:absolute;top:-3px;right:6px;font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:8px;background:var(--bdg-bg);color:var(--bdg-fg);letter-spacing:.02em}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:var(--key-gap);padding:14px var(--board-side) 0}
+.key{height:var(--key-h);display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:var(--key-r);background:var(--key-bg);box-shadow:var(--key-shadow);position:relative}
+.key b{font-family:var(--f-num);font-size:var(--key-fs);font-weight:var(--key-w);color:var(--key-fg);line-height:1}
+.key small{font-size:11px;color:var(--text2);margin-top:5px;font-variant-numeric:tabular-nums;font-family:var(--f-ui)}
+.key.gone{visibility:hidden}
+.dim{opacity:.28}
+.game-bottom{padding-bottom:46px}
+
+/* Win */
+.win{align-items:stretch;text-align:center}
+.win-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--win-ic-bg);color:var(--win-ic-fg)}
+.win-h{font-family:var(--f-title);font-size:34px;font-weight:var(--lt-w);letter-spacing:var(--lt-track)}
+.win-sub{font-size:15px;color:var(--text2);margin-top:4px}
+.win-time{font-family:var(--f-timer);font-size:64px;font-weight:var(--wt-w);letter-spacing:-.03em;margin-top:18px;font-variant-numeric:tabular-nums;line-height:1}
+.nb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--nb-bg);color:var(--nb-fg);font-size:14px;font-weight:650}
+.prev{font-size:13px;color:var(--text2);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:30px}
+.st{padding:14px 16px;text-align:left;position:relative}
+.st:nth-child(odd)::after{content:"";position:absolute;right:0;top:14px;bottom:14px;width:.5px;background:var(--sep)}
+.st:nth-child(n+3)::before{content:"";position:absolute;top:0;left:16px;right:16px;height:.5px;background:var(--sep)}
+.st-k{font-size:13px;color:var(--text2)}
+.st-v{font-size:22px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums;font-family:var(--f-timer)}
+.win-foot{font-size:12.5px;color:var(--text2);margin-top:10px}
+.win-btns{display:flex;flex-direction:column;gap:10px;padding-bottom:48px}
+
+/* Statistics list */
+.res{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;min-width:64px;text-align:center}
+.res.won{background:var(--won-bg);color:var(--won-fg)}
+.res.lost{background:var(--lost-bg);color:var(--lost-fg)}
+.res.gave{background:var(--gave-bg);color:var(--gave-fg)}
+.gm{flex:1;padding:10px 0}
+.gm-t{font-size:16px;font-weight:500}
+.gm-s{font-size:13px;color:var(--text2);margin-top:2px}
+.gm-time{font-size:16px;font-variant-numeric:tabular-nums;color:var(--text);font-family:var(--f-timer);margin-right:2px}
+
+/* Install first (Safari) */
+.inst{align-items:center;text-align:center;padding-left:28px;padding-right:28px}
+.appicon{width:88px;height:88px;border-radius:21px;background:var(--icon-bg);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(0,0,0,.08);margin:28px auto 18px;position:relative;overflow:hidden}
+.appicon .ig{width:58px;height:58px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.appicon .ig i{border-radius:3px;background:var(--icon-cell)}
+.appicon .ig i.a{background:var(--icon-accent)}
+.inst h1{font-family:var(--f-title);font-size:28px;font-weight:var(--lt-w);letter-spacing:var(--lt-track)}
+.inst p{font-size:15px;line-height:1.45;color:var(--text2);margin-top:8px}
+.steps{width:100%;margin:22px 0 0;text-align:left}
+.step{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:15px;line-height:1.35;position:relative}
+.step+.step::before{content:"";position:absolute;top:0;left:52px;right:0;height:.5px;background:var(--sep)}
+.step b{font-weight:600}
+.num{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--step-bg);color:var(--step-fg)}
+.step .ic{display:inline-block;vertical-align:-4px;color:var(--accent-ui)}
+.inst .why{font-size:13px;color:var(--text2);margin-top:14px;line-height:1.45}
+.saf{position:absolute;left:0;right:0;bottom:0;padding:8px 12px 34px;background:var(--saf-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--bar-edge);font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif}
+.saf-addr{height:44px;border-radius:13px;background:var(--saf-field);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:16px;color:var(--text)}
+.saf-addr .aa{font-size:15px;font-weight:600}
+.saf-tools{display:flex;justify-content:space-between;padding:10px 14px 0;color:#0A84FF}
+.saf-tools .off{opacity:.35}
+.saf-share{position:relative}
+.saf-share::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--accent-ui);animation:pulse 1.8s ease-out infinite}
+.saf-tip{position:absolute;bottom:128px;left:50%;transform:translateX(-50%);background:var(--tip-bg);color:var(--tip-fg);font-size:13px;font-weight:600;padding:7px 12px;border-radius:10px;white-space:nowrap}
+.saf-tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--tip-bg)}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.saf-share::before{animation:none;opacity:.6}}
+
+/* Wide PC preview */
+.pc{width:1180px;height:760px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--f-ui);box-shadow:0 0 0 1px rgba(0,0,0,.18),0 30px 70px -20px rgba(0,0,0,.4);position:relative;display:flex;flex-direction:column}
+.pc *{font-family:inherit}
+.wbar{height:34px;display:flex;align-items:center;justify-content:space-between;padding-left:14px;font-size:12px;color:var(--text2);flex:none}
+.wctl{display:flex}
+.wctl span{width:46px;height:34px;display:grid;place-items:center;font-size:13px}
+.pc-body{flex:1;display:flex;gap:56px;padding:10px 56px 40px;align-items:center}
+.pc-left{width:620px;flex:none}
+.pc-left .board{--num-size:38px}
+.pc-left .notes{font-size:14px}
+.pc-right{flex:1;display:flex;flex-direction:column;gap:26px}
+.pc-right .pad{grid-template-columns:repeat(3,1fr);gap:12px;padding:0}
+.pc-right .key{height:88px}
+.pc-right .key b{font-size:40px}
+.pc-right .ctrls{padding:0;justify-content:space-between}
+.pc-head{display:flex;align-items:center;justify-content:space-between}
+.pc-head .tb-title{font-size:24px}
+.kbd{font-size:12.5px;color:var(--text2);line-height:1.6}
+.kbd kbd{font:600 11px -apple-system,system-ui,"Segoe UI",sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+
+/* =========================================================
+   Direction A — "Paper": warm paper, book serif numbers,
+   classic fine grid, green ink, flat, no shadows
+   ========================================================= */
+.d-a{
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --f-num:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
+  --f-title:ui-serif,"New York","Iowan Old Style","Charter","Georgia",serif;
+  --f-timer:ui-serif,"New York","Iowan Old Style","Georgia",serif;
+  --lt-size:34px;--lt-w:600;--lt-track:-.015em;
+  --sech-w:600;--sech-tt:uppercase;--sech-track:.06em;
+  --card-r:14px;--card-shadow:none;
+  --seg-r:10px;--btn-r:12px;
+  --num-size:26px;--w-given:500;--w-user:400;
+  --board-side:14px;--board-pad:2px;--board-r:4px;--box-gap:2px;--cell-gap:1px;--cell-r:0;--box-r:0;--board-shadow:none;
+  --ctl-size:44px;--key-h:64px;--key-gap:2px;--key-r:12px;--key-fs:31px;--key-w:400;--key-shadow:none;--key-bg:transparent;
+  --wt-w:500;
+}
+.d-a.t-light{
+  --bg:#F6F3EC;--card:#FFFDF8;--surface:#FFFDF8;--chip:#EDE8DD;--text:#1F1D1A;--text2:#7D776C;--text3:#B4AD9F;--sep:#E2DCCF;
+  --accent:#2D6A4F;--accent-ui:#2D6A4F;--card-border:1px solid #E6E0D3;
+  --grid-thick:#4A453D;--grid-thin:#DCD5C7;--cell:#FFFDF8;--peer:#F2EDE2;--same:#DDEBE2;--sel:#BFDCCB;
+  --given:#1F1D1A;--user:#2D6A4F;--note:#8C8679;--note-hl:#2D6A4F;--wrong:#C2372C;--clash-bg:#F6D9D3;--clash-fg:#B5302A;--hint:#A8741C;--hint-dot:#C99A3E;
+  --seg-track:transparent;--seg-border:1px solid #DDD6C8;--seg-thumb:#2D6A4F;--seg-thumb-fg:#FFFDF8;--seg-shadow:none;
+  --btn-bg:#2D6A4F;--btn-fg:#FFFDF8;--btn2-bg:transparent;--btn2-fg:#2D6A4F;
+  --tg-on:#2D6A4F;--tg-off:#E3DDD0;
+  --bar:rgba(246,243,236,.84);--bar-edge:#DED8CA;--tab-on:#2D6A4F;--tab-off:#9A9486;
+  --cont-bg:#FFFDF8;--cont-fg:#1F1D1A;--cont-sub:#7D776C;--cont-btn:#2D6A4F;--cont-btn-fg:#FFFDF8;--cont-border:1px solid #E6E0D3;
+  --ctl-bg:transparent;--ctl-ic:#3B3732;--ctl-label:#6E685D;--ctl-on-bg:#DDEBE2;--ctl-on-fg:#2D6A4F;--ctl-on-label:#2D6A4F;--bdg-bg:#2D6A4F;--bdg-fg:#FFFDF8;
+  --key-fg:#1F1D1A;--paused-bg:#FFFDF8;--paused-border:1px solid #E2DCCF;
+  --win-ic-bg:#DDEBE2;--win-ic-fg:#2D6A4F;--nb-bg:#F4E7C8;--nb-fg:#7A5310;
+  --won-bg:#DDEBE2;--won-fg:#22573F;--lost-bg:#F6D9D3;--lost-fg:#A12E25;--gave-bg:#ECE7DC;--gave-fg:#6E685D;
+  --icon-bg:#FFFDF8;--icon-cell:#E8E2D5;--icon-accent:#2D6A4F;--step-bg:#2D6A4F;--step-fg:#FFFDF8;
+  --saf-bg:rgba(249,249,249,.92);--saf-field:rgba(118,118,128,.12);--tip-bg:#1F1D1A;--tip-fg:#FFFDF8;
+}
+.d-a.t-dark{
+  --bg:#191816;--card:#23211E;--surface:#23211E;--chip:#2D2B27;--text:#ECE8DF;--text2:#9C968A;--text3:#5F5A52;--sep:#36332E;
+  --accent:#86CBA6;--accent-ui:#86CBA6;--card-border:1px solid #302D29;
+  --grid-thick:#A9A295;--grid-thin:#3A3732;--cell:#1F1D1A;--peer:#292723;--same:#22392D;--sel:#2E5642;
+  --given:#ECE8DF;--user:#8FD4AF;--note:#8F897D;--note-hl:#9BE0BA;--wrong:#FF7B6B;--clash-bg:#4B2520;--clash-fg:#FF8B7C;--hint:#E3B35F;--hint-dot:#E3B35F;
+  --seg-track:transparent;--seg-border:1px solid #3A3732;--seg-thumb:#86CBA6;--seg-thumb-fg:#161513;--seg-shadow:none;
+  --btn-bg:#86CBA6;--btn-fg:#161513;--btn2-bg:transparent;--btn2-fg:#86CBA6;
+  --tg-on:#5FAE86;--tg-off:#3A3732;
+  --bar:rgba(25,24,22,.84);--bar-edge:#33302B;--tab-on:#86CBA6;--tab-off:#857F73;
+  --cont-bg:#23211E;--cont-fg:#ECE8DF;--cont-sub:#9C968A;--cont-btn:#86CBA6;--cont-btn-fg:#161513;--cont-border:1px solid #302D29;
+  --ctl-bg:transparent;--ctl-ic:#D9D4CA;--ctl-label:#9C968A;--ctl-on-bg:#22392D;--ctl-on-fg:#8FD4AF;--ctl-on-label:#8FD4AF;--bdg-bg:#86CBA6;--bdg-fg:#161513;
+  --key-fg:#ECE8DF;--paused-bg:#23211E;--paused-border:1px solid #36332E;
+  --win-ic-bg:#22392D;--win-ic-fg:#8FD4AF;--nb-bg:#3E321A;--nb-fg:#F0C878;
+  --won-bg:#22392D;--won-fg:#8FD4AF;--lost-bg:#4B2520;--lost-fg:#FF8B7C;--gave-bg:#2D2B27;--gave-fg:#9C968A;
+  --icon-bg:#23211E;--icon-cell:#3A3732;--icon-accent:#86CBA6;--step-bg:#86CBA6;--step-fg:#161513;
+  --saf-bg:rgba(30,30,30,.92);--saf-field:rgba(118,118,128,.24);--tip-bg:#ECE8DF;--tip-fg:#161513;
+}
+.d-a .card.list{border-radius:14px}
+.d-a .key small{margin-top:4px}
+
+/* =========================================================
+   Direction B — "Clear": feels like a built-in iPhone app.
+   System grays, white rounded cards, SF Pro, system blue
+   ========================================================= */
+.d-b{
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --f-title:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --f-timer:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --lt-size:34px;--lt-w:700;--lt-track:.005em;
+  --sech-w:400;--sech-tt:uppercase;--sech-track:.02em;
+  --card-r:12px;--card-border:0;
+  --seg-r:9px;--btn-r:14px;
+  --num-size:25px;--w-given:500;--w-user:500;
+  --board-side:12px;--board-pad:0;--board-r:14px;--box-gap:2px;--cell-gap:1px;--cell-r:0;--box-r:0;
+  --ctl-size:46px;--key-h:62px;--key-gap:5px;--key-r:11px;--key-fs:28px;--key-w:500;
+  --wt-w:700;
+}
+.d-b.t-light{
+  --bg:#F2F2F7;--card:#FFFFFF;--surface:#FFFFFF;--chip:#E4E4EA;--text:#000000;--text2:#8A8A8E;--text3:#C4C4C7;--sep:#DCDCE0;
+  --accent:#007AFF;--accent-ui:#007AFF;--card-shadow:none;
+  --grid-thick:#A5A5AD;--grid-thin:#E3E3E8;--cell:#FFFFFF;--peer:#EBF3FF;--same:#CFE3FF;--sel:#A9CDFF;--board-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px -6px rgba(0,0,0,.12);
+  --given:#000000;--user:#007AFF;--note:#8E8E93;--note-hl:#007AFF;--wrong:#FF3B30;--clash-bg:#FFE0DD;--clash-fg:#E5281C;--hint:#AF52DE;--hint-dot:#AF52DE;
+  --seg-track:rgba(118,118,128,.12);--seg-border:0;--seg-thumb:#FFFFFF;--seg-thumb-fg:#000;--seg-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);
+  --btn-bg:#007AFF;--btn-fg:#FFFFFF;--btn2-bg:rgba(0,122,255,.1);--btn2-fg:#007AFF;
+  --tg-on:#34C759;--tg-off:#E9E9EA;
+  --bar:rgba(249,249,249,.86);--bar-edge:rgba(0,0,0,.16);--tab-on:#007AFF;--tab-off:#999999;
+  --cont-bg:#FFFFFF;--cont-fg:#000;--cont-sub:#8A8A8E;--cont-btn:#007AFF;--cont-btn-fg:#fff;--cont-border:0;
+  --ctl-bg:transparent;--ctl-ic:#007AFF;--ctl-label:#3C3C43;--ctl-on-bg:#007AFF;--ctl-on-fg:#FFFFFF;--ctl-on-label:#007AFF;--bdg-bg:#FF9500;--bdg-fg:#fff;
+  --key-bg:#FFFFFF;--key-fg:#000;--key-shadow:0 1px 0 rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04);--paused-bg:#FFFFFF;--paused-border:0;
+  --win-ic-bg:#34C759;--win-ic-fg:#fff;--nb-bg:#FFF2D6;--nb-fg:#A05A00;
+  --won-bg:#E3F7E8;--won-fg:#248A3D;--lost-bg:#FFE5E3;--lost-fg:#D70015;--gave-bg:#EEEEF0;--gave-fg:#6C6C70;
+  --icon-bg:linear-gradient(160deg,#3D9BFF,#0064E0);--icon-cell:rgba(255,255,255,.28);--icon-accent:#FFFFFF;--step-bg:#007AFF;--step-fg:#fff;
+  --saf-bg:rgba(249,249,249,.92);--saf-field:rgba(118,118,128,.12);--tip-bg:#007AFF;--tip-fg:#fff;
+}
+.d-b.t-dark{
+  --bg:#000000;--card:#1C1C1E;--surface:#1C1C1E;--chip:#2C2C2E;--text:#FFFFFF;--text2:#8D8D93;--text3:#48484A;--sep:#38383A;
+  --accent:#0A84FF;--accent-ui:#0A84FF;--card-shadow:none;
+  --grid-thick:#5E5E63;--grid-thin:#323234;--cell:#1C1C1E;--peer:#16243A;--same:#1B3B66;--sel:#1E5298;--board-shadow:none;
+  --given:#FFFFFF;--user:#4AA3FF;--note:#98989F;--note-hl:#5AB0FF;--wrong:#FF453A;--clash-bg:#4A1916;--clash-fg:#FF6B61;--hint:#C77DFF;--hint-dot:#BF5AF2;
+  --seg-track:rgba(118,118,128,.24);--seg-border:0;--seg-thumb:#636366;--seg-thumb-fg:#fff;--seg-shadow:0 3px 8px rgba(0,0,0,.3);
+  --btn-bg:#0A84FF;--btn-fg:#FFFFFF;--btn2-bg:rgba(10,132,255,.18);--btn2-fg:#3B9BFF;
+  --tg-on:#30D158;--tg-off:#39393D;
+  --bar:rgba(22,22,22,.82);--bar-edge:rgba(255,255,255,.12);--tab-on:#0A84FF;--tab-off:#8D8D93;
+  --cont-bg:#1C1C1E;--cont-fg:#fff;--cont-sub:#8D8D93;--cont-btn:#0A84FF;--cont-btn-fg:#fff;--cont-border:0;
+  --ctl-bg:transparent;--ctl-ic:#0A84FF;--ctl-label:#D1D1D6;--ctl-on-bg:#0A84FF;--ctl-on-fg:#FFFFFF;--ctl-on-label:#3B9BFF;--bdg-bg:#FF9F0A;--bdg-fg:#000;
+  --key-bg:#1C1C1E;--key-fg:#fff;--key-shadow:none;--paused-bg:#1C1C1E;--paused-border:0;
+  --win-ic-bg:#30D158;--win-ic-fg:#000;--nb-bg:#3A2A0B;--nb-fg:#FFC85C;
+  --won-bg:#0F3519;--won-fg:#30D158;--lost-bg:#3F1311;--lost-fg:#FF6961;--gave-bg:#2C2C2E;--gave-fg:#AEAEB2;
+  --icon-bg:linear-gradient(160deg,#3D9BFF,#0064E0);--icon-cell:rgba(255,255,255,.28);--icon-accent:#FFFFFF;--step-bg:#0A84FF;--step-fg:#fff;
+  --saf-bg:rgba(30,30,30,.92);--saf-field:rgba(118,118,128,.24);--tip-bg:#0A84FF;--tip-fg:#fff;
+}
+.d-b .key small{position:absolute;top:5px;right:6px;margin:0;font-size:10px}
+.d-b .key b{margin-top:4px}
+
+/* =========================================================
+   Direction C — "Graphite": black & white, one orange accent,
+   no grid lines (soft tiles, boxes separated by space),
+   light thin numbers, selected cell turns solid
+   ========================================================= */
+.d-c{
+  --f-ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;
+  --f-num:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --f-title:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --f-timer:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI",sans-serif;
+  --lt-size:32px;--lt-w:600;--lt-track:-.025em;
+  --sech-w:600;--sech-tt:none;--sech-track:0;
+  --card-r:20px;--card-shadow:none;--card-border:0;
+  --seg-r:99px;--btn-r:99px;
+  --num-size:24px;--w-given:600;--w-user:300;
+  --board-side:14px;--board-pad:0;--board-r:0;--box-gap:7px;--cell-gap:3px;--cell-r:8px;--box-r:0;--board-shadow:none;
+  --ctl-size:52px;--key-h:66px;--key-gap:5px;--key-r:99px;--key-fs:27px;--key-w:300;
+  --wt-w:300;
+}
+.d-c.t-light{
+  --bg:#FFFFFF;--card:#F5F5F5;--surface:#F5F5F5;--chip:#F2F2F2;--text:#0A0A0A;--text2:#8C8C8C;--text3:#C2C2C2;--sep:#EBEBEB;
+  --accent:#FF6A00;--accent-ui:#0A0A0A;
+  --grid-thick:transparent;--grid-thin:transparent;--cell:#F4F4F4;--peer:#E8E8E8;--same:#D6D6D6;--sel:#0A0A0A;--sel-fg:#FFFFFF;--wrong-on-sel:#FF8A80;
+  --given:#0A0A0A;--user:#5F5F5F;--note:#9A9A9A;--note-hl:#FF6A00;--wrong:#E5342B;--clash-bg:#FCE0DE;--clash-fg:#D42D24;--hint:#9A9A9A;--hint-dot:#FF6A00;
+  --seg-track:#F2F2F2;--seg-border:0;--seg-thumb:#0A0A0A;--seg-thumb-fg:#FFFFFF;--seg-shadow:none;
+  --btn-bg:#0A0A0A;--btn-fg:#FFFFFF;--btn2-bg:#F2F2F2;--btn2-fg:#0A0A0A;
+  --tg-on:#FF6A00;--tg-off:#E6E6E6;
+  --bar:rgba(255,255,255,.86);--bar-edge:rgba(0,0,0,.06);--tab-on:#0A0A0A;--tab-off:#ABABAB;
+  --cont-bg:#0A0A0A;--cont-fg:#FFFFFF;--cont-sub:#9A9A9A;--cont-btn:#FF6A00;--cont-btn-fg:#FFFFFF;--cont-border:0;
+  --ctl-bg:#F2F2F2;--ctl-ic:#0A0A0A;--ctl-label:#7A7A7A;--ctl-on-bg:#0A0A0A;--ctl-on-fg:#FFFFFF;--ctl-on-label:#0A0A0A;--bdg-bg:#FF6A00;--bdg-fg:#fff;
+  --key-bg:#F4F4F4;--key-fg:#0A0A0A;--key-shadow:none;--paused-bg:#F4F4F4;--paused-border:0;
+  --win-ic-bg:#0A0A0A;--win-ic-fg:#fff;--nb-bg:#FFF0E5;--nb-fg:#D45500;
+  --won-bg:#0A0A0A;--won-fg:#FFFFFF;--lost-bg:#FCE0DE;--lost-fg:#C42A21;--gave-bg:#F0F0F0;--gave-fg:#7A7A7A;
+  --icon-bg:#0A0A0A;--icon-cell:#2E2E2E;--icon-accent:#FF6A00;--step-bg:#0A0A0A;--step-fg:#fff;
+  --saf-bg:rgba(249,249,249,.92);--saf-field:rgba(118,118,128,.12);--tip-bg:#0A0A0A;--tip-fg:#fff;
+}
+.d-c.t-dark{
+  --bg:#000000;--card:#121212;--surface:#121212;--chip:#1A1A1A;--text:#F5F5F5;--text2:#8A8A8A;--text3:#4A4A4A;--sep:#1F1F1F;
+  --accent:#FF8A33;--accent-ui:#F5F5F5;
+  --grid-thick:transparent;--grid-thin:transparent;--cell:#141414;--peer:#1D1D1D;--same:#303030;--sel:#F5F5F5;--sel-fg:#000000;--wrong-on-sel:#D42D24;
+  --given:#F5F5F5;--user:#A6A6A6;--note:#6E6E6E;--note-hl:#FF8A33;--wrong:#FF5A4F;--clash-bg:#3D1714;--clash-fg:#FF6E64;--hint:#7A7A7A;--hint-dot:#FF8A33;
+  --seg-track:#1A1A1A;--seg-border:0;--seg-thumb:#F5F5F5;--seg-thumb-fg:#000;--seg-shadow:none;
+  --btn-bg:#F5F5F5;--btn-fg:#000000;--btn2-bg:#1A1A1A;--btn2-fg:#F5F5F5;
+  --tg-on:#FF8A33;--tg-off:#2A2A2A;
+  --bar:rgba(0,0,0,.82);--bar-edge:rgba(255,255,255,.08);--tab-on:#F5F5F5;--tab-off:#5E5E5E;
+  --cont-bg:#F5F5F5;--cont-fg:#000;--cont-sub:#6E6E6E;--cont-btn:#FF8A33;--cont-btn-fg:#000;--cont-border:0;
+  --ctl-bg:#1A1A1A;--ctl-ic:#F5F5F5;--ctl-label:#8A8A8A;--ctl-on-bg:#F5F5F5;--ctl-on-fg:#000;--ctl-on-label:#F5F5F5;--bdg-bg:#FF8A33;--bdg-fg:#000;
+  --key-bg:#141414;--key-fg:#F5F5F5;--key-shadow:none;--paused-bg:#121212;--paused-border:0;
+  --win-ic-bg:#F5F5F5;--win-ic-fg:#000;--nb-bg:#3A1F0A;--nb-fg:#FF9F57;
+  --won-bg:#F5F5F5;--won-fg:#000;--lost-bg:#3D1714;--lost-fg:#FF6E64;--gave-bg:#1F1F1F;--gave-fg:#8A8A8A;
+  --icon-bg:#0A0A0A;--icon-cell:#2E2E2E;--icon-accent:#FF8A33;--step-bg:#F5F5F5;--step-fg:#000;
+  --saf-bg:rgba(30,30,30,.92);--saf-field:rgba(118,118,128,.24);--tip-bg:#F5F5F5;--tip-fg:#000;
+}
+.d-c .row+.row::before{display:none}
+.d-c .card.list{background:transparent;margin:0 10px}
+.d-c .card.list .row{border-radius:14px;padding:0 16px}
+.d-c .card.list .row.on{background:var(--card)}
+.d-c .row-chk{color:var(--accent)}
+.d-c .tab.on::after{content:"";position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.d-c .key small{color:var(--text3);font-size:10.5px}
+.d-c .sec-h{font-size:20px;color:var(--text);letter-spacing:-.015em;padding:26px 20px 10px}
+.d-c .sec-f{padding-left:20px}
+.d-c .timer{background:transparent;font-weight:300;font-size:22px;letter-spacing:-.01em}
+.d-c .tb-more span{background:var(--chip)}
+.d-c .stats .st::before,.d-c .stats .st::after{display:none}
+.d-c .lvl i{border-radius:50%}
+.d-c .st-v{font-weight:300;font-size:26px}
+.d-c .cont{border-radius:24px}
+.d-c .eyebrow{color:var(--accent)}
+.d-c .steps.card{background:transparent}
+.d-c .step+.step::before{display:none}
+.d-c .gm-time{font-weight:300}
+
+/* =========================================================
+   Direction D — "Mix": C's graphite style (black & white,
+   one orange accent, thin numbers, solid selected cell)
+   + B's board (fine grid lines on a rounded card)
+   + A's warm paper background
+   (phones get both classes "d-c d-d"; D overrides C's tokens)
+   ========================================================= */
+.d-d{--board-side:12px;--board-pad:0;--board-r:14px;--box-gap:2px;--cell-gap:1px;--cell-r:0;--box-r:0;--num-size:25px}
+.d-d.t-light{
+  --bg:#F6F3EC;--card:#FFFDF8;--surface:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;
+  --accent:#FF6A00;--accent-ui:#141311;
+  --grid-thick:#A9A396;--grid-thin:#E8E3D8;--cell:#FFFDF8;--peer:#F3EEE4;--same:#FCDCC0;--sel:#141311;--sel-fg:#FFFDF8;--wrong-on-sel:#FF8A80;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);
+  --given:#141311;--user:#5E5A53;--note:#9A9488;--note-hl:#E85F00;--wrong:#E0362C;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;--hint:#9A9488;--hint-dot:#FF6A00;
+  --seg-track:#ECE7DC;--seg-border:0;--seg-thumb:#141311;--seg-thumb-fg:#FFFDF8;--seg-shadow:none;
+  --btn-bg:#141311;--btn-fg:#FFFDF8;--btn2-bg:#ECE7DC;--btn2-fg:#141311;
+  --tg-on:#FF6A00;--tg-off:#E3DDD0;
+  --bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-on:#141311;--tab-off:#A39D90;
+  --cont-bg:#141311;--cont-fg:#FFFDF8;--cont-sub:#9C968A;--cont-btn:#FF6A00;--cont-btn-fg:#FFFFFF;--cont-border:0;
+  --ctl-bg:#ECE7DC;--ctl-ic:#141311;--ctl-label:#7D776C;--ctl-on-bg:#141311;--ctl-on-fg:#FFFDF8;--ctl-on-label:#141311;--bdg-bg:#FF6A00;--bdg-fg:#FFFFFF;
+  --key-bg:#FFFDF8;--key-fg:#141311;--key-shadow:0 1px 0 rgba(60,50,30,.07),0 1px 3px rgba(60,50,30,.04);--paused-bg:#FFFDF8;--paused-border:0;
+  --win-ic-bg:#141311;--win-ic-fg:#FFFDF8;--nb-bg:#FFEBDA;--nb-fg:#C24C00;
+  --won-bg:#141311;--won-fg:#FFFDF8;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--gave-bg:#ECE7DC;--gave-fg:#7D776C;
+  --icon-bg:#141311;--icon-cell:#34312C;--icon-accent:#FF6A00;--step-bg:#141311;--step-fg:#FFFDF8;
+  --saf-bg:rgba(249,249,249,.92);--saf-field:rgba(118,118,128,.12);--tip-bg:#141311;--tip-fg:#FFFFFF;
+}
+.d-d.t-dark{
+  --bg:#191816;--card:#23211E;--surface:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;
+  --accent:#FF8A33;--accent-ui:#F2EEE6;
+  --grid-thick:#6A655C;--grid-thin:#34312C;--cell:#211F1C;--peer:#2A2824;--same:#4E2F16;--sel:#F2EEE6;--sel-fg:#141311;--wrong-on-sel:#D42D24;
+  --board-shadow:none;
+  --given:#F2EEE6;--user:#ABA597;--note:#807A6F;--note-hl:#FF8A33;--wrong:#FF5A4F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;--hint:#807A6F;--hint-dot:#FF8A33;
+  --seg-track:#2D2B27;--seg-border:0;--seg-thumb:#F2EEE6;--seg-thumb-fg:#141311;--seg-shadow:none;
+  --btn-bg:#F2EEE6;--btn-fg:#141311;--btn2-bg:#2D2B27;--btn2-fg:#F2EEE6;
+  --tg-on:#FF8A33;--tg-off:#3A3732;
+  --bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-on:#F2EEE6;--tab-off:#6E695F;
+  --cont-bg:#F2EEE6;--cont-fg:#141311;--cont-sub:#7D776C;--cont-btn:#FF8A33;--cont-btn-fg:#141311;--cont-border:0;
+  --ctl-bg:#2D2B27;--ctl-ic:#F2EEE6;--ctl-label:#9C968A;--ctl-on-bg:#F2EEE6;--ctl-on-fg:#141311;--ctl-on-label:#F2EEE6;--bdg-bg:#FF8A33;--bdg-fg:#141311;
+  --key-bg:#23211E;--key-fg:#F2EEE6;--key-shadow:none;--paused-bg:#23211E;--paused-border:0;
+  --win-ic-bg:#F2EEE6;--win-ic-fg:#141311;--nb-bg:#3E2612;--nb-fg:#FFA05C;
+  --won-bg:#F2EEE6;--won-fg:#141311;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--gave-bg:#2D2B27;--gave-fg:#9C968A;
+  --icon-bg:#141311;--icon-cell:#34312C;--icon-accent:#FF8A33;--step-bg:#F2EEE6;--step-fg:#141311;
+  --saf-bg:rgba(30,30,30,.92);--saf-field:rgba(118,118,128,.24);--tip-bg:#F2EEE6;--tip-fg:#141311;
+}
+</style>
+</head>
+<body>
+
+<header class="ph">
+  <div class="ph-row">
+    <h1>Sudoku — style directions <small>Step 2 · mockups only, sample data</small></h1>
+    <div class="ctl-group">Direction
+      <div class="pill" id="dirPick">
+        <button data-v="a">A · Paper</button><button data-v="b">B · Clear</button><button data-v="c">C · Graphite</button><button data-v="d">D · Mix (chosen)</button><button data-v="cmp">Compare all</button>
+      </div>
+    </div>
+    <div class="ctl-group">Theme
+      <div class="pill" id="themePick"><button data-v="both">Light + dark</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
+    </div>
+    <div class="ctl-group">Size
+      <div class="pill" id="zoomPick"><button data-v="0.5">50%</button><button data-v="0.65">65%</button><button data-v="0.8">80%</button><button data-v="1">100%</button></div>
+    </div>
+  </div>
+</header>
+
+<div class="intro">
+  <b>Chosen: D · Mix</b> (2026-12-18, described in SPEC.md §12). The other looks are kept for reference. All four are calm and minimal; they differ in <b>colour</b>, <b>type</b>, <b>how the grid is drawn</b> and <b>how surfaces look</b>.
+  Every screen is shown at real iPhone size (393 × 852) in light and dark. On Windows the fonts are stand-ins (Segoe UI, Georgia); on the iPhone you will see Apple's own fonts (SF Pro and New York).
+</div>
+
+<div id="desc"></div>
+<main class="gal" id="gal"></main>
+
+<script>
+/* ---------- sample puzzle (givens + solution) ---------- */
+const G = "530070000600195000098000060800060003400803001700020006060000280000419005000080079";
+const S = "534678912672195348198342567859761423426853791713924856961537284287419635345286179";
+
+/* ---------- icons (24×24, stroke) ---------- */
+const P = {
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  erase:'<path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"/><path d="m17 9-6 6"/><path d="m11 9 6 6"/>',
+  pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z"/>',
+  pause:'<rect x="6" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/>',
+  play:'<path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.2-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6Z" fill="currentColor" stroke="none"/>',
+  more:'<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  grid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  share:'<path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/>',
+  plusSq:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" fill="currentColor" stroke="none"/>',
+  bmark:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  tabs:'<rect x="7.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M4 16.5V6a2 2 0 0 1 2-2h10.5"/>',
+  reload:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>'
+};
+const ic = (n, s=22, w=1.8) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+
+const statusBar = () => `<div class="sb"><span>9:41</span><span class="sb-ic">
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+  <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.3c2.3 0 4.4.9 6 2.4l1.1-1.2A10.2 10.2 0 0 0 8 .6C5.3.6 2.8 1.6.9 3.5L2 4.7a8.6 8.6 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.1-1.2A6.9 6.9 0 0 0 8 4c-1.8 0-3.5.7-4.7 1.9l1.1 1.2c1-.9 2.2-1.4 3.6-1.4Zm0 3.3c-.6 0-1.2.2-1.6.6L8 11.4l1.6-1.8c-.4-.4-1-.6-1.6-.6Z"/></svg>
+  <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".38"/><rect x="2" y="2" width="20" height="9" rx="2.4" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" opacity=".4"/></svg>
+</span></div><div class="island"></div>`;
+
+const tabBar = (on) => `<nav class="tabbar">${[
+  ['play','grid','Play'],['learn','book','Learn'],['stats','chart','Statistics'],['settings','gear','Settings']
+].map(([k,i,l]) => `<div class="tab ${k===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+
+const dcls = d => d==='d' ? 'd-c d-d' : 'd-'+d;
+const phone = (dir, theme, inner) => `<div class="phone ${dcls(dir)} t-${theme}">${statusBar()}${inner}<div class="hi"></div></div>`;
+
+/* ---------- board model ---------- */
+const box3 = i => Math.floor((i/9|0)/3)*3 + Math.floor((i%9)/3);
+const isPeer = (a,b) => (a/9|0)===(b/9|0) || a%9===b%9 || box3(a)===box3(b);
+function cands(v, i){
+  const used = new Set();
+  for (let j=0;j<81;j++) if (j!==i && isPeer(i,j) && v[j]) used.add(v[j]);
+  return [1,2,3,4,5,6,7,8,9].filter(d => !used.has(d));
+}
+function build(st){
+  const v = [...G].map(Number), kind = v.map(d => d ? 'given' : '');
+  for (const [i,d] of Object.entries(st.user||{})) { v[i]=d; kind[i]='user'; }
+  for (const [i,d] of Object.entries(st.hinted||{})) { v[i]=d; kind[i]='hint'; }
+  const sel = st.sel, sv = v[sel];
+  const clash = new Set();
+  if (st.mode==='paper') for (let i=0;i<81;i++) if (kind[i]==='user')
+    for (let j=0;j<81;j++) if (j!==i && kind[j]==='given' && v[j]===v[i] && isPeer(i,j)) clash.add(j);
+  const cells = v.map((d,i) => {
+    const c = [kind[i]];
+    if (i===sel) c.push('sel');
+    else if (d && d===sv) c.push('same');
+    else if (isPeer(i,sel)) c.push('peer');
+    if (st.mode==='standard' && kind[i]==='user' && d !== +S[i]) c.push('wrong');
+    if (clash.has(i)) c.push('clash');
+    let notes = null;
+    if (!d && st.notes && st.notes.includes(i)) notes = cands(v,i);
+    return {d, cls:c.join(' '), notes};
+  });
+  const left = [0,1,2,3,4,5,6,7,8,9].map(n => 9 - v.filter(x => x===n).length);
+  return {cells, left, sv};
+}
+function board(st){
+  const {cells, sv} = build(st);
+  let h = '<div class="board">';
+  for (let b=0;b<9;b++){
+    h += '<div class="box">';
+    for (let k=0;k<9;k++){
+      const i = (Math.floor(b/3)*3 + Math.floor(k/3))*9 + (b%3)*3 + k%3, c = cells[i];
+      h += `<div class="cell ${c.cls}">` + (c.d ? `<span class="n">${c.d}</span>` :
+        c.notes ? `<div class="notes">${[1,2,3,4,5,6,7,8,9].map(n => `<span class="${n===sv?'hl':''}">${c.notes.includes(n)?n:''}</span>`).join('')}</div>` : '') + '</div>';
+    }
+    h += '</div>';
+  }
+  return h + '</div>';
+}
+const pad = (st) => { const {left} = build(st);
+  return `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n => left[n] <= 0 ? '<div class="key gone"></div>' :
+    `<div class="key"><b>${n}</b><small>${left[n]}</small></div>`).join('')}</div>`; };
+const ctrls = (st) => `<div class="ctrls">
+  <div class="ctl"><span class="ib">${ic('undo',22)}</span>Undo</div>
+  <div class="ctl"><span class="ib">${ic('erase',22)}</span>Erase</div>
+  <div class="ctl ${st.notesOn?'on':''}"><span class="ib">${ic('pencil',22)}</span>Notes${st.notesOn?'<span class="bdg">ON</span>':''}</div>
+  <div class="ctl"><span class="ib">${ic('bulb',22)}</span>Hint</div></div>`;
+
+/* ---------- sample states ---------- */
+const PAPER = { mode:'paper', title:'Expert · Paper', time:'12:04', hints:0, sel:40, notesOn:true,
+  user:{2:8, 6:9, 10:7, 11:2, 28:5, 29:9, 37:2, 40:5, 43:9, 48:9, 54:9, 56:1, 64:8, 72:3},
+  notes:[3,5,7,8,18,21,22,23,26,30,32,33,34,46,47,57,58,59,62,73,74,75,76] };
+const STANDARD = { mode:'standard', title:'Hard · Standard', time:'07:31', hints:1, mistakes:2, sel:29,
+  user:{2:4, 6:9, 10:7, 11:2, 28:5, 37:2, 40:5, 64:8, 72:3, 29:1}, hinted:{18:1},
+  notes:[3,5,7,8,21,22,23,57,58,59,61] };
+
+/* ---------- screens ---------- */
+function scrPlay(){
+  const diffs = ['Easy','Medium','Hard','Expert','Master','Extreme'], sel = 3;
+  return `<div class="scr" style="padding-bottom:84px">
+    <h1 class="lt">Play</h1>
+    <div class="card cont">
+      <div class="cont-txt"><div class="eyebrow">Continue</div><div class="cont-title">Expert · Paper</div><div class="cont-sub">12:04 · 47 of 81 cells filled</div></div>
+      <div class="cont-go">${ic('play',20)}</div>
+    </div>
+    <div class="sec-h">New game</div>
+    <div class="card list">${diffs.map((d,i) => `<div class="row ${i===sel?'on':''}"><span class="row-t">${d}</span><span class="lvl">${[0,1,2,3,4,5].map(k => `<i class="${k<=i?'f':''}"></i>`).join('')}</span><span class="row-chk">${i===sel?ic('check',19,2.2):''}</span></div>`).join('')}</div>
+    <div style="height:16px"></div>
+    <div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+    <div class="seg-note">Paper: no help, just like on paper. Only clashes with the starting numbers are shown.</div>
+    <div class="spacer"></div>
+    <button class="btn">Start Expert game</button>
+    <div style="height:18px"></div>
+  </div>${tabBar('play')}`;
+}
+function scrGame(st, paused=false){
+  return `<div class="scr game-bottom">
+    <div class="topbar"><span class="tb-back">${ic('chev',24,2.2)}<span>Play</span></span><span class="tb-title">${st.title}</span><span class="tb-more"><span>${ic('more',20)}</span></span></div>
+    <div class="info">
+      <div class="inf"><div>Hints</div><div class="inf-v">${st.hints}</div></div>
+      <div class="timer">${paused ? ic('play',13) : ic('pause',13)}<span>${st.time}</span></div>
+      <div class="inf r">${st.mode==='standard' ? `<div>Mistakes</div><div class="inf-v mis">${st.mistakes}/3</div>` : ''}</div>
+    </div>
+    <div class="spacer" style="flex:.45"></div>
+    <div class="board-wrap">${paused ? `<div class="paused"><div class="pbtn">${ic('play',30)}</div><div class="p-t">Paused</div><div class="p-s">${st.title} · ${st.time}</div></div>` : board(st)}</div>
+    <div class="spacer"></div>
+    <div class="${paused?'dim':''}">${ctrls(st)}${pad(st)}</div>
+  </div>`;
+}
+function scrWin(){
+  return `<div class="scr win">
+    <div class="spacer"></div>
+    <div class="win-ic">${ic('check',32,2.4)}</div>
+    <h1 class="win-h">Solved</h1>
+    <div class="win-sub">Expert · Standard</div>
+    <div class="win-time">12:47</div>
+    <div><span class="nb">${ic('star',15)}New best time!</span></div>
+    <div class="prev">Previous best 13:05</div>
+    <div class="card stats">
+      <div class="st"><div class="st-k">Average time</div><div class="st-v">15:20</div></div>
+      <div class="st"><div class="st-k">Win streak</div><div class="st-v">4</div></div>
+      <div class="st"><div class="st-k">Hints used</div><div class="st-v">1</div></div>
+      <div class="st"><div class="st-k">Mistakes</div><div class="st-v">1 / 3</div></div>
+    </div>
+    <div class="win-foot">Average and streak count Expert · Standard games.</div>
+    <div class="spacer"></div>
+    <div class="win-btns"><button class="btn">New game</button><button class="btn2">Home</button></div>
+  </div>`;
+}
+function scrSettings(){
+  const tg = (l,on=true) => `<div class="row"><span class="row-t">${l}</span><span class="tg ${on?'on':''}"></span></div>`;
+  return `<div class="scr" style="padding-bottom:84px">
+    <h1 class="lt">Settings</h1>
+    <div class="sec-h">Game</div>
+    <div class="card">${tg('Highlight same numbers')}${tg('Auto-remove notes')}${tg('Show timer')}</div>
+    <div class="sec-f">Auto-remove notes: placing a 5 removes the 5-notes from its row, column and box. With the timer hidden, your time is still recorded.</div>
+    <div class="sec-h">Appearance</div>
+    <div class="card"><div class="row"><span class="row-t">Theme</span></div><div style="padding:0 0 14px"><div class="seg"><span class="on">Follow phone</span><span>Light</span><span>Dark</span></div></div></div>
+    <div class="sec-h">About</div>
+    <div class="card"><div class="row"><span class="row-t">Version</span><span class="row-v">1.0</span></div><div class="row"><span class="row-t">Your data</span><span class="row-v">Stays on this device</span></div></div>
+  </div>${tabBar('settings')}`;
+}
+function scrStats(){
+  const G2 = [
+    ['Today', [['Expert','Paper','21:14','14:52','won'],['Hard','Standard','19:02','09:13','lost']]],
+    ['Yesterday', [['Hard','Paper','22:40','10:47','won'],['Medium','Standard','18:15','06:58','won'],['Expert','Paper','12:30','22:31','gave']]],
+    ['Tue 15 Dec', [['Medium','Paper','21:50','07:20','won'],['Easy','Standard','20:05','04:05','won'],['Master','Paper','08:12','31:09','gave']]]
+  ];
+  const lbl = {won:'Won', lost:'Lost', gave:'Gave up'};
+  return `<div class="scr" style="padding-bottom:84px;overflow:hidden">
+    <h1 class="lt">Statistics</h1>
+    <div class="sec-f" style="padding-top:0;margin-top:-6px">Finished games · 8</div>
+    ${G2.map(([day, rows]) => `<div class="sec-h">${day}</div><div class="card">${rows.map(([d,m,at,t,r]) =>
+      `<div class="row"><div class="gm"><div class="gm-t">${d} · ${m}</div><div class="gm-s">${at}</div></div><span class="gm-time">${t}</span><span class="res ${r}">${lbl[r]}</span></div>`).join('')}</div>`).join('')}
+  </div>${tabBar('stats')}`;
+}
+function scrInstall(){
+  const cells = [0,1,2,3,4,5,6,7,8].map(k => `<i class="${k===4?'a':''}"></i>`).join('');
+  return `<div class="scr inst">
+    <div class="appicon"><div class="ig">${cells}</div></div>
+    <h1>Install Sudoku</h1>
+    <p>Sudoku runs as an app from your Home Screen. Your games are saved there, so add it before you play.</p>
+    <div class="card steps">
+      <div class="step"><span class="num">1</span><span>Tap <b>Share</b> ${ic('share',18)} in the bar below.</span></div>
+      <div class="step"><span class="num">2</span><span>Scroll down and tap <b>Add to Home Screen</b> ${ic('plusSq',18)}</span></div>
+      <div class="step"><span class="num">3</span><span>Keep <b>Open as Web App</b> on, then tap <b>Add</b>.</span></div>
+      <div class="step"><span class="num">4</span><span>Open <b>Sudoku</b> from your Home Screen.</span></div>
+    </div>
+    <div class="why">Games played here in Safari would be saved in a different place, so this page doesn't let you play.</div>
+  </div>
+  <div class="saf">
+    <div class="saf-addr"><span class="aa">aA</span><span>rakso8.github.io</span><span style="color:var(--text2)">${ic('reload',17)}</span></div>
+    <div class="saf-tools"><span>${ic('chev',26)}</span><span class="off">${ic('chevR',26)}</span><span class="saf-share">${ic('share',26)}</span><span>${ic('bmark',26)}</span><span>${ic('tabs',26)}</span></div>
+  </div>`;
+}
+function pcFrame(dir, theme){
+  const st = PAPER;
+  return `<div class="pc ${dcls(dir)} t-${theme}">
+    <div class="wbar"><span>Sudoku</span><span class="wctl"><span>&#8212;</span><span>&#9744;</span><span>&#10005;</span></span></div>
+    <div class="pc-body">
+      <div class="pc-left">${board(st)}</div>
+      <div class="pc-right">
+        <div class="pc-head"><span class="tb-back">${ic('chev',24,2.2)}<span>Play</span></span><span class="tb-more"><span>${ic('more',20)}</span></span></div>
+        <div class="pc-head"><span class="tb-title">${st.title}</span><div class="timer">${ic('pause',13)}<span>${st.time}</span></div></div>
+        ${pad(st)}
+        ${ctrls(st)}
+        <div class="kbd"><kbd>1</kbd>–<kbd>9</kbd> enter (number row or numpad) · arrow keys move · <kbd>N</kbd> notes · <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const SCREENS = [
+  {id:'play', name:'Play home', note:'"Continue" card for the game in progress, then New game: pick a difficulty (the dots show how hard), pick the mode (Paper is preselected) and start.', f:scrPlay},
+  {id:'paper', name:'Game — Paper mode', note:'Selected cell (centre, a 5) with its row, column and box tinted; every other 5 highlighted; 5s in the notes stand out. Top-left: an 8 that clashes with a starting 8 further down, so that starting 8 lights up red. Notes are switched on. The 9 key is gone because all nine 9s are placed.', f:() => scrGame(PAPER)},
+  {id:'standard', name:'Game — Standard mode', note:'The selected 1 is wrong, so it is red. Mistakes 2 of 3 (an earlier one was corrected, but it still counts). The 1 in the top-left box came from a hint: it has its own colour and a small dot.', f:() => scrGame(STANDARD)},
+  {id:'paused', name:'Paused', note:'Tapping the timer pauses: the board is hidden so you cannot think on paused time. Tap the button to carry on.', f:() => scrGame(PAPER, true)},
+  {id:'win', name:'Win screen', note:'Time, "New best time!" badge, average and streak for this difficulty + mode, hints, mistakes (Standard only). New game starts another Expert · Standard.', f:scrWin},
+  {id:'stats', name:'Statistics (Stage 1 version)', note:'Just the list of finished games, newest first, so you can see every game is recorded. Totals, filters and the chart come in Stage 3.', f:scrStats},
+  {id:'settings', name:'Settings (Stage 1)', note:'The three game switches and the theme. Backup comes in Stage 2.', f:scrSettings},
+  {id:'install', name:'Install first (Safari tab)', note:'What you see if you open the web address in a normal Safari tab on the iPhone. Step-by-step instructions instead of the game, so games are never saved in the wrong place.', f:scrInstall}
+];
+
+const DIRS = {
+  a:{name:'A · Paper', tag:'Like a good puzzle book.',
+     text:'Warm off-white paper, a classic grid with fine lines and firmer box lines, numbers in Apple\'s elegant book typeface (New York), and your own numbers in green ink. Completely flat — no shadows, no glass except the tab bar.',
+     bullets:['Starting numbers in black, your numbers in green ink, hints in amber','Selection and highlights are soft green tints; clashes and errors are brick red','Feels calm and "analog"; the most distinctive of the three'],
+     sw:[['#F6F3EC','Paper'],['#1F1D1A','Ink'],['#2D6A4F','Green ink'],['#A8741C','Hint'],['#C2372C','Error']]},
+  b:{name:'B · Clear', tag:'Feels like an app Apple built into the iPhone.',
+     text:'Light grey background with white rounded cards, Apple\'s standard font (SF Pro) everywhere, system blue as the accent and iPhone-style switches and segmented controls. The board sits on a card with a soft shadow.',
+     bullets:['Starting numbers black, your numbers blue, hints purple','Number keys are little white tiles with the count in the corner','Most familiar; nothing to learn'],
+     sw:[['#F2F2F7','Background'],['#FFFFFF','Cards'],['#007AFF','Blue'],['#AF52DE','Hint'],['#FF3B30','Error']]},
+  c:{name:'C · Graphite', tag:'Modern, airy, black and white.',
+     text:'Only black, white and greys, plus a single orange accent used sparingly. No grid lines at all: every cell is a soft tile, and the 3×3 boxes are separated by space. Thin, light numbers; the selected cell turns solid black (white in dark mode).',
+     bullets:['Starting numbers bold, your numbers thin grey — told apart by weight','Hints get a small orange dot; errors are red','The most minimal and "designy"; slightly less traditional'],
+     sw:[['#FFFFFF','White'],['#F4F4F4','Tile'],['#0A0A0A','Black'],['#FF6A00','Orange'],['#E5342B','Error']]},
+  d:{name:'D · Mix', tag:'Graphite style, Clear board, Paper background.',
+     text:'C\'s look (black and white with one orange accent, thin numbers, the selected cell turns solid black, black pill buttons, the black "Continue" card) on A\'s warm off-white paper background, with B\'s board: fine grid lines and firmer box lines on a rounded card with a soft shadow. Dark mode uses A\'s warm near-black instead of pure black.',
+     bullets:['Starting numbers bold black, your numbers thin warm grey; hints grey with an orange dot; errors red','Board, number keys and cards are a slightly lighter "paper white" so they lift off the background','Row, column and box get a warm grey tint; the other cells with the same number get a soft orange tint so they jump out'],
+     sw:[['#F6F3EC','Paper'],['#FFFDF8','Board / cards'],['#141311','Ink black'],['#FF6A00','Orange'],['#E0362C','Error']]}
+};
+
+/* ---------- gallery rendering ---------- */
+const state = { dir:'d', theme:'both', zoom:0.65 };
+const themes = () => state.theme==='both' ? ['light','dark'] : [state.theme];
+const wrapPhone = (dir, th, inner, label) => `<div class="pcol"><div style="zoom:${state.zoom}">${phone(dir, th, inner)}</div>${label?`<div class="plabel">${label}</div>`:''}</div>`;
+
+function render(){
+  for (const [id,key] of [['dirPick','dir'],['themePick','theme'],['zoomPick','zoom']])
+    document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', String(state[key])===b.dataset.v));
+  const gal = document.getElementById('gal'), desc = document.getElementById('desc');
+  if (state.dir === 'cmp'){
+    desc.innerHTML = `<div class="dir-desc"><h2>Compare all three</h2><p>The same screens side by side. Switch to a single direction above to see every screen.</p></div>`;
+    gal.innerHTML = ['paper','play','win','standard'].map(sid => { const s = SCREENS.find(x => x.id===sid);
+      return `<section class="shot"><div class="shot-h">${s.name}</div><div class="shot-n">${s.note}</div><div class="phones">${
+        ['d','a','b','c'].flatMap(d => themes().map(th => wrapPhone(d, th, s.f(), `${DIRS[d].name} · ${th}`))).join('')}</div></section>`; }).join('');
+    return;
+  }
+  const D = DIRS[state.dir];
+  desc.innerHTML = `<div class="dir-desc"><h2>${D.name} — ${D.tag}</h2><p>${D.text}</p><ul>${D.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+    <div class="swatches">${D.sw.map(([c,l]) => `<span class="sw"><i style="background:${c}"></i>${l}</span>`).join('')}</div></div>`;
+  gal.innerHTML = SCREENS.map(s => `<section class="shot"><div class="shot-h">${s.name}</div><div class="shot-n">${s.note}</div>
+    <div class="phones">${themes().map(th => wrapPhone(state.dir, th, s.f(), state.theme==='both' ? (th==='light'?'Light':'Dark') : '')).join('')}</div></section>`).join('')
+  + `<section class="shot"><div class="shot-h">Windows PC — wide layout</div><div class="shot-n">Installed from Edge or Chrome. Board on the left, number pad and controls on the right; full keyboard and numpad support.</div>
+    <div class="phones">${themes().map(th => `<div class="pcol"><div style="zoom:${state.zoom*0.62}">${pcFrame(state.dir, th)}</div><div class="plabel">${th==='light'?'Light':'Dark'}</div></div>`).join('')}</div></section>`;
+}
+for (const [id,key] of [['dirPick','dir'],['themePick','theme'],['zoomPick','zoom']])
+  document.getElementById(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    state[key] = key==='zoom' ? +b.dataset.v : b.dataset.v; render(); });
+render();
+</script>
+</body>
+</html>

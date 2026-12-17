@@ -311,4 +311,105 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 ## 12. Visual design
 
-_To be added after the mockups step._
+Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the reference for every screen in light and dark). In short: **graphite style** (ink black on paper, one orange accent, thin numbers, solid selected cell) + **a classic fine-line board on a rounded card** + **a warm paper background**. Calm, minimal, Apple-like.
+
+### 12.1 Principles
+
+- **Ink and paper, one accent.** Almost everything is warm black, warm greys and off-white. **Orange** is rare and always means something: same-number highlight, notes matching the selected number, hint dot, Notes-on badge, switches, "New best time!", the Continue button, the active-tab dot.
+- **Red only for problems:** clashes (Paper) and wrong numbers (Standard).
+- Follows the phone's light/dark setting by default (Settings can force one). Dark mode is warm near-black, not pure black.
+- System font only; no web fonts (works offline, looks native).
+
+### 12.2 Colour tokens
+
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| `bg` | `#F6F3EC` | `#191816` | page background (warm paper) |
+| `card` | `#FFFDF8` | `#23211E` | board cells, cards, number keys, selected list row |
+| `chip` | `#ECE7DC` | `#2D2B27` | control circles, segmented track, secondary button, "Gave up" pill |
+| `text` (ink) | `#141311` | `#F2EEE6` | text, given numbers, primary button, selected cell |
+| `text2` | `#857F73` | `#9C968A` | secondary text, labels |
+| `text3` | `#BDB6A8` | `#5F5A52` | counts on number keys, empty level dots |
+| `sep` | `#E6E0D3` | `#34312C` | hairlines |
+| `accent` (orange) | `#FF6A00` | `#FF8A33` | see 12.1 |
+| `grid-thick` | `#A9A396` | `#6A655C` | 3×3 box lines |
+| `grid-thin` | `#E8E3D8` | `#34312C` | cell lines |
+| `peer` | `#F3EEE4` | `#2A2824` | selected cell's row, column, box |
+| `same` | `#FCDCC0` | `#4E2F16` | other cells with the selected number (soft orange) |
+| `sel` / `sel-fg` | `#141311` / `#FFFDF8` | `#F2EEE6` / `#141311` | selected cell (solid, inverted) |
+| `user` | `#5E5A53` | `#ABA597` | my numbers |
+| `note` / `note-hl` | `#9A9488` / `#E85F00` | `#807A6F` / `#FF8A33` | pencil marks / pencil mark equal to the selected number |
+| `wrong` | `#E0362C` | `#FF5A4F` | wrong number (Standard), mistakes counter |
+| `wrong-on-sel` | `#FF8A80` | `#D42D24` | wrong number while its cell is selected |
+| `clash-bg` / `clash-fg` | `#F5C9C4` / `#CC2F25` | `#5C1D19` / `#FF7B6E` | given number that my number clashes with (Paper) |
+| `hint` / `hint-dot` | `#9A9488` / `#FF6A00` | `#807A6F` / `#FF8A33` | hinted number / its corner dot |
+| `toggle-off` | `#E3DDD0` | `#3A3732` | switch off (on = `accent`) |
+| `bar` | `rgba(246,243,236,.86)` | `rgba(25,24,22,.84)` | translucent tab bar (blur 20px, saturate 180%) |
+| `new-best` bg / fg | `#FFEBDA` / `#C24C00` | `#3E2612` / `#FFA05C` | "New best time!" badge |
+| `lost` bg / fg | `#F8DCD6` / `#B82A21` | `#4B2520` / `#FF7B6E` | "Lost" pill (Won pill = ink, inverted) |
+
+### 12.3 Typography
+
+- **Font:** system UI (SF Pro on iPhone/Mac; Segoe UI on Windows). Digits always **lining + tabular** (`font-variant-numeric: lining-nums tabular-nums`) so times and counts don't jump.
+- Large screen titles: **32 px, weight 600, tracking −0.025em**.
+- Section headers: 20 px, 600, ink (not small caps).
+- List rows: 17 px; secondary lines and footnotes 13 px in `text2`.
+- **Board numbers 25 px: given = weight 600 ink, mine = weight 300 `user` grey** (told apart by weight and colour).
+- Notes: 10 px, weight 500, in a 3×3 mini-grid per cell (1 top-left … 9 bottom-right).
+- Timer: 22 px, weight 300, no background. Win-screen time: 64 px, weight 300, tracking −0.03em.
+- Number keys: 27 px, weight 300; remaining count 10.5 px in `text3` below.
+
+### 12.4 Board
+
+- Full width minus **12 px** each side (≈369 px on a 393 px iPhone), square.
+- A **rounded card (14 px corners)** with a soft shadow in light mode (`0 1px 2px` + `0 4px 14px −6px`, warm-tinted), no shadow in dark.
+- **2 px** box lines (`grid-thick`), **1 px** cell lines (`grid-thin`), no extra outer border (the card edge is the border).
+- **PC wide layout (≥ ~900 px):** board ≈620 px on the left; on the right the title + timer, a **3×3 number pad** (keys 88 px tall), the controls, and a one-line keyboard hint.
+
+### 12.5 Cell states (priority top → bottom when several apply)
+
+| State | Look |
+|---|---|
+| Selected | solid `sel` fill, number in `sel-fg` |
+| Clash (Paper) | the **given** number lights up: `clash-bg` fill, `clash-fg` number |
+| Wrong (Standard) | number in `wrong` (red), stays until changed |
+| Same number | `same` soft orange fill (setting "Highlight same numbers") |
+| Row / column / box of selection | `peer` warm grey fill |
+| Given | ink, weight 600 |
+| Mine | `user` grey, weight 300 |
+| Hinted | `hint` grey number + 5 px orange dot in the top-right corner; locked |
+| Notes | small `note` digits; the selected number's digit in `note-hl` orange, bold |
+
+### 12.6 Components
+
+- **Number pad (iPhone):** one row of 9 **pill keys** (66 px tall, 5 px gaps, `card` fill, hairline shadow in light). When all nine of a number are placed, its key disappears but **its slot stays empty** so the other keys don't move.
+- **Controls:** Undo, Erase, Notes, Hint as **52 px circles** (`chip` fill, ink icon) with an 11.5 px label below. Notes on = inverted circle + small orange **ON** badge.
+- **Game top bar:** "‹ Play" back on the left, "Difficulty · Mode" centred, a round "⋯" menu (Give up) on the right. Below: Hints (left), timer with pause icon (centre, tap to pause), Mistakes `n/3` in red (right, Standard only).
+- **Paused:** the board is replaced by a `card` square with a large round play button, "Paused" and "Difficulty · Mode · time"; controls and pad dimmed to ~30 %.
+- **Buttons:** pill-shaped, 52 px tall. Primary = ink fill, paper text (inverted in dark). Secondary = `chip` fill, ink text.
+- **Continue card (Play home):** inverted (ink card, paper text), 24 px corners, orange "CONTINUE" label, orange round play button.
+- **Difficulty list:** no separators; each row shows the name and six small round level dots (orange up to that level); the chosen row gets a `card` fill (14 px corners) and an orange check.
+- **Segmented control** (Paper/Standard, Theme): pill track in `chip`, selected option = ink pill with paper text.
+- **Switches:** iOS-style, orange when on.
+- **Settings/Statistics groups:** `card` blocks with 20 px corners, no separators between rows.
+- **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
+- **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
+- **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.
+- **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; Safari's Share button gets a soft pulsing ring.
+
+### 12.7 Spacing & shape
+
+- Screen side margin 16 px for cards/buttons, 12 px for board and pad, 20 px for titles.
+- Corner radii: board 14, list rows 14, cards 20, Continue card 24, buttons/keys/segments fully round.
+- Touch targets ≥ 44 px (cells are ≈40 px but sit edge-to-edge, which is fine for a grid).
+- Respect safe areas (status bar/Dynamic Island on top, home indicator at the bottom).
+
+### 12.8 Motion & feedback
+
+- **Instant response:** cell selection, highlights and number entry change on **press-down**, with no animation delay. Buttons/keys shrink slightly while pressed (scale 0.97, ~100 ms).
+- Other movement uses **springs with no bounce** (critically damped, response ≈0.3–0.4 s), interruptible. No bounce anywhere (no flick gestures in this app).
+- Sheets/overlays (Win, Lost, "Not solved yet", Give-up confirmation) come up from the bottom and leave the same way.
+- Pause/continue: the board cross-fades (~200 ms).
+- Theme changes are eased, never an abrupt flash.
+- **Reduced motion:** only short cross-fades. **Reduced transparency:** solid tab bar. **Increased contrast:** darker grid lines and borders.
+- No sound or vibration (see Non-goals).
