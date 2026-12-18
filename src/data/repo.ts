@@ -14,6 +14,7 @@ import {
   type Settings,
 } from '../game/types';
 import { planMerge, type BackupFile, type MergePlan } from './backupFormat';
+import { computeStats, filterGames } from './stats';
 
 interface MetaRow {
   key: string;
@@ -141,16 +142,11 @@ export interface ModeStats {
 
 /** Numbers for the win screen, for one difficulty + mode (SPEC §3.6, §4). */
 export async function modeStats(difficulty: Difficulty, mode: Mode, excludeId?: string): Promise<ModeStats> {
-  const games = (await db.games.where('difficulty').equals(difficulty).toArray())
-    .filter((g) => !g.deleted && g.mode === mode)
-    .sort((a, b) => a.finishedAt.localeCompare(b.finishedAt));
-  const won = games.filter((g) => g.result === 'won');
-  const others = won.filter((g) => g.id !== excludeId);
-  const previousBestMs = others.length ? Math.min(...others.map((g) => g.durationMs)) : null;
-  const averageMs = won.length ? won.reduce((s, g) => s + g.durationMs, 0) / won.length : null;
-  let streak = 0;
-  for (let i = games.length - 1; i >= 0 && games[i].result === 'won'; i--) streak++;
-  return { previousBestMs, averageMs, streak };
+  // Same maths as the Statistics tab (src/data/stats.ts), so the two always agree.
+  const games = filterGames(await db.games.where('difficulty').equals(difficulty).toArray(), difficulty, mode);
+  const all = computeStats(games);
+  const previous = computeStats(games.filter((g) => g.id !== excludeId));
+  return { previousBestMs: previous.best?.durationMs ?? null, averageMs: all.averageMs, streak: all.currentStreak };
 }
 
 // ---------------------------------------------------------------- backup (SPEC §9)

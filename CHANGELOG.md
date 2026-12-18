@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-18 — Stage 3: Statistics
+
+- The **Statistics** tab is complete (SPEC §4):
+  - **Filters:** level (6 tabs; levels with no games in light grey) and mode (All / Standard / Paper). It opens on the level last chosen for a new game, with All modes; between games it keeps the filter you picked.
+  - **Eight numbers:** played, wins, win rate, perfect wins, best time (with its date), average time, current streak, best streak, using exactly the SPEC §4 rules (Lost and Gave up are losses and break streaks; times from won games only).
+  - **Chart of solve times** (Chart.js): one dot per win, a line for the average of the last 5 wins, the best time in orange; filled dots = Standard, hollow = Paper. Tap a dot for its date and time. Works in light and dark.
+  - **History:** every game in the filter, newest first, grouped by day, with time of day, hints, mistakes (Standard), solve time and result; wins without help say "Perfect". The 30 newest show first, "Show all" loads the rest.
+  - **Empty states** for no games at all (with a Start a game button), a level with no games, and games without a win.
+  - **PC wide layout:** filters on one line, numbers 4 × 2, bigger chart, history on the right.
+- The win screen and the Statistics tab now share one stats module (`src/data/stats.ts`), so best time, average and streak always agree.
+- Statistics only reads the database: no schema change (still Dexie version 1), nothing written. Deleted games are left out everywhere.
+- Chart.js is loaded only when Statistics opens (its own file, precached for offline), so the game itself doesn't get heavier.
+- Added `design/stage3-mockups.html` (chart option A chosen). `SPEC.md` §4 and §12.6 record the Statistics decisions.
+
 ## 2026-12-18 — Stage 2, part B: Import and Delete all games
 
 - **Import backup** (Settings → Backup): pick a `.backup.json` file; it is checked first ("Can't read this file" for anything that isn't a valid Sudoku backup, "This backup is too new" for a newer format; nothing changes in either case). Then choose:

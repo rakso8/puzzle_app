@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku — Stage 3 mockups (Statistics)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default;text-align:inherit}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:14px 28px 12px}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:900px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px}
+.plabel b{color:#1d1d1f}
+
+/* ---------- tokens: SPEC §12.2 ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--wrong:#E0362C;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--wrong:#FF5A4F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.sb.clear{background:none}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:baseline}
+.sec-h small{margin-left:auto;font-size:13px;font-weight:400;color:var(--text2);letter-spacing:0}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+
+/* segmented controls (filters) */
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.seg.lv span{font-size:13px;padding:8px 0;letter-spacing:-.01em}
+.seg span.none{color:var(--text3)}
+.seg.lv span.on.none{color:var(--card)}
+.filters{display:flex;flex-direction:column;gap:8px}
+
+/* number cards */
+.nums{display:grid;grid-template-columns:1fr 1fr;margin-top:14px}
+.st{padding:13px 16px 12px}
+.st-k{font-size:13px;color:var(--text2)}
+.st-v{font-size:26px;font-weight:300;margin-top:2px;letter-spacing:-.01em;white-space:nowrap}
+.st-v small{font-size:15px;color:var(--text2);margin-left:1px}
+.st-v.z{color:var(--text3)}
+.st-s{font-size:12px;color:var(--text2);margin-top:1px}
+
+/* chart card */
+.chart{padding:14px 16px 12px}
+.ch-h{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.ch-h .lg{margin-left:auto;display:flex;gap:10px;font-size:12px;font-weight:500;color:var(--text2)}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.lg i.f{background:var(--text2)}
+.lg i.o{border:1.5px solid var(--text2)}
+.lg i.ln{width:14px;height:2px;border-radius:1px;background:var(--text);vertical-align:3px}
+.ch-f{font-size:12px;line-height:1.4;color:var(--text2);margin-top:6px}
+.ch-empty{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--text2);font-size:14px;line-height:1.4;padding:0 30px;
+  background:repeating-linear-gradient(to bottom,transparent 0 41px,var(--sep) 41px 42px);margin-top:10px;border-radius:8px}
+.ch-empty b{color:var(--text);font-weight:600;font-size:15px}
+
+/* history */
+.day{font-size:13px;font-weight:600;color:var(--text2);padding:16px 20px 7px}
+.res{font-size:12px;font-weight:650;padding:3px 9px;border-radius:99px;min-width:64px;text-align:center;flex:none}
+.res.won{background:var(--text);color:var(--card)}
+.res.lost{background:var(--lost-bg);color:var(--lost-fg)}
+.res.gaveUp{background:var(--chip);color:var(--text2)}
+.gm{flex:1;padding:10px 0;min-width:0}
+.gm-t{font-size:16px;font-weight:500}
+.gm-s{font-size:13px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-s .pf{color:var(--nb-fg);font-weight:600}
+.gm-time{font-size:16px;font-weight:300;margin-right:2px}
+
+/* empty states */
+.empty{text-align:center;color:var(--text2);font-size:15px;line-height:1.45;padding:34px 34px 0}
+.empty b{display:block;color:var(--text);font-size:20px;font-weight:600;letter-spacing:-.015em;margin-bottom:6px}
+.e-ic{width:64px;height:64px;border-radius:50%;background:var(--chip);color:var(--text2);display:grid;place-items:center;margin:0 auto 16px}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+
+/* chart-variant cards */
+.vcard{width:393px;padding:16px 0;border-radius:24px;background:var(--bg);color:var(--text);font-variant-numeric:lining-nums tabular-nums}
+
+/* PC wide */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.pc-in{max-width:1080px;margin:0 auto;padding:0 24px}
+.pc .lt{padding:22px 4px 16px}
+.pc-f{display:flex;gap:16px;align-items:center}
+.pc-f .seg{margin:0}
+.pc-g{display:grid;grid-template-columns:1fr 400px;gap:20px;margin-top:18px}
+.pc .card{margin:0}
+.pc .nums{grid-template-columns:repeat(4,1fr);margin-top:0}
+.pc .sec-h{padding:2px 4px 8px}
+.pc .day{padding:12px 4px 6px}
+.pc .tabbar{position:absolute;height:56px;padding-top:4px}
+.pc .tab.on::after{top:40px}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Sudoku — Stage 3 mockups <small>Statistics · direction D · sample data</small></h1></div>
+
+<div class="intro">
+  <p>The full Statistics tab, shown on the iPhone in light and dark, plus a glimpse of the PC. Sample data: <b>46 Expert games</b> over the last seven weeks (both modes, mostly wins, some lost and given up) and a few games at the other levels. All numbers below are worked out from that sample data with the exact rules in SPEC §4.</p>
+  <ul>
+    <li>At the top: <b>level</b> (6 tabs) and <b>mode</b> (All / Standard / Paper). Everything below follows them: numbers, chart and history.</li>
+    <li><b>Eight numbers</b> in one card, then <b>one chart</b> of your solve times, then the <b>history</b> of games, newest first.</li>
+    <li>Levels you haven't played yet are shown in light grey in the tabs, so you can see at a glance where you have games.</li>
+    <li>Nothing here writes to the database: Statistics only reads your games. Deleted games never show up.</li>
+  </ul>
+</div>
+
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ icons
+const P = {
+  grid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const tabbar=`<nav class="tabbar">${[['grid','Play'],['book','Learn'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l==='Statistics'?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+
+// ------------------------------------------------------------------ sample data
+const NAMES=['','Easy','Medium','Hard','Expert','Master','Extreme'];
+const TODAY=new Date(2026,11,18,21,45);
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const GAMES=[];
+function addGames(level,n,startMin,endMin,daysBack){
+  for(let k=0;k<n;k++){
+    const f=k/(n-1||1);
+    const d=new Date(TODAY.getTime()-(daysBack*(1-f))*86400000);
+    d.setHours(19+Math.floor(rnd()*4),Math.floor(rnd()*60));
+    if(d>TODAY) d.setTime(TODAY.getTime()-k);
+    const mode=rnd()<0.62?'paper':'standard';
+    const r=rnd();
+    let result='won';
+    if(mode==='standard'&&r<0.13) result='lost'; else if(r>0.91) result='gaveUp';
+    const mins=startMin+(endMin-startMin)*f+(rnd()-0.5)*6*(startMin/22);
+    const hints=rnd()<0.6?0:Math.ceil(rnd()*3);
+    const mistakes=mode==='paper'?null:(result==='lost'?3:(rnd()<0.55?0:Math.ceil(rnd()*2)));
+    GAMES.push({difficulty:level,mode,result,finishedAt:d,durationMs:Math.round(mins*60000),hints,mistakes});
+  }
+}
+addGames(1,18,9,6,40); addGames(2,25,13,9,45); addGames(3,31,18,13,48); addGames(4,46,26,15,48); addGames(5,4,38,34,10);
+GAMES.sort((a,b)=>a.finishedAt-b.finishedAt);
+// make the newest Expert games a nice streak for the sample
+GAMES.filter(g=>g.difficulty===4).slice(-4).forEach(g=>{g.result='won'});
+// Master, Standard: two games, both lost (for the "no wins yet" state)
+GAMES.filter(g=>g.difficulty===5).forEach((g,i)=>{if(i<2){g.mode='standard';g.result='lost';g.mistakes=3}else g.mode='paper'});
+
+// ------------------------------------------------------------------ SPEC §4 numbers
+function filterGames(level,mode){return GAMES.filter(g=>g.difficulty===level&&(mode==='all'||g.mode===mode))}
+function stats(gs){
+  const won=gs.filter(g=>g.result==='won');
+  let cur=0; for(let i=gs.length-1;i>=0&&gs[i].result==='won';i--) cur++;
+  let best=0,run=0; for(const g of gs){run=g.result==='won'?run+1:0; best=Math.max(best,run)}
+  const bestG=won.reduce((b,g)=>!b||g.durationMs<b.durationMs?g:b,null);
+  return {played:gs.length,wins:won.length,rate:gs.length?Math.round(won.length/gs.length*100):null,
+    best:bestG,avg:won.length?won.reduce((s,g)=>s+g.durationMs,0)/won.length:null,
+    perfect:won.filter(g=>g.hints===0&&(g.mode==='paper'||g.mistakes===0)).length,cur,bestStreak:best};
+}
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const shortDate=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function dayLabel(d){const st=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();const diff=Math.round((st(TODAY)-st(d))/86400000);
+  if(diff===0)return 'Today'; if(diff===1)return 'Yesterday'; return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
+
+// ------------------------------------------------------------------ pieces
+function filtersHtml(level,mode){
+  const has=l=>GAMES.some(g=>g.difficulty===l);
+  return `<div class="filters">
+    <div class="seg lv">${[1,2,3,4,5,6].map(l=>`<span class="${l===level?'on':''} ${has(l)?'':'none'}">${NAMES[l]}</span>`).join('')}</div>
+    <div class="seg">${[['all','All modes'],['standard','Standard'],['paper','Paper']].map(([k,t])=>`<span class="${k===mode?'on':''}">${t}</span>`).join('')}</div>
+  </div>`;
+}
+function numsHtml(s){
+  const v=(x,z)=>x==null?`<div class="st-v z">–</div>`:`<div class="st-v${z?' z':''}">${x}</div>`;
+  return `<div class="card nums">
+    <div class="st"><div class="st-k">Played</div>${v(s.played)}</div>
+    <div class="st"><div class="st-k">Wins</div>${v(s.wins,s.wins===0)}</div>
+    <div class="st"><div class="st-k">Win rate</div>${v(s.rate==null?null:s.rate+'<small>%</small>')}</div>
+    <div class="st"><div class="st-k">Perfect wins</div>${v(s.perfect,s.perfect===0)}</div>
+    <div class="st"><div class="st-k">Best time</div>${v(s.best&&fmt(s.best.durationMs))}${s.best?`<div class="st-s">${shortDate(s.best.finishedAt)}</div>`:''}</div>
+    <div class="st"><div class="st-k">Average time</div>${v(s.avg&&fmt(s.avg))}${s.avg?`<div class="st-s">of ${s.wins} win${s.wins>1?'s':''}</div>`:''}</div>
+    <div class="st"><div class="st-k">Current streak</div>${v(s.cur,s.cur===0)}</div>
+    <div class="st"><div class="st-k">Best streak</div>${v(s.bestStreak,s.bestStreak===0)}</div>
+  </div>`;
+}
+
+// The chart, drawn as SVG here; the app draws the same thing with Chart.js.
+function chartSvg(gs,variant,W=329,H=180,showModes=true){
+  const won=gs.filter(g=>g.result==='won');
+  const L=40,R=6,T=8,B=22, w=W-L-R, h=H-T-B;
+  const ys=won.map(g=>g.durationMs/60000);
+  const lo=Math.max(0,Math.floor((Math.min(...ys)-1)/5)*5), hi=Math.ceil((Math.max(...ys)+1)/5)*5;
+  const X=i=>L+(won.length===1?w/2:i*w/(won.length-1)), Y=m=>T+h-(m-lo)/(hi-lo)*h;
+  let s=`<svg width="${W}" height="${H}" style="display:block;margin-top:10px;overflow:visible" font-family="inherit">`;
+  for(let m=lo;m<=hi;m+=5){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="1"/>`;
+    s+=`<text x="${L-8}" y="${Y(m)+4}" text-anchor="end" font-size="11" fill="var(--text2)">${m}:00</text>`}
+  const ticks=[0,Math.round((won.length-1)/3),Math.round(2*(won.length-1)/3),won.length-1];
+  ticks.forEach((i,k)=>s+=`<text x="${X(i)}" y="${H-4}" text-anchor="${k===0?'start':k===3?'end':'middle'}" font-size="11" fill="var(--text2)">${shortDate(won[i].finishedAt)}</text>`);
+  const bi=ys.indexOf(Math.min(...ys));
+  if(variant==='C'){
+    const bw=Math.max(2,w/won.length-2.5);
+    won.forEach((g,i)=>s+=`<rect x="${X(i)-bw/2}" y="${Y(ys[i])}" width="${bw}" height="${T+h-Y(ys[i])}" rx="1.5" fill="${i===bi?'var(--accent)':'var(--text3)'}"/>`);
+  }
+  if(variant==='B'){
+    s+=`<polyline fill="none" stroke="var(--text)" stroke-width="1.75" stroke-linejoin="round" points="${ys.map((m,i)=>X(i)+','+Y(m)).join(' ')}"/>`;
+    won.forEach((g,i)=>s+=`<circle cx="${X(i)}" cy="${Y(ys[i])}" r="2.6" fill="var(--text)"/>`);
+  }
+  if(variant==='A'){
+    won.forEach((g,i)=>{const paper=g.mode==='paper'&&showModes;
+      s+=`<circle cx="${X(i)}" cy="${Y(ys[i])}" r="3.4" fill="${paper?'var(--card)':'var(--text2)'}" stroke="var(--text2)" stroke-width="1.5" opacity=".85"/>`});
+    const avg=ys.map((_,i)=>{const a=ys.slice(Math.max(0,i-4),i+1);return a.reduce((x,y)=>x+y,0)/a.length});
+    s+=`<polyline fill="none" stroke="var(--text)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="${avg.map((m,i)=>X(i)+','+Y(m)).join(' ')}"/>`;
+  }
+  if(variant!=='C') s+=`<circle cx="${X(bi)}" cy="${Y(ys[bi])}" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="2"/>`;
+  const lx=Math.min(Math.max(X(bi),L+30),W-R-30);
+  s+=`<text x="${lx}" y="${Y(ys[bi])+(variant==='C'?-6:18)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--nb-fg)">Best ${fmt(won[bi].durationMs)}</text>`;
+  return s+'</svg>';
+}
+function chartCard(gs,variant='A',mode='all',opt={}){
+  const won=gs.filter(g=>g.result==='won');
+  const level=gs[0]?NAMES[gs[0].difficulty]:'';
+  if(won.length===0) return `<div class="card chart"><div class="ch-h">Solve times</div>
+    <div class="ch-empty"><b>No wins yet</b>Your solve time shows up here after your first win at this level${mode==='all'?'':' and mode'}.</div></div>`;
+  const leg=variant==='A'?`<span class="lg">${mode==='all'?'<span><i class="f"></i>Standard</span><span><i class="o"></i>Paper</span>':''}<span><i class="ln"></i>Average</span></span>`:'';
+  const foot={A:'Each dot is a win, oldest on the left. Lower is faster. The line is your average over the last 5 wins.',
+    B:'Each point is a win, oldest on the left. Lower is faster.',C:'Each bar is a win, oldest on the left. Shorter is faster.'}[variant];
+  return `<div class="card chart"><div class="ch-h">Solve times${leg}</div>${chartSvg(gs,variant,opt.W,opt.H,mode==='all')}<div class="ch-f">${foot}</div></div>`;
+}
+function historyHtml(gs,limit=30,pc=false){
+  const rows=[...gs].reverse();
+  const shown=rows.slice(0,limit);
+  const groups=[];
+  for(const g of shown){const l=dayLabel(g.finishedAt);const last=groups[groups.length-1];if(last&&last[0]===l)last[1].push(g);else groups.push([l,[g]])}
+  const LBL={won:'Won',lost:'Lost',gaveUp:'Gave up'};
+  const sub=g=>{const p=[g.finishedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})];
+    const perfect=g.result==='won'&&g.hints===0&&(g.mode==='paper'||g.mistakes===0);
+    if(perfect) p.push('<span class="pf">Perfect</span>');
+    else{ p.push(g.hints?`${g.hints} hint${g.hints>1?'s':''}`:'No hints'); if(g.mode==='standard') p.push(`${g.mistakes}/3 mistakes`)}
+    return p.join(' · ')};
+  let s=`<h2 class="sec-h">History<small>${gs.length} game${gs.length===1?'':'s'}</small></h2>`;
+  for(const [day,gg] of groups){
+    s+=`<div class="day">${day}</div><div class="card">${gg.map(g=>`<div class="row"><div class="gm"><div class="gm-t">${NAMES[g.difficulty]} · ${g.mode==='paper'?'Paper':'Standard'}</div><div class="gm-s">${sub(g)}</div></div><span class="gm-time">${fmt(g.durationMs)}</span><span class="res ${g.result}">${LBL[g.result]}</span></div>`).join('')}</div>`;
+  }
+  if(rows.length>limit) s+=`<div style="padding-top:14px"><button class="btn2" style="${pc?'margin:0;width:100%':''}">Show all ${rows.length} games</button></div>`;
+  return s;
+}
+
+// ------------------------------------------------------------------ screens
+function statsScreen(level,mode,{scroll=0,variant='A'}={}){
+  const gs=filterGames(level,mode);
+  let body;
+  if(gs.length===0){
+    const lv=NAMES[level], md=mode==='all'?'':` in ${mode==='paper'?'Paper':'Standard'} mode`;
+    body=`<div class="empty"><b>No ${lv} games yet</b>Finish ${/^[AEIOU]/.test(lv)?"an":"a"} ${lv} game${md} and its numbers, a chart of your times and your history show up here.</div>`;
+  } else {
+    body=`${numsHtml(stats(gs))}<h2 class="sec-h" style="padding-top:22px">Chart</h2>${chartCard(gs,variant,mode)}${historyHtml(gs)}`;
+    body=body.replace('<h2 class="sec-h" style="padding-top:22px">Chart</h2>','<div style="height:12px"></div>');
+  }
+  return `<div class="scr"><div style="margin-top:${-scroll}px"><h1 class="lt">Statistics</h1>${filtersHtml(level,mode)}${body}<div style="height:110px"></div></div></div>${tabbar}`;
+}
+function noGamesScreen(){
+  return `<div class="scr"><h1 class="lt">Statistics</h1>
+    <div class="empty" style="padding-top:70px"><div class="e-ic">${ic('chart',30,1.6)}</div><b>No games yet</b>When you finish a game, win or lose, your numbers, a chart of your solve times and your history show up here.</div>
+    <div style="padding-top:26px"><button class="btn" style="width:auto;margin:0 auto;padding:0 28px">Start a game</button></div></div>${tabbar}`;
+}
+function pcScreen(){
+  const level=4,mode='all',gs=filterGames(level,mode);
+  return `<div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Sudoku</span></div>
+  <div style="height:710px;overflow:hidden"><div class="pc-in">
+    <h1 class="lt">Statistics</h1>
+    <div class="pc-f"><div class="seg lv" style="width:560px">${filtersHtml(level,mode).match(/<div class="seg lv">([\s\S]*?)<\/div>/)[1]}</div>
+      <div class="seg" style="width:340px">${filtersHtml(level,mode).match(/<div class="seg">([\s\S]*?)<\/div>/)[1]}</div></div>
+    <div class="pc-g">
+      <div>${numsHtml(stats(gs))}<div style="height:16px"></div>${chartCard(gs,'A',mode,{W:604,H:300})}</div>
+      <div>${historyHtml(gs,30,true).replace('class="sec-h"','class="sec-h" style="padding-top:2px"')}</div>
+    </div></div></div>
+  <nav class="tabbar">${[['grid','Play'],['book','Learn'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l==='Statistics'?'on':''}">${ic(i,22,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+}
+
+// ------------------------------------------------------------------ gallery
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const gal=document.getElementById('gal');
+function section(h,n,items){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="phones">${items.join('')}</div></section>`)}
+
+const ex=stats(filterGames(4,'all'));
+section('1 · Statistics — top of the screen',
+  `Expert, all modes. Level tabs, then mode. The eight numbers sit in one card, read in pairs: Played / Wins, Win rate / Perfect wins, Best / Average time, Current / Best streak. Best time shows the day you set it. Extreme is light grey because there are no Extreme games yet. The tab opens on the level you last picked on the New game screen, with "All modes".`,
+  [col(phone('light',statsScreen(4,'all')),'light'),col(phone('dark',statsScreen(4,'all')),'dark')]);
+
+section('2 · Scrolled down — chart and history',
+  `The chart shows every won game in the current filter. The <b>history</b> lists the games newest first, grouped by day: level · mode, the time of day, hints and mistakes (Standard only), the solve time and the result. Wins with no hints (and, in Standard, no mistakes) say <b>Perfect</b> in orange. After the 30 newest games a <b>Show all</b> button loads the rest, so the list stays quick.`,
+  [col(phone('light',statsScreen(4,'all',{scroll:470})),'light'),col(phone('dark',statsScreen(4,'paper',{scroll:470})),'dark · <b>Paper</b> only (fewer games, other numbers)')]);
+
+// chart variants
+const exG=filterGames(4,'all');
+const vc=(theme,v)=>`<div class="vcard" data-theme="${theme}">${chartCard(exG,v,'all')}</div>`;
+section('3 · The chart — three ways to draw it',
+  `Same games, three looks. <b>A (recommended)</b>: a faint dot per win and a bold line for your <b>average over the last 5 wins</b>, so single good or bad days don't hide the trend; filled dots are Standard, hollow ones Paper (only when "All modes" is on). <b>B</b>: one line through every win (honest, but zig-zags a lot). <b>C</b>: one bar per win. In all three your <b>best time</b> is the one orange mark. Tapping a dot in the app shows that game's date and time.`,
+  [col(vc('light','A'),'<b>A · dots + average line</b> (recommended)'),col(vc('light','B'),'B · line through every win'),col(vc('light','C'),'C · bars'),
+   col(vc('dark','A'),'A · dark'),col(vc('dark','B'),'B · dark'),col(vc('dark','C'),'C · dark')]);
+
+section('4 · Empty states',
+  `<b>Left:</b> no finished games at all (a fresh install, or after Delete all games): one calm message and a button to the Play tab; the filters are hidden because there's nothing to filter. <b>Middle:</b> a level you haven't played: the filters stay so you can switch, and one short line replaces everything else. <b>Right:</b> games but no wins yet (Master · Standard, two lost games): the numbers still show (2 played, 0 %), times are "–", and the chart says it's waiting for your first win.`,
+  [col(phone('light',noGamesScreen()),'no games at all (light)'),col(phone('dark',statsScreen(6,'all')),'level with no games (dark)'),col(phone('light',statsScreen(5,'standard')),'games, but no wins yet (light)')]);
+
+section('5 · On the PC (wide window)',
+  `From about 900 px wide: both filters on one line, the eight numbers in one row of four × two, a larger chart below them, and the history in a column on the right. Same data as shot 1.`,
+  [col(`<div class="pc" data-theme="light">${pcScreen()}</div>`,'PC · light'),col(`<div class="pc" data-theme="dark">${pcScreen()}</div>`,'PC · dark')]);
+
+console.log('Expert/all', ex);
+</script>
+</body>
+</html>

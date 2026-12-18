@@ -6,7 +6,8 @@ import { Game } from './screens/Game';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
 import { SettingsScreen } from './screens/Settings';
-import { InstallFirst, LearnScreen, StatsScreen } from './screens/TabScreens';
+import { StatsScreen } from './screens/Statistics';
+import { InstallFirst, LearnScreen } from './screens/TabScreens';
 import { TabBar, type Tab } from './ui/common';
 
 type Route = { name: 'tabs' } | { name: 'game' } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
@@ -147,7 +148,7 @@ export default function App() {
         />
       )}
       {tab === 'learn' && <LearnScreen />}
-      {tab === 'stats' && <StatsScreen />}
+      {tab === 'stats' && <StatsScreen lastDifficulty={settings.lastDifficulty} onPlay={() => setTab('play')} />}
       {tab === 'settings' && (
         <SettingsScreen
           settings={settings}

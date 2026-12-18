@@ -132,6 +132,15 @@ Definitions (always within the current filter):
 
 **Stage 1 version:** the Statistics tab shows a simple list of finished games, proving every game is recorded.
 
+**Decided at the Stage 3 mockups** (`design/stage3-mockups.html`, chart option A):
+- The tab opens on the **level last chosen on the New game screen**, mode **All**, again after every newly finished game. Between games the filter you picked is kept while the app is open, but not stored (Statistics never writes to the database). (Refined while building.)
+- Level tabs for levels with no games are shown in light grey.
+- Number order, in pairs: Played / Wins, Win rate / Perfect wins, Best time (with the date it was set) / Average time (with "of n wins"), Current streak / Best streak. No value yet = "–". Win rate is rounded to a whole percent.
+- **Chart:** every won game in the filter, oldest on the left, evenly spaced (one step per win, not per day), y axis = solve time in minutes (lower is faster). A faint dot per win and a bold line for the **average of the last 5 wins** (fewer at the start). With mode "All", Standard wins are filled dots and Paper wins hollow ones. The **best time** is the one orange dot, labelled "Best mm:ss". Tapping a dot shows its date and time. No wins in the filter → "No wins yet" placeholder.
+- **History:** newest first, grouped by day (Today, Yesterday, "Wed 16 Dec"); each row: level · mode, time of day, hints ("No hints") and mistakes `n/3` (Standard only), solve time, result pill. Perfect wins say **Perfect** (orange text) instead of hints/mistakes. The 30 newest are shown; **Show all n games** loads the rest.
+- **Empty states:** no finished games at all → a message and a **Start a game** button (opens Play), no filters. A filter with no games → filters stay, one line "No *Level* games yet". Games but no wins → numbers shown, times "–", chart placeholder.
+- The win screen (§3.6) and the Statistics tab use **one shared stats module**, so their best time, average and streak always agree.
+
 ---
 
 ## 5. Learn
@@ -406,6 +415,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Confirmation sheets** (Replace all, Delete all games): a red-tint round icon, title, plain explanation with the counts in bold, then "Export a backup first" (secondary; turns into a greyed "✓ Backup saved" after exporting), the red action button, and a plain Cancel link. Error sheets (can't read / too new) use a grey round icon and a single OK.
 - **Import choice sheet:** the file (name, export date, number of games), then two big option cards: **Merge** with an orange "RECOMMENDED" tag, and **Replace all**; Cancel link. **Merge preview** is a full screen ("‹ Settings" back) with the file, a Games card (New / Updated / Removed / Unchanged, counts in thin numbers, zero in light grey), a Settings card, and Merge (primary) + Cancel.
 - **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
+- **Statistics (Stage 3, `design/stage3-mockups.html`):** two segmented controls (levels at 13 px, then modes), a `card` with the eight numbers in a 2-column grid (label 13 px `text2`, value 26 px weight 300, small `text2` line under Best/Average time), the chart `card` ("Solve times" + legend; grid lines `sep`, labels 11 px `text2`, dots `text2`, average line `text` 2.25 px, best dot `accent`, best label `new-best` fg), then "History" with 13 px day labels above `card` groups. **PC wide:** both filters on one line, numbers 4 × 2, a taller chart on the left and the history in a 400 px column on the right.
 - **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
 - **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.
 - **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; the Share icon in step 1 gets a soft pulsing ring. Adding `?install` to the address shows this screen anywhere (for testing).
