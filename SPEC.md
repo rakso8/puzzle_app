@@ -184,6 +184,7 @@ Bottom tab bar: **Play · Learn · Statistics · Settings**.
    - Show timer (on/off, default on)
    - Theme: follow phone / light / dark (default follow phone)
    - Backup: **Export**, **Import** (Merge or Replace all), date of last backup (added in Stage 2)
+   - **Delete all games** (added in Stage 2): see §9
 7. **Install first** — shown instead of the app in a normal Safari tab on iPhone/iPad, with step-by-step install instructions.
 8. **Import preview** — what a merge would do (new / updated / unchanged games, settings) before confirming.
 
@@ -262,6 +263,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 - **Import → Merge:** per record, the one with the newest `updatedAt` wins. A preview shows counts (new / updated / unchanged) before confirming.
 - **Import → Replace all:** replaces all games and settings with the file's (asks for confirmation). The active game is untouched.
 - Older `formatVersion` files are upgraded on import; newer unknown versions are refused with a clear message.
+- **Delete all games** (Settings, Stage 2): a reset on this device. Asks for confirmation, with an "Export a backup first" button next to it. Every finished game gets `deleted: true` and a new `updatedAt` (deleted markers, not hard deletes, so a later merge import of an old backup doesn't bring them back); any game in progress is cleared. Settings are kept. Statistics then start from zero. The no-repeat puzzle selection ignores deleted games, so the whole bank becomes fresh again.
 - **No reminder banner.** Settings shows the date of the last backup. (Losing some statistics isn't a big deal.)
 
 ---
@@ -282,7 +284,8 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 ### Stage 2 — Settings & backup
 - Backup section in Settings per §9: Export via share sheet (download fallback on PC), last backup date.
 - Import: Merge (newest wins per record) with the Import preview screen, and Replace all with confirmation; format version checks.
-- Test the round trip: export on one device, merge/replace on another (iPhone ↔ PC).
+- **Delete all games** in Settings per §9 (deleted markers + clears the active game, with confirmation and a backup-first button).
+- Test the round trip: export on one device, merge/replace on another (iPhone ↔ PC), including a merge after Delete all games.
 
 ### Stage 3 — Statistics
 - Full Statistics tab per §4 (filters, number cards, chart, history list). Uses games recorded since Stage 1.
@@ -385,6 +388,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 
 ### 12.6 Components
 
+- **Order under the board (iPhone):** number pad first, right under the board, then the controls (changed 2026-12-18 after use on the phone, so the thumb travels less between a cell and its number). Spare height goes above the board so it sits close to the pad.
 - **Number pad (iPhone):** one row of 9 **pill keys** (66 px tall, 5 px gaps, `card` fill, hairline shadow in light). When all nine of a number are placed, its key disappears but **its slot stays empty** so the other keys don't move.
 - **Controls:** Undo, Erase, Notes, Hint as **52 px circles** (`chip` fill, ink icon) with an 11.5 px label below. Notes on = inverted circle + small orange **ON** badge.
 - **Game top bar:** "‹ Play" back on the left, "Difficulty · Mode" centred, a round "⋯" menu (Give up) on the right. Below: Hints (left), timer with pause icon (centre, tap to pause), Mistakes `n/3` in red (right, Standard only).

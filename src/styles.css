@@ -567,14 +567,14 @@ html.theme-anim * {
   min-height: 0;
   padding: 4px 12px;
 }
-/* Sit the board a bit above the middle, like the mockup */
+/* Spare height goes mostly above the board, so the board sits close to the number pad */
 .board-area::before,
 .board-area::after {
   content: '';
-  flex: 0.45;
+  flex: 1;
 }
 .board-area::after {
-  flex: 1;
+  flex: 0.25;
 }
 
 .board-box {
@@ -826,6 +826,14 @@ html.theme-anim * {
 }
 .key.gone {
   visibility: hidden;
+}
+
+/* Phone: number pad first (right under the board), controls below it */
+.game:not(.wide) .pad {
+  padding-top: 6px;
+}
+.game:not(.wide) .ctrls {
+  padding-top: 14px;
 }
 
 /* Short phones: tighten the lower part a little */

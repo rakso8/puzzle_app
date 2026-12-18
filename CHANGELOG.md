@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18 — Numbers closer to the board
+
+- Game screen on the phone: the number pad now sits right under the board, with Undo, Erase, Notes and Hint below it, and the board sits lower, so the thumb travels less between a cell and its number. (`SPEC.md` §12.6 updated.)
+- `SPEC.md`: planned a **Delete all games** button in Settings for Stage 2 (§6, §9, §10). Until then, removing the Home Screen icon and reinstalling is the way to reset.
+
 ## 2026-12-18 — Stage 1: Play
 
 - The app itself: React + TypeScript + Vite, works offline as a home-screen app (vite-plugin-pwa), served from `/sudoku_app/`. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.

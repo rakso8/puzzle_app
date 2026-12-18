@@ -437,8 +437,9 @@ export function Game({ initial, settings, onExit, onFinished }: Props) {
         </div>
         <div className="board-area">{boardBlock}</div>
         <div className={`lower ${paused ? 'dim' : ''}`}>
-          {controls}
+          {/* Numbers right under the board: shortest thumb path between a cell and its number */}
           {pad}
+          {controls}
         </div>
       </div>
       {sheets}
