@@ -143,6 +143,25 @@ export async function modeStats(difficulty: Difficulty, mode: Mode, excludeId?: 
   return { previousBestMs, averageMs, streak };
 }
 
+// ---------------------------------------------------------------- backup (SPEC §9)
+
+/** Everything that goes into a backup: all finished games (deleted markers included) and settings. Read-only. */
+export async function readBackupData(): Promise<{ games: GameRecord[]; settings: Settings }> {
+  return db.transaction('r', db.games, db.settings, async () => ({
+    games: await db.games.toArray(),
+    settings: await loadSettings(),
+  }));
+}
+
+/** When the last backup was saved on this device (ISO date-time), if ever. */
+export async function getLastBackupAt(): Promise<string | undefined> {
+  return getMeta<string>('lastBackupAt');
+}
+
+export async function setLastBackupAt(at: string): Promise<void> {
+  await setMeta('lastBackupAt', at);
+}
+
 // ---------------------------------------------------------------- meta (device-only key/value)
 
 export async function getMeta<T>(key: string): Promise<T | undefined> {

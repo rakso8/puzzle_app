@@ -1,59 +1,10 @@
-// Settings (Stage 1: game toggles + theme), Statistics (Stage 1: finished-games list),
-// Learn (placeholder until Stage 4).
+// Statistics (Stage 1: finished-games list), Learn (placeholder until Stage 4), Install first.
+// Settings lives in Settings.tsx.
 
 import { useEffect, useState } from 'react';
 import { listFinishedGames } from '../data/repo';
-import { DIFFICULTY_NAMES, MODE_NAMES, type GameRecord, type Settings, type ThemePref } from '../game/types';
-import { Segmented, Toggle, formatTime } from '../ui/common';
-
-export function SettingsScreen({ settings, onChange }: { settings: Settings; onChange: (p: Partial<Settings>) => void }) {
-  return (
-    <div className="screen scroll tabbed">
-      <div className="col">
-        <h1 className="lt">Settings</h1>
-        <h2 className="sec-h">Game</h2>
-        <div className="card">
-          <Toggle label="Highlight same numbers" on={settings.highlightSameNumbers} onChange={(v) => onChange({ highlightSameNumbers: v })} />
-          <Toggle label="Auto-remove notes" on={settings.autoRemoveNotes} onChange={(v) => onChange({ autoRemoveNotes: v })} />
-          <Toggle label="Show timer" on={settings.showTimer} onChange={(v) => onChange({ showTimer: v })} />
-        </div>
-        <div className="sec-f">
-          Auto-remove notes: placing a 5 removes the 5-notes from its row, column and box. With the timer hidden, your time is still
-          recorded.
-        </div>
-        <h2 className="sec-h">Appearance</h2>
-        <div className="card">
-          <div className="row">
-            <span className="row-t">Theme</span>
-          </div>
-          <div style={{ padding: '0 0 14px' }}>
-            <Segmented<ThemePref>
-              options={[
-                { value: 'system', label: 'Follow phone' },
-                { value: 'light', label: 'Light' },
-                { value: 'dark', label: 'Dark' },
-              ]}
-              value={settings.theme}
-              onChange={(v) => onChange({ theme: v })}
-            />
-          </div>
-        </div>
-        <h2 className="sec-h">About</h2>
-        <div className="card">
-          <div className="row">
-            <span className="row-t">Version</span>
-            <span className="row-v">{__APP_VERSION__}</span>
-          </div>
-          <div className="row">
-            <span className="row-t">Your data</span>
-            <span className="row-v">Stays on this device</span>
-          </div>
-        </div>
-        <div className="sec-f">Backup and restore arrive in a later update.</div>
-      </div>
-    </div>
-  );
-}
+import { DIFFICULTY_NAMES, MODE_NAMES, type GameRecord } from '../game/types';
+import { formatTime } from '../ui/common';
 
 const LABEL: Record<GameRecord['result'], string> = { won: 'Won', lost: 'Lost', gaveUp: 'Gave up' };
 

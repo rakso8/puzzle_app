@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku — Stage 2 mockups (Settings &amp; backup)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default;text-align:inherit}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:14px 28px 12px}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:900px;line-height:1.45}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500}
+
+/* ---------- tokens: SPEC §12.2 ---------- */
+.phone[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--toggle-off:#E3DDD0;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--wrong:#E0362C;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--scrim:rgba(20,19,17,.32);--shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16)}
+.phone[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--toggle-off:#3A3732;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--wrong:#FF5A4F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--scrim:rgba(0,0,0,.5);--shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;display:flex;flex-direction:column;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.row-t{flex:1}.row-v{color:var(--text2)}
+.row .ic{color:var(--text2)}
+.row.act .row-t{font-weight:500}
+.row.red{color:var(--wrong)}.row.red .ic{color:var(--wrong)}
+.row-s{font-size:13px;color:var(--text2);margin-top:2px;line-height:1.35}
+.tg{width:51px;height:31px;border-radius:16px;background:var(--accent);position:relative;flex:none}
+.tg::after{content:'';position:absolute;top:2px;left:22px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.btn.danger{background:var(--wrong);color:#fff}
+.btn2.done{color:var(--text2)}
+.link-btn{color:var(--text2);font-size:15px;font-weight:500;padding:10px;align-self:center}
+.btns{display:flex;flex-direction:column;gap:10px;padding-top:22px}
+
+/* tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 0 42px;text-align:center}
+.sheet h2{font-size:22px;font-weight:600;letter-spacing:-.015em;padding:0 24px}
+.sheet p{font-size:15px;line-height:1.45;color:var(--text2);padding:8px 28px 0}
+.sheet p b{color:var(--text);font-weight:600}
+.s-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--chip);color:var(--text)}
+.s-ic.red{background:var(--lost-bg);color:var(--lost-fg)}
+
+/* file chip */
+.file{display:flex;align-items:center;gap:12px;margin:16px 16px 0;padding:12px 14px;background:var(--card);border-radius:14px;text-align:left}
+.file .doc{width:34px;height:42px;border-radius:6px;background:var(--chip);display:grid;place-items:center;color:var(--text2);flex:none}
+.file-n{font-size:15px;font-weight:500;word-break:break-all}
+.file-s{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* option cards (Import choice) */
+.opt{display:block;margin:10px 16px 0;padding:14px 16px;background:var(--card);border-radius:20px;text-align:left;width:calc(100% - 32px)}
+.opt-t{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.opt-t .ic{margin-left:auto;color:var(--text3)}
+.opt-d{font-size:14px;line-height:1.4;color:var(--text2);margin-top:4px}
+.tag{font-size:11px;font-weight:650;letter-spacing:.02em;padding:2px 8px;border-radius:99px;background:var(--nb-bg);color:var(--nb-fg)}
+
+/* top bar (Import preview) */
+.topbar{display:flex;align-items:center;height:44px;padding:0 8px}
+.back{display:flex;align-items:center;gap:2px;font-size:17px;color:var(--text);padding:0 8px}
+.count{font-size:20px;font-weight:300}
+.count.z{color:var(--text3)}
+.dotk{width:8px;height:8px;border-radius:50%;flex:none}
+
+/* toast */
+.toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:99px;background:var(--text);color:var(--bg);font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 6px 20px -8px rgba(0,0,0,.4)}
+.toast .ck{width:22px;height:22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff}
+.dim{opacity:.35}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Sudoku — Stage 2 mockups <small>Settings &amp; backup · direction D · sample data</small></h1></div>
+
+<div class="intro">
+  <p>What Stage 2 adds, shown on the iPhone in light and dark. Grey text under each pair explains what you're looking at. Sample data: <b>42 finished games</b> on this phone, a backup file with <b>47 games</b>.</p>
+  <ul>
+    <li><b>Backup</b> lives in Settings: <b>Export backup</b>, <b>Import backup</b>, and the date of the last backup. No reminder banners.</li>
+    <li><b>Import</b> asks: <b>Merge</b> (recommended: shows what will change first) or <b>Replace all</b> (asks again before doing anything).</li>
+    <li><b>Delete all games</b> sits on its own, in red, and offers <b>Export a backup first</b> before it deletes.</li>
+    <li>On the PC, Export just downloads the file to your Downloads folder.</li>
+  </ul>
+</div>
+
+<div class="gal" id="gal"></div>
+
+<!-- ======================= screen templates ======================= -->
+
+<template id="t-settings">
+  <div class="scr">
+    <div class="sec-h" style="padding-top:4px;color:var(--text2);font-size:15px;font-weight:500">↑ Game and Appearance above (unchanged)</div>
+    <div class="card">
+      <div class="row"><span class="row-t">Theme</span></div>
+      <div style="padding:0 0 14px"><div class="seg"><span class="on">Follow phone</span><span>Light</span><span>Dark</span></div></div>
+    </div>
+    <h2 class="sec-h">Backup</h2>
+    <div class="card">
+      <button class="row act"><span class="row-t">Export backup</span>{{share}}</button>
+      <button class="row act"><span class="row-t">Import backup</span>{{import}}</button>
+      <div class="row"><span class="row-t">Last backup</span><span class="row-v">{{last}}</span></div>
+    </div>
+    <div class="sec-f">Saves your finished games and settings in one file. On iPhone, choose <b style="color:var(--text);font-weight:600">Save to Files → iCloud Drive</b>. The game you're playing right now isn't included.</div>
+    <h2 class="sec-h">Reset</h2>
+    <div class="card">
+      <button class="row red act"><span class="row-t">Delete all games</span>{{trash}}</button>
+    </div>
+    <div class="sec-f">Removes every finished game and the game in progress from this iPhone. Settings are kept.</div>
+    <h2 class="sec-h">About</h2>
+    <div class="card">
+      <div class="row"><span class="row-t">Version</span><span class="row-v">2026.12.18</span></div>
+      <div class="row"><span class="row-t">Your data</span><span class="row-v">Stays on this device</span></div>
+    </div>
+  </div>
+  {{tabbar}}
+  {{toast}}
+</template>
+
+<template id="t-choice">
+  {{settings-under}}
+  <div class="scrim"></div>
+  <div class="sheet">
+    <h2>Import backup</h2>
+    <div class="file"><span class="doc">{{doc}}</span><div><div class="file-n">sudoku-2026-12-18.backup.json</div><div class="file-s">Exported 18 Dec 2026, 21:40 · 47 games</div></div></div>
+    <button class="opt"><div class="opt-t">Merge <span class="tag">RECOMMENDED</span>{{chevR}}</div>
+      <div class="opt-d">Adds the file's games to yours. If a game is in both, the newer version wins. You see what will change before anything happens.</div></button>
+    <button class="opt"><div class="opt-t">Replace all{{chevR}}</div>
+      <div class="opt-d">Your games and settings become exactly the ones in the file. Asks again first.</div></button>
+    <div class="btns" style="padding-top:12px"><button class="link-btn">Cancel</button></div>
+  </div>
+</template>
+
+<template id="t-preview">
+  <div class="scr">
+    <div class="topbar"><button class="back">{{chevL}}Settings</button></div>
+    <h1 class="lt" style="padding-top:6px">Merge preview</h1>
+    <div class="file" style="margin-top:0"><span class="doc">{{doc}}</span><div><div class="file-n">sudoku-2026-12-18.backup.json</div><div class="file-s">Exported 18 Dec 2026, 21:40 · 47 games</div></div></div>
+    <h2 class="sec-h">Games</h2>
+    <div class="card">
+      <div class="row"><div class="row-t" style="padding:9px 0"><div>New</div><div class="row-s">In the file, not on this iPhone</div></div><span class="count">5</span></div>
+      <div class="row"><div class="row-t" style="padding:9px 0"><div>Updated</div><div class="row-s">The file's version is newer</div></div><span class="count">1</span></div>
+      <div class="row"><div class="row-t" style="padding:9px 0"><div>Removed</div><div class="row-s">Deleted on the other device</div></div><span class="count z">0</span></div>
+      <div class="row"><div class="row-t" style="padding:9px 0"><div>Unchanged</div><div class="row-s">Same, or yours is newer</div></div><span class="count">41</span></div>
+    </div>
+    <h2 class="sec-h">Settings</h2>
+    <div class="card">
+      <div class="row"><span class="row-t">Yours are kept</span><span class="row-v">newer than the file's</span></div>
+    </div>
+    <div class="sec-f">The game you're playing right now isn't touched. Nothing changes until you tap Merge.</div>
+    <div class="btns" style="padding-top:24px">
+      <button class="btn">Merge</button>
+      <button class="btn2">Cancel</button>
+    </div>
+  </div>
+</template>
+
+<template id="t-replace">
+  {{settings-under}}
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="s-ic red">{{swap}}</div>
+    <h2>Replace all games?</h2>
+    <p>Your <b>42 finished games</b> and your settings will be replaced by the <b>47 games</b> and settings in the file. Statistics will match the file.</p>
+    <p>The game you're playing right now stays.</p>
+    <div class="btns">
+      <button class="btn2">Export a backup first</button>
+      <button class="btn danger">Replace all</button>
+      <button class="link-btn">Cancel</button>
+    </div>
+  </div>
+</template>
+
+<template id="t-delete">
+  {{settings-under}}
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="s-ic red">{{trashL}}</div>
+    <h2>Delete all games?</h2>
+    <p>All <b>42 finished games</b> and the game in progress will be deleted from this iPhone. Statistics start from zero. Settings are kept.</p>
+    <p>Only a backup can bring them back. Last backup: <b>{{last}}</b>.</p>
+    <div class="btns">
+      {{exportBtn}}
+      <button class="btn danger">Delete all games</button>
+      <button class="link-btn">Cancel</button>
+    </div>
+  </div>
+</template>
+
+<template id="t-err-bad">
+  {{settings-under}}
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="s-ic">{{docL}}</div>
+    <h2>Can't read this file</h2>
+    <p>It isn't a Sudoku backup, or the file is damaged. Pick a file whose name ends in <b>.backup.json</b>.</p>
+    <p>Nothing was changed.</p>
+    <div class="btns"><button class="btn">OK</button></div>
+  </div>
+</template>
+
+<template id="t-err-new">
+  {{settings-under}}
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="s-ic">{{up}}</div>
+    <h2>This backup is too new</h2>
+    <p>It was made by a newer version of Sudoku than the one on this device.</p>
+    <p>Update the app here first: open it while online, close it completely and open it again. Then import the file again. Nothing was changed.</p>
+    <div class="btns"><button class="btn">OK</button></div>
+  </div>
+</template>
+
+<script>
+const P = {
+  grid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  share:'<path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/>',
+  import:'<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M5 15v4.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+  trash:'<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  chevR:'<path d="m9 18 6-6-6-6"/>',
+  chevL:'<path d="m15 18-6-6 6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  swap:'<path d="M7 4 3 8l4 4"/><path d="M3 8h13"/><path d="m17 20 4-4-4-4"/><path d="M21 16H8"/>',
+  up:'<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const tabbar=`<nav class="tabbar">${[['grid','Play'],['book','Learn'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l==='Settings'?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const tpl=id=>document.getElementById(id).innerHTML;
+
+function fill(html, v){
+  const base={share:ic('share',20),import:ic('import',20),trash:ic('trash',20),trashL:ic('trash',26),doc:ic('doc',20),docL:ic('doc',26),
+    chevR:ic('chevR',18,2),chevL:ic('chevL',24,2.2),swap:ic('swap',26),up:ic('up',26),tabbar,toast:'',last:'Never',
+    exportBtn:'<button class="btn2">Export a backup first</button>'};
+  const all={...base,...v};
+  if(html.includes('{{settings-under}}')) all['settings-under']=fill(tpl('t-settings'),{...v,toast:''});
+  return html.replace(/\{\{([\w-]+)\}\}/g,(m,k)=>all[k]??m);
+}
+
+const SHOTS=[
+  {h:'1 · Settings — new Backup and Reset sections',
+   n:'Settings scrolled down (Game and Appearance stay as they are). Backup: Export, Import, and the date of the last backup ("Never" until you make one). Delete all games is alone in a Reset group, in red, so it is never tapped by accident.',
+   t:'t-settings',v:{}},
+  {h:'2 · After Export',
+   n:'On iPhone, Export opens the share sheet; you tap Save to Files → iCloud Drive → Save. When it is saved, a short "Backup saved" note appears and Last backup shows the time. If you cancel the share sheet, nothing is recorded. On the PC the file goes straight to Downloads.',
+   t:'t-settings',v:{last:'Today, 21:40',toast:`<div class="toast"><span class="ck">${ic('check',14,2.6)}</span>Backup saved</div>`}},
+  {h:'3 · Import — Merge or Replace all',
+   n:'Import backup opens the Files picker. After you pick a file, the app checks it and shows what is inside (date, number of games). Merge is recommended.',
+   t:'t-choice',v:{}},
+  {h:'4 · Merge preview',
+   n:'What a merge would do, before anything changes. "Unchanged" includes games where your copy is newer. The game in progress is never touched. If nothing would change, the screen says so and only offers Done.',
+   t:'t-preview',v:{}},
+  {h:'5 · Replace all — confirmation',
+   n:'Replace all makes this device match the file exactly. It offers a backup first, because what is on this device now would otherwise be gone.',
+   t:'t-replace',v:{last:'Today, 21:40'}},
+  {h:'6 · Delete all games — confirmation',
+   n:'Shows when you last made a backup, and offers Export a backup first. After exporting, that button turns into "Backup saved ✓" and you can then delete (right phone).',
+   t:'t-delete',v:{},
+   v2:{last:'Today, 21:40',exportBtn:`<button class="btn2 done">${ic('check',18,2.4)}Backup saved</button>`},l2:'after exporting (dark)'},
+  {h:'7 · Errors — unreadable file, file too new',
+   n:'Any file that isn\'t a Sudoku backup (or is damaged) gets the first message. A backup from a future version of the app gets the second one. In both cases nothing is changed.',
+   t:'t-err-bad',v:{},t2:'t-err-new',l2:'too new (dark)'},
+];
+
+const gal=document.getElementById('gal');
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:41</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+for(const s of SHOTS){
+  const light=fill(tpl(s.t),s.v);
+  const dark=s.v2?fill(tpl(s.t),{...s.v,...s.v2}):s.t2?fill(tpl(s.t2),s.v):fill(tpl(s.t),s.v);
+  gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${s.h}</div><div class="shot-n">${s.n}</div>
+  <div class="phones"><div class="pcol">${phone('light',light)}<div class="plabel">light</div></div>
+  <div class="pcol">${phone('dark',dark)}<div class="plabel">${s.l2||'dark'}</div></div></div></section>`);
+}
+</script>
+</body>
+</html>

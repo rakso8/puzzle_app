@@ -260,10 +260,12 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
   }
   ```
   Contains **finished games (including deleted markers) and settings**. The active game is **not** included; each device keeps its own.
-- **Import → Merge:** per record, the one with the newest `updatedAt` wins. A preview shows counts (new / updated / unchanged) before confirming.
-- **Import → Replace all:** replaces all games and settings with the file's (asks for confirmation). The active game is untouched.
+- **Import → Merge:** per record, the one with the newest `updatedAt` wins. A preview shows counts before confirming: **new** (in the file, not on this device), **updated** (the file's copy is newer), **removed** (deleted on the other device, i.e. the file's newer copy is a deleted marker) and **unchanged** (same, or this device's copy is newer), plus whether the file's settings or this device's are kept. If nothing would change, the preview says so and only offers Done. (The "removed" count was added at the Stage 2 mockups.)
+- **Import → Replace all:** replaces all games and settings with the file's (asks for confirmation, with an "Export a backup first" button, like Delete all games). The active game is untouched. Games on this device that are not in the file are **not hard-deleted**: they get `deleted: true` and a new `updatedAt`, so a later merge of an older backup can't bring them back. (Decided at the Stage 2 mockups.)
+- **Before anything is imported** the file is checked (it must be a Sudoku backup with valid games). An unreadable file gets "Can't read this file"; a newer `formatVersion` gets "This backup is too new" (update the app first). In both cases nothing changes.
 - Older `formatVersion` files are upgraded on import; newer unknown versions are refused with a clear message.
 - **Delete all games** (Settings, Stage 2): a reset on this device. Asks for confirmation, with an "Export a backup first" button next to it. Every finished game gets `deleted: true` and a new `updatedAt` (deleted markers, not hard deletes, so a later merge import of an old backup doesn't bring them back); any game in progress is cleared. Settings are kept. Statistics then start from zero. The no-repeat puzzle selection ignores deleted games, so the whole bank becomes fresh again.
+- **Export on iPhone** uses the share sheet; `lastBackupAt` is recorded only when the share finishes (cancelling records nothing), then a short "Backup saved" note shows. **On the PC** (no touch screen) Export downloads the file straight to Downloads.
 - **No reminder banner.** Settings shows the date of the last backup. (Losing some statistics isn't a big deal.)
 
 ---
@@ -399,6 +401,10 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Segmented control** (Paper/Standard, Theme): pill track in `chip`, selected option = ink pill with paper text.
 - **Switches:** iOS-style, orange when on.
 - **Settings/Statistics groups:** `card` blocks with 20 px corners, no separators between rows.
+- **Settings order (Stage 2, `design/stage2-mockups.html`):** Game, Appearance, **Backup** (Export backup ⇪, Import backup ⇩, Last backup "Never" / "Today, 21:40"; action rows weight 500 with a grey icon on the right), **Reset** (a single red "Delete all games" row with a bin icon, alone in its group), About.
+- **Toast:** a short ink pill at the top with an orange check ("Backup saved", "Merged…"), fades after ~2 s.
+- **Confirmation sheets** (Replace all, Delete all games): a red-tint round icon, title, plain explanation with the counts in bold, then "Export a backup first" (secondary; turns into a greyed "✓ Backup saved" after exporting), the red action button, and a plain Cancel link. Error sheets (can't read / too new) use a grey round icon and a single OK.
+- **Import choice sheet:** the file (name, export date, number of games), then two big option cards: **Merge** with an orange "RECOMMENDED" tag, and **Replace all**; Cancel link. **Merge preview** is a full screen ("‹ Settings" back) with the file, a Games card (New / Updated / Removed / Unchanged, counts in thin numbers, zero in light grey), a Settings card, and Merge (primary) + Cancel.
 - **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
 - **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
 - **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.

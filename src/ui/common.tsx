@@ -136,3 +136,28 @@ export function useWide(): boolean {
   }, []);
   return wide;
 }
+
+/** A short note at the top ("Backup saved") that fades after ~2 s (SPEC §12.6). */
+export function Toast({ text, onDone }: { text: string | null; onDone: () => void }) {
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (!text) return;
+    setLeaving(false);
+    const t1 = window.setTimeout(() => setLeaving(true), 1900);
+    const t2 = window.setTimeout(onDone, 2200);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [text, onDone]);
+  if (!text) return null;
+  return createPortal(
+    <div className={`toast ${leaving ? 'out' : ''}`} role="status">
+      <span className="toast-ck">
+        <Icon name="check" size={14} stroke={2.6} />
+      </span>
+      {text}
+    </div>,
+    document.body,
+  );
+}

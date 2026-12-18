@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-18 — Stage 2, part A: Export backup
+
+- Settings has a new **Backup** section: **Export backup** saves all finished games and settings in one file, `sudoku-YYYY-MM-DD.backup.json` (format version 1; the game in progress is not included). On iPhone it opens the share sheet (Save to Files → iCloud Drive); on the PC it downloads the file. **Last backup** shows when the last one was saved, and a short "Backup saved" note confirms it. Cancelling the share sheet records nothing.
+- Export only reads the database (plus the backup date in `meta`); no schema change (still Dexie version 1).
+- Added `design/stage2-mockups.html`: Settings with Backup and Reset, Import choice, Merge preview, Replace-all and Delete-all confirmations, error messages (light + dark).
+- `SPEC.md` §9 and §12.6: "Removed" count in the Merge preview, "Export a backup first" on Replace all too, Replace all marks this device's other games as deleted instead of erasing them, Export details (share sheet on iPhone, download on PC), and the look of the new Settings sections, sheets and toast.
+- Import and Delete all games follow in part B.
+
 ## 2026-12-18 — Board back in the middle
 
 - Game screen on the phone: the board is centred again (in the space between the top bar and the number pad) instead of sitting low; the number pad stays right below it.

@@ -5,7 +5,8 @@ import type { ActiveGame, Difficulty, GameRecord, Mode, Settings } from './game/
 import { Game } from './screens/Game';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
-import { InstallFirst, LearnScreen, SettingsScreen, StatsScreen } from './screens/TabScreens';
+import { SettingsScreen } from './screens/Settings';
+import { InstallFirst, LearnScreen, StatsScreen } from './screens/TabScreens';
 import { TabBar, type Tab } from './ui/common';
 
 type Route = { name: 'tabs' } | { name: 'game' } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
