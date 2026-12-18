@@ -1367,3 +1367,125 @@ html.theme-anim * {
   color: var(--text);
   font-weight: 600;
 }
+
+/* Import choice, confirmation and error sheets, Merge preview (Stage 2) */
+.sheet p b {
+  color: var(--text);
+  font-weight: 600;
+}
+.s-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  background: var(--chip);
+  color: var(--text);
+}
+.s-ic.red {
+  background: var(--lost-bg);
+  color: var(--lost-fg);
+}
+.btn2.done {
+  color: var(--text2);
+}
+.btn:disabled,
+.btn2:disabled:not(.done) {
+  opacity: 0.6;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 16px 0;
+  padding: 12px 14px;
+  background: var(--card);
+  border-radius: 14px;
+  text-align: left;
+}
+.file-doc {
+  width: 34px;
+  height: 42px;
+  border-radius: 6px;
+  background: var(--chip);
+  display: grid;
+  place-items: center;
+  color: var(--text2);
+  flex: none;
+}
+.file-n {
+  font-size: 15px;
+  font-weight: 500;
+  word-break: break-all;
+}
+.file-s {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.opt {
+  display: block;
+  margin: 10px 16px 0;
+  padding: 14px 16px;
+  background: var(--card);
+  border-radius: 20px;
+  text-align: left;
+  width: calc(100% - 32px);
+}
+.opt-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.opt-t .ic {
+  margin-left: auto;
+  color: var(--text3);
+}
+.opt-d {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text2);
+  margin-top: 4px;
+}
+.tag {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--nb-bg);
+  color: var(--nb-fg);
+}
+.over-tabs {
+  z-index: 20;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.fade-in {
+  animation: fade 0.2s ease;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+}
+.mp-row {
+  padding: 9px 0;
+}
+.row-s {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.mp-count {
+  font-size: 20px;
+  font-weight: 300;
+}
+.mp-count.z {
+  color: var(--text3);
+}

@@ -13,6 +13,7 @@ import {
   type Result,
   type Settings,
 } from '../game/types';
+import { planMerge, type BackupFile, type MergePlan } from './backupFormat';
 
 interface MetaRow {
   key: string;
@@ -39,6 +40,15 @@ class SudokuDB extends Dexie {
 
 const db = new SudokuDB();
 const now = () => new Date().toISOString();
+
+/**
+ * A deleted marker for a game, stamped later than both now and the game's own `updatedAt`
+ * (which may be in the future if another device's clock runs fast), so the marker always wins a merge.
+ */
+function deletedMarker(g: GameRecord, t: string): GameRecord {
+  const stamp = Math.max(Date.parse(t), Date.parse(g.updatedAt) + 1);
+  return { ...g, deleted: true, updatedAt: new Date(stamp).toISOString() };
+}
 
 /** Ask the browser not to evict our data under storage pressure (best effort). */
 export async function requestPersistentStorage(): Promise<void> {
@@ -160,6 +170,59 @@ export async function getLastBackupAt(): Promise<string | undefined> {
 
 export async function setLastBackupAt(at: string): Promise<void> {
   await setMeta('lastBackupAt', at);
+}
+
+/** What merging this backup would do (for the Import preview). Read-only. */
+export async function previewMerge(backup: BackupFile): Promise<MergePlan> {
+  const { games, settings } = await readBackupData();
+  return planMerge(games, settings, backup);
+}
+
+/**
+ * Merge import: per game and for the settings, the newest `updatedAt` wins (SPEC §9).
+ * The plan is worked out again inside the transaction, so it matches the data it writes.
+ * The active game is never touched.
+ */
+export async function mergeBackup(backup: BackupFile): Promise<MergePlan> {
+  return db.transaction('rw', db.games, db.settings, async () => {
+    const plan = planMerge(await db.games.toArray(), await loadSettings(), backup);
+    if (plan.toWrite.length) await db.games.bulkPut(plan.toWrite);
+    if (plan.settingsFromFile) await db.settings.put({ ...backup.settings, id: 'settings' });
+    return plan;
+  });
+}
+
+/**
+ * Replace all: games and settings become the file's (SPEC §9). This device's games that are not
+ * in the file are not erased: they get deleted markers with a new `updatedAt`, so a later merge of
+ * an older backup can't bring them back. The active game is never touched.
+ */
+export async function replaceAllFromBackup(backup: BackupFile): Promise<void> {
+  const t = now();
+  await db.transaction('rw', db.games, db.settings, async () => {
+    const inFile = new Set(backup.games.map((g) => g.id));
+    const hide = (await db.games.toArray()).filter((g) => !inFile.has(g.id) && !g.deleted).map((g) => deletedMarker(g, t));
+    await db.games.bulkPut([...hide, ...backup.games]);
+    await db.settings.put({ ...backup.settings, id: 'settings' });
+  });
+}
+
+/**
+ * Delete all games (SPEC §9): every finished game gets a deleted marker and a new `updatedAt`,
+ * and the game in progress is cleared. Settings are kept. Nothing is hard-deleted.
+ */
+export async function deleteAllGames(): Promise<void> {
+  const t = now();
+  await db.transaction('rw', db.games, db.activeGame, async () => {
+    const hide = (await db.games.toArray()).filter((g) => !g.deleted).map((g) => deletedMarker(g, t));
+    if (hide.length) await db.games.bulkPut(hide);
+    await db.activeGame.delete('current');
+  });
+}
+
+/** How many finished games this device shows (deleted markers left out). */
+export async function countFinishedGames(): Promise<number> {
+  return db.games.filter((g) => !g.deleted).count();
 }
 
 // ---------------------------------------------------------------- meta (device-only key/value)

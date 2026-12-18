@@ -148,7 +148,18 @@ export default function App() {
       )}
       {tab === 'learn' && <LearnScreen />}
       {tab === 'stats' && <StatsScreen />}
-      {tab === 'settings' && <SettingsScreen settings={settings} onChange={(p) => void changeSettings(p)} />}
+      {tab === 'settings' && (
+        <SettingsScreen
+          settings={settings}
+          onChange={(p) => void changeSettings(p)}
+          onDataChanged={() =>
+            void Promise.all([loadSettings(), loadActiveGame()]).then(([s, a]) => {
+              setSettings(s);
+              setActive(a);
+            })
+          }
+        />
+      )}
       <TabBar tab={tab} onTab={setTab} />
     </>
   );

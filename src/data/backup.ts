@@ -1,20 +1,8 @@
 // Backup files (SPEC §9): building the file and handing it to the share sheet or a download.
-// No database access here: the data comes from repo.ts.
+// No database access here: the data comes from repo.ts. The format itself is in backupFormat.ts.
 
-import type { GameRecord, Settings } from '../game/types';
+import { BACKUP_APP, FORMAT_VERSION, type BackupFile } from './backupFormat';
 import { readBackupData, setLastBackupAt } from './repo';
-
-export const BACKUP_APP = 'sudoku';
-/** The newest backup format this version of the app can read and writes. */
-export const FORMAT_VERSION = 1;
-
-export interface BackupFile {
-  app: typeof BACKUP_APP;
-  formatVersion: number;
-  exportedAt: string;
-  games: GameRecord[];
-  settings: Settings;
-}
 
 /** `sudoku-YYYY-MM-DD.backup.json`, using the local date. */
 export function backupFileName(d = new Date()): string {

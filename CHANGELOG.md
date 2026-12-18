@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18 — Stage 2, part B: Import and Delete all games
+
+- **Import backup** (Settings → Backup): pick a `.backup.json` file; it is checked first ("Can't read this file" for anything that isn't a valid Sudoku backup, "This backup is too new" for a newer format; nothing changes in either case). Then choose:
+  - **Merge** (recommended): the **Merge preview** shows New / Updated / Removed / Unchanged games and whether the file's settings or yours are kept, before anything changes. Per game and for the settings, the newest version wins.
+  - **Replace all**: asks first (with "Export a backup first"); games and settings become the file's. This device's other games are hidden with deleted markers, not erased.
+- **Delete all games** (Settings → Reset): asks first, shows the last backup date and offers "Export a backup first"; every finished game gets a deleted marker, the game in progress is cleared, settings are kept.
+- The game in progress is never touched by an import. Deleted markers are always stamped later than the game's own time, so an old backup can't bring deleted games back even if a device clock was ahead.
+- Code: `src/data/backupFormat.ts` (checking, format upgrades, merge plan), new functions in `src/data/repo.ts` (`previewMerge`, `mergeBackup`, `replaceAllFromBackup`, `deleteAllGames`). No schema change: still Dexie version 1.
+
 ## 2026-12-18 — Stage 2, part A: Export backup
 
 - Settings has a new **Backup** section: **Export backup** saves all finished games and settings in one file, `sudoku-YYYY-MM-DD.backup.json` (format version 1; the game in progress is not included). On iPhone it opens the share sheet (Save to Files → iCloud Drive); on the PC it downloads the file. **Last backup** shows when the last one was saved, and a short "Backup saved" note confirms it. Cancelling the share sheet records nothing.
