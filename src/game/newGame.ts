@@ -1,0 +1,50 @@
+// Starting games (SPEC §3.2, §3.5).
+
+import { parse, shufflePuzzle, solveUnique, stringify } from '../engine';
+import { pickPuzzle } from '../puzzles/bank';
+import { playCounts } from '../data/repo';
+import type { ActiveGame, Difficulty, GameRecord, Mode } from './types';
+
+function fresh(
+  difficulty: Difficulty,
+  mode: Mode,
+  basePuzzleId: string,
+  givens: string,
+  solution: string,
+  retryOf: string | null,
+): ActiveGame {
+  const t = new Date().toISOString();
+  return {
+    id: 'current',
+    gameId: crypto.randomUUID(),
+    difficulty,
+    mode,
+    basePuzzleId,
+    givens,
+    solution,
+    values: givens,
+    notes: new Array<number>(81).fill(0),
+    hinted: [],
+    mistakes: 0,
+    hints: 0,
+    elapsedMs: 0,
+    startedAt: t,
+    history: [],
+    retryOf,
+    updatedAt: t,
+  };
+}
+
+/** A new game: an unplayed bank puzzle, freshly shuffled, with its solution worked out. */
+export async function createGame(difficulty: Difficulty, mode: Mode): Promise<ActiveGame> {
+  const { basePuzzleId, givens: base } = await pickPuzzle(difficulty, await playCounts(difficulty));
+  const givens = shufflePuzzle(base);
+  const solution = solveUnique(parse(givens));
+  if (!solution) throw new Error(`Puzzle ${basePuzzleId} has no unique solution`);
+  return fresh(difficulty, mode, basePuzzleId, givens, stringify(solution), null);
+}
+
+/** "Try again" after a loss: the same puzzle as played, from the start, as a new game. */
+export function retryGame(lost: GameRecord): ActiveGame {
+  return fresh(lost.difficulty, lost.mode, lost.basePuzzleId, lost.givens, lost.solution, lost.id);
+}

@@ -57,6 +57,8 @@ Six levels, each defined by the **hardest technique** needed to solve the puzzle
 ### 3.2 Puzzle source: graded bank + shuffling
 
 - A generator script (`scripts/generate-puzzles.ts`, run on the dev machine, not on the phone) creates and grades about **1,500 base puzzles per difficulty**. Its output is committed to the repo and shipped inside the app (≈1 MB total), cached for offline use.
+- How a puzzle is made (decided during the Stage 1 build): a random full grid, numbers removed one by one while the solution stays unique, then graded. Hard and up stay minimal (≈24 starting numbers). **Easy and Medium get numbers added back** (Easy ≈36–40, Medium ≈30–34) so they feel friendlier; every added number is re-graded so the level doesn't change.
+- The grader only looks for **XY-Chains of up to 8 cells**, so Extreme chains stay findable by eye.
 - When a game starts, the chosen base puzzle is **shuffled** into a different-looking but equally hard puzzle: digit relabelling, rotate/mirror (transpose), reordering rows within a band, bands, columns within a stack, and stacks.
 - **No repeats until the bank is used up:** the app picks a base puzzle for that difficulty that has not been played yet (going by finished games + the active game). Once all have been played, it starts over with fresh shuffles.
 - The solution is worked out by the app when the game starts and stored with the game.
@@ -85,8 +87,9 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 - **Notes mode:** small pencil numbers. **Auto-remove notes** (setting, default on): placing a 5 removes 5-notes from that row, column and box.
 - **Undo** (step by step through moves, including note changes) and **Erase**.
 - **Highlighting:** the selected cell's row, column and box; plus all cells with the same number (setting, default on).
-- **Numbers-left count** on each number button; the button disappears when all nine of that number are on the board. (In Paper mode it counts every placed number, right or wrong, so it reveals nothing.)
-- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked.
+- **Numbers-left count** on each number button; the button disappears when all nine of that number are on the board. (In Paper mode it counts every placed number, right or wrong, so it reveals nothing. In Standard mode red numbers don't count.)
+- Tapping the number a cell already has takes it out again.
+- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked. The hint works from the starting numbers plus my *correct* numbers (so my mistakes never steer it) and prefers the selected cell if it can be deduced. Hints fill empty cells; only in Standard mode, when no empty cell is left, a hint may fix a red cell. A hint can't be undone, and Undo never changes a hinted cell.
 - **Timer:** counts only while the game is visible and not paused. Shown as mm:ss (can be hidden in Settings; time is still recorded).
 - **Pause:** tapping the timer / pause button pauses and **hides the board** until I continue. Leaving the app pauses automatically.
 
@@ -186,7 +189,7 @@ Bottom tab bar: **Play · Learn · Statistics · Settings**.
 
 **Wide layout (Windows PC, ~900 px and wider):** board on the left, number pad and controls on the right.
 
-**Keyboard (PC):** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes.
+**Keyboard (PC):** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues.
 
 ---
 
@@ -218,7 +221,7 @@ Indexes: `id, difficulty, mode, result, finishedAt, basePuzzleId, updatedAt`.
 
 ### `activeGame` — the game in progress (device-only, **not** in backup)
 
-Single record `id = 'current'`: difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move.
+Single record `id = 'current'`: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
 
 ### `settings` (in backup)
 
@@ -236,7 +239,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 ## 8. Puzzle bank format
 
-- `src/puzzles/<level>.txt` (or compact JSON): one base puzzle per line, 81 characters, `0` = empty; line number (with level) = `basePuzzleId`.
+- `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
 - Generated by `scripts/generate-puzzles.ts`, which also verifies uniqueness and grades each puzzle with the technique solver. The same solver/grader code is reused in the app for hints.
 - Each level's file is loaded only when needed and precached by the service worker for offline use.
 
@@ -395,7 +398,9 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
 - **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
 - **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.
-- **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; Safari's Share button gets a soft pulsing ring.
+- **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; the Share icon in step 1 gets a soft pulsing ring. Adding `?install` to the address shows this screen anywhere (for testing).
+- **Lost screen** (not in the mockups): red-tint round ✕, "Game over", "Difficulty · Mode", a short line, a card with Time and Hints used, then Try again (primary), New game (secondary) and a plain Home link. The solution is **not** shown, so Try again stays fair.
+- **Gave up screen** (not in the mockups): "Solution", "Difficulty · Mode · Gave up · time", the solved board: my wrong numbers replaced by the right ones on a red tint, cells I hadn't filled in light grey, a one-line legend, then New game and Home.
 
 ### 12.7 Spacing & shape
 

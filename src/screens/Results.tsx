@@ -1,0 +1,192 @@
+// Won / Lost / Gave up screens (SPEC §3.5–3.6, §12.6).
+
+import { useEffect, useMemo, useState } from 'react';
+import { modeStats, type ModeStats } from '../data/repo';
+import { isGiven, isHinted, valueAt } from '../game/logic';
+import { DIFFICULTY_NAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type GameRecord } from '../game/types';
+import { Board, type CellView } from '../ui/Board';
+import { Icon } from '../ui/Icon';
+import { formatTime } from '../ui/common';
+
+interface Props {
+  record: GameRecord;
+  snapshot: ActiveGame;
+  onNewGame: () => void;
+  onHome: () => void;
+  onTryAgain: () => void;
+}
+
+const titleOf = (r: GameRecord) => `${DIFFICULTY_NAMES[r.difficulty]} · ${MODE_NAMES[r.mode]}`;
+
+export function ResultScreen(props: Props) {
+  if (props.record.result === 'won') return <WonScreen {...props} />;
+  if (props.record.result === 'lost') return <LostScreen {...props} />;
+  return <GaveUpScreen {...props} />;
+}
+
+function WonScreen({ record, onNewGame, onHome }: Props) {
+  const [stats, setStats] = useState<ModeStats | null>(null);
+  useEffect(() => {
+    void modeStats(record.difficulty, record.mode, record.id).then(setStats);
+  }, [record]);
+  const prev = stats?.previousBestMs ?? null;
+  const newBest = stats !== null && prev !== null && record.durationMs < prev;
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        <div className="spacer" />
+        <div className="win-ic" style={{ marginTop: 28 }}>
+          <Icon name="check" size={32} stroke={2.4} />
+        </div>
+        <h1 className="win-h">Solved</h1>
+        <div className="win-sub">{titleOf(record)}</div>
+        <div className="win-time">{formatTime(record.durationMs)}</div>
+        {newBest && (
+          <>
+            <div>
+              <span className="nb">
+                <Icon name="star" size={15} />
+                New best time!
+              </span>
+            </div>
+            <div className="prev">Previous best {formatTime(prev!)}</div>
+          </>
+        )}
+        {stats && prev === null && <div className="prev">Your first win at this level and mode.</div>}
+        {stats && prev !== null && !newBest && <div className="prev">Best time {formatTime(prev)}</div>}
+        <div className="card stats">
+          <div className="st">
+            <div className="st-k">Average time</div>
+            <div className="st-v">{stats?.averageMs != null ? formatTime(stats.averageMs) : '–'}</div>
+          </div>
+          <div className="st">
+            <div className="st-k">Win streak</div>
+            <div className="st-v">{stats?.streak ?? '–'}</div>
+          </div>
+          <div className="st">
+            <div className="st-k">Hints used</div>
+            <div className="st-v">{record.hints}</div>
+          </div>
+          {record.mode === 'standard' && (
+            <div className="st">
+              <div className="st-k">Mistakes</div>
+              <div className="st-v">
+                {record.mistakes} / {MAX_MISTAKES}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="win-foot">Average and streak count {titleOf(record)} games.</div>
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="btn2 press" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LostScreen({ record, onNewGame, onHome, onTryAgain }: Props) {
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        <div className="spacer" />
+        <div className="win-ic lost">
+          <Icon name="x" size={30} stroke={2.4} />
+        </div>
+        <h1 className="win-h">Game over</h1>
+        <div className="win-sub">{titleOf(record)}</div>
+        <p className="lost-msg">
+          {MAX_MISTAKES} mistakes, so this game is lost. Try the same puzzle again from the start, or start a new one.
+        </p>
+        <div className="card stats">
+          <div className="st">
+            <div className="st-k">Time</div>
+            <div className="st-v">{formatTime(record.durationMs)}</div>
+          </div>
+          <div className="st">
+            <div className="st-k">Hints used</div>
+            <div className="st-v">{record.hints}</div>
+          </div>
+        </div>
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onTryAgain}>
+            Try again
+          </button>
+          <button className="btn2 press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="link-btn" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function GaveUpScreen({ record, snapshot, onNewGame, onHome }: Props) {
+  const cells: CellView[] = useMemo(
+    () =>
+      Array.from({ length: 81 }, (_, i) => {
+        const given = isGiven(snapshot, i);
+        const hinted = isHinted(snapshot, i);
+        const mine = valueAt(snapshot, i);
+        const right = +record.solution[i];
+        let reveal: CellView['reveal'];
+        if (!given && !hinted) {
+          if (!mine) reveal = 'revealed';
+          else if (mine !== right) reveal = 'missed';
+        }
+        return { value: right, given, hinted, wrong: false, notes: 0, reveal };
+      }),
+    [record, snapshot],
+  );
+  const wrongCount = cells.filter((c) => c.reveal === 'missed').length;
+  const emptyCount = cells.filter((c) => c.reveal === 'revealed').length;
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        <h1 className="win-h" style={{ marginTop: 22 }}>
+          Solution
+        </h1>
+        <div className="win-sub">
+          {titleOf(record)} · Gave up · {formatTime(record.durationMs)}
+        </div>
+        <div className="board-box reveal-board">
+          <Board cells={cells} selected={null} label="Solution" />
+        </div>
+        <div className="legend">
+          {wrongCount > 0 && (
+            <span>
+              <i style={{ background: 'var(--clash-bg)' }} />
+              Your wrong numbers ({wrongCount}), corrected
+            </span>
+          )}
+          {emptyCount > 0 && (
+            <span>
+              <i style={{ background: 'var(--text3)' }} />
+              Cells you hadn't filled ({emptyCount})
+            </span>
+          )}
+          {wrongCount === 0 && emptyCount === 0 && <span>Everything you entered was right.</span>}
+        </div>
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="btn2 press" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

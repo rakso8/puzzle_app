@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-18 — Stage 1: Play
+
+- The app itself: React + TypeScript + Vite, works offline as a home-screen app (vite-plugin-pwa), served from `/sudoku_app/`. Deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+- Puzzle engine (`src/engine/`): fast solver for uniqueness, and a technique solver that uses only the 16 techniques in SPEC §3.1. It grades puzzles and gives hints.
+- Puzzle bank: `scripts/generate-puzzles.ts` made 1,500 puzzles for each of the six levels (`src/puzzles/1.txt`–`6.txt`, append-only). Easy and Medium get extra starting numbers; harder levels are minimal. Each game shuffles its puzzle and never repeats one until the level's bank is used up.
+- Game screen: Paper (default) and Standard modes, notes with auto-remove, undo, erase, hints, same-number highlighting, numbers-left counts, timer with pause (board hidden), auto-save after every move, auto-pause when leaving the app.
+- Result screens: Solved (with best time, average and streak), Game over (Try again / New game), Gave up (solution with wrong numbers marked). Starting a new game mid-game counts as Gave up, after a confirmation.
+- Play home with Continue card, Install-first screen for iPhone/iPad Safari, Settings (game switches + theme), Statistics (list of finished games), Learn placeholder.
+- Database (Dexie, version 1) with the full layout from SPEC §7, all access through `src/data/repo.ts`.
+- Wide PC layout (board left, 3×3 pad right) and keyboard: 1–9 / numpad, arrows, N, Backspace/Delete, Ctrl+Z, Space.
+- `SPEC.md`: noted the decisions made while building (extra numbers for Easy/Medium, XY-Chain length limit, hint details, `gameId` in the active game, append-only bank, Lost and Gave-up screen designs).
+
 ## 2026-12-18 — Visual design
 
 - Added `design/mockups.html`: four style directions (A Paper, B Clear, C Graphite, D Mix) for every Stage 1 screen at iPhone size in light and dark, plus the wide PC layout. Sample data only.

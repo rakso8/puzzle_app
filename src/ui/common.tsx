@@ -1,0 +1,138 @@
+// Small shared pieces: press handling, switches, segmented control, tab bar, sheets, formatting.
+
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon, type IconName } from './Icon';
+
+/**
+ * Act on press-down (SPEC §12.8: instant response), but still work with the keyboard
+ * (Enter/Space fire a click with detail 0).
+ */
+export function press(fn: () => void) {
+  return {
+    onPointerDown: (e: React.PointerEvent) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      fn();
+    },
+    onClick: (e: React.MouseEvent) => {
+      if (e.detail === 0) fn();
+    },
+  };
+}
+
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button className="row" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      <span className="row-t">{label}</span>
+      <span className={`tg ${on ? 'on' : ''}`} />
+    </button>
+  );
+}
+
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="seg" role="radiogroup">
+      {options.map((o) => (
+        <button key={o.value} role="radio" aria-checked={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export type Tab = 'play' | 'learn' | 'stats' | 'settings';
+const TABS: [Tab, IconName, string][] = [
+  ['play', 'grid', 'Play'],
+  ['learn', 'book', 'Learn'],
+  ['stats', 'chart', 'Statistics'],
+  ['settings', 'gear', 'Settings'],
+];
+
+export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
+  return (
+    <nav className="tabbar">
+      {TABS.map(([k, ic, label]) => (
+        <button key={k} className={`tab ${k === tab ? 'on' : ''}`} onClick={() => onTab(k)} aria-current={k === tab ? 'page' : undefined}>
+          <Icon name={ic} size={25} stroke={1.7} />
+          <span>{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** A bottom sheet with a dimmed background. It animates out before onClose fires. */
+export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: (close: (then?: () => void) => void) => ReactNode }) {
+  const [shown, setShown] = useState(open);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setShown(true);
+      setLeaving(false);
+    }
+  }, [open]);
+  if (!shown) return null;
+  const close = (then?: () => void) => {
+    setLeaving(true);
+    window.setTimeout(() => {
+      setShown(false);
+      setLeaving(false);
+      onClose();
+      then?.();
+    }, 230);
+  };
+  // Rendered at the end of <body> so it sits above the tab bar.
+  return createPortal(
+    <>
+      <div className={`scrim ${leaving ? 'out' : ''}`} onClick={() => close()} />
+      <div className={`sheet ${leaving ? 'out' : ''}`} role="dialog" aria-modal="true">
+        {children(close)}
+      </div>
+    </>,
+    document.body,
+  );
+}
+
+/** mm:ss, or h:mm:ss after an hour. */
+export function formatTime(ms: number): string {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(sec).padStart(2, '0');
+  return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function LevelDots({ level }: { level: number }) {
+  return (
+    <span className="lvl" aria-hidden="true">
+      {[1, 2, 3, 4, 5, 6].map((k) => (
+        <i key={k} className={k <= level ? 'f' : ''} />
+      ))}
+    </span>
+  );
+}
+
+/** True on wide screens (PC layout, SPEC §6). */
+export function useWide(): boolean {
+  const q = '(min-width: 900px) and (min-height: 560px)';
+  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
