@@ -567,14 +567,11 @@ html.theme-anim * {
   min-height: 0;
   padding: 4px 12px;
 }
-/* Spare height goes mostly above the board, so the board sits close to the number pad */
+/* The board sits in the middle of the space between the top bar and the number pad */
 .board-area::before,
 .board-area::after {
   content: '';
   flex: 1;
-}
-.board-area::after {
-  flex: 0.25;
 }
 
 .board-box {

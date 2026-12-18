@@ -388,7 +388,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 
 ### 12.6 Components
 
-- **Order under the board (iPhone):** number pad first, right under the board, then the controls (changed 2026-12-18 after use on the phone, so the thumb travels less between a cell and its number). Spare height goes above the board so it sits close to the pad.
+- **Order under the board (iPhone):** number pad first, right under the board, then the controls (changed 2026-12-18 after use on the phone, so the thumb travels less between a cell and its number). The board is centred in the space between the top bar and the number pad.
 - **Number pad (iPhone):** one row of 9 **pill keys** (66 px tall, 5 px gaps, `card` fill, hairline shadow in light). When all nine of a number are placed, its key disappears but **its slot stays empty** so the other keys don't move.
 - **Controls:** Undo, Erase, Notes, Hint as **52 px circles** (`chip` fill, ink icon) with an 11.5 px label below. Notes on = inverted circle + small orange **ON** badge.
 - **Game top bar:** "‹ Play" back on the left, "Difficulty · Mode" centred, a round "⋯" menu (Give up) on the right. Below: Hints (left), timer with pause icon (centre, tap to pause), Mistakes `n/3` in red (right, Standard only).

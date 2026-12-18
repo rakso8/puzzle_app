@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18 — Board back in the middle
+
+- Game screen on the phone: the board is centred again (in the space between the top bar and the number pad) instead of sitting low; the number pad stays right below it.
+
 ## 2026-12-18 — Numbers closer to the board
 
 - Game screen on the phone: the number pad now sits right under the board, with Undo, Erase, Notes and Hint below it, and the board sits lower, so the thumb travels less between a cell and its number. (`SPEC.md` §12.6 updated.)
