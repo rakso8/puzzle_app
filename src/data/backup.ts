@@ -1,16 +1,16 @@
-// Backup files (SPEC §9): building the file and handing it to the share sheet or a download.
+// Backup files (SPEC §11): building the file and handing it to the share sheet or a download.
 // No database access here: the data comes from repo.ts. The format itself is in backupFormat.ts.
 
 import { BACKUP_APP, FORMAT_VERSION, type BackupFile } from './backupFormat';
 import { readBackupData, setLastBackupAt } from './repo';
 
-/** `sudoku-YYYY-MM-DD.backup.json`, using the local date. */
+/** `puzzles-YYYY-MM-DD.backup.json`, using the local date. One file holds every game. */
 export function backupFileName(d = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
-  return `sudoku-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.backup.json`;
+  return `puzzles-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.backup.json`;
 }
 
-/** Builds the backup file from the database (finished games + settings; never the active game). */
+/** Builds the backup file from the database (every game's finished games + settings; never a game in progress). */
 export async function buildBackup(): Promise<File> {
   const { games, settings } = await readBackupData();
   const now = new Date();

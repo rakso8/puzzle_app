@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-20 — Stage 5: the Puzzles shell
+
+- **New start screen "Puzzles"** with three game cards (direction C): each shows a small picture of its board and, when a game is in progress, "Continue · Level · time" in orange. Stars and Duo say **Coming soon** and can't be opened yet.
+- **New layout in two levels.** The bottom tab bar is now **Games · Statistics · Settings**. Tapping Sudoku opens its own space with **"‹ Puzzles"** at the top, the title "Sudoku" and the tabs **Play · Learn**. Sudoku itself (the game, results and lessons) is unchanged.
+- **Statistics is shared by every game:** a picker (**Overview** · Sudoku · Stars · Duo; Stars and Duo greyed until they exist). The **Overview** shows games played and time playing, one row per game (played, win rate, time, best streak) and a **Games per week** chart for the last 8 weeks, in each game's own colour (Sudoku ink, Stars orange, Duo grey). Picking a game shows the same page as before for that game. Result screens get a **"See statistics ›"** link that opens it on that game.
+- **Settings regrouped:** General (theme, show timer), Sudoku (highlight same numbers, auto-remove notes), Backup, Reset, About. **Delete games…** now asks which game to delete (Sudoku, Stars, Duo or all), shows how many each has, and names exactly what the red button will do.
+- **New app icon** (direction C, "the games"): an ink square with four tiles — a 7, a star, a circle for Duo (until Duo's real symbol is chosen in Stage 7) and one orange tile. Used for the favicon, home-screen icons and Install first.
+- **PC wide layout:** the three game cards side by side; the Overview with totals and rows on the left and the chart on the right.
+- **Data:** a **fresh database named `puzzles`** built for three games (each game keeps its own game in progress, its own last level/mode, and records say which game they belong to; puzzle ids now look like `sudoku-4-123`). The old `sudoku` database is not read or changed. Nothing from the Sudoku-only app carries over (decided 2026-12-20, so no backup was needed before this change). From now on the backup-first rule applies again.
+- **New backup format:** one file for every game, named `puzzles-YYYY-MM-DD.backup.json` (`"app": "puzzles"`, format 1). Backups from the old Sudoku app get "Can't read this file".
+- The Sudoku puzzle bank moved to `src/puzzles/sudoku/` (files unchanged, still append-only). The `g3` grey colour was added.
+
 ## 2026-12-20 — Stage 5 mockups
 
 - Added `design/stage5-mockups.html`: the Games start screen, Sudoku's own space (Play · Learn, "‹ Puzzles"), the shared Statistics page with game picker and Overview, the reorganised Settings with a "Delete games" sheet that asks which game, the new app icon, Install first and the PC view.

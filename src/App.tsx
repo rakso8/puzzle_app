@@ -1,17 +1,18 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { finishActiveGame, loadActiveGame, loadSettings, saveActiveGame, saveSettings } from './data/repo';
+import { finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveActiveGame, saveLastChoice, saveSettings } from './data/repo';
 import { createGame, retryGame } from './game/newGame';
-import type { ActiveGame, Difficulty, GameRecord, Mode, Settings } from './game/types';
+import type { ActiveGame, Difficulty, GameId, GameRecord, LastChoice, Mode, Settings } from './game/types';
 import { Game } from './screens/Game';
+import { GamesHome } from './screens/GamesHome';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
 import { SettingsScreen } from './screens/Settings';
-import { StatsScreen } from './screens/Statistics';
+import { StatsScreen, type StatsView } from './screens/Statistics';
 import { InstallFirst } from './screens/TabScreens';
 import type { LearnRoute } from './learn/route';
-import { TabBar, type Tab } from './ui/common';
+import { SPACE_TABS, TOP_TABS, TabBar, type SpaceTab, type TopTab } from './ui/common';
 
-// The Learn tab's content is loaded only when it is first opened (SPEC §5).
+// The Learn tab's content is loaded only when it is first opened.
 const LearnScreen = lazy(() => import('./screens/Learn'));
 
 type Route = { name: 'tabs' } | { name: 'game' } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
@@ -55,69 +56,104 @@ function useTheme(pref: Settings['theme'] | undefined) {
   }, [pref]);
 }
 
+/**
+ * Two levels (SPEC §8.1): the top level (Games · Statistics · Settings) and, after tapping a game's
+ * card, that game's own space (Play · Learn, "‹ Puzzles" back). Only Sudoku has a space so far.
+ */
 export default function App() {
   const [installFirst] = useState(mustInstallFirst);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [active, setActive] = useState<ActiveGame | undefined>(undefined);
+  const [actives, setActives] = useState<Partial<Record<GameId, ActiveGame>>>({});
   const [route, setRoute] = useState<Route>({ name: 'tabs' });
-  const [tab, setTab] = useState<Tab>('play');
+  const [top, setTop] = useState<TopTab>('games');
+  const [space, setSpace] = useState<GameId | null>(null);
+  const [spaceTab, setSpaceTab] = useState<SpaceTab>('play');
+  const [statsView, setStatsView] = useState<StatsView>('overview');
   const [learnRoute, setLearnRoute] = useState<LearnRoute>({ page: 'home' });
   const [busy, setBusy] = useState(false);
 
   useTheme(settings?.theme);
 
+  const reload = useCallback(
+    () =>
+      Promise.all([loadSettings(), loadActiveGames()]).then(([s, a]) => {
+        setSettings(s);
+        setActives(a);
+      }),
+    [],
+  );
+
   useEffect(() => {
     if (installFirst) return;
-    void Promise.all([loadSettings(), loadActiveGame()]).then(([s, a]) => {
-      setSettings(s);
-      setActive(a);
-    });
-  }, [installFirst]);
+    void reload();
+  }, [installFirst, reload]);
 
   const changeSettings = useCallback(async (patch: Partial<Settings>) => {
     setSettings((s) => (s ? { ...s, ...patch } : s));
     setSettings(await saveSettings(patch));
   }, []);
 
+  const chooseLast = useCallback(async (game: GameId, patch: Partial<LastChoice>) => {
+    setSettings((s) => (s ? { ...s, last: { ...s.last, [game]: { ...s.last[game], ...patch } } } : s));
+    setSettings(await saveLastChoice(game, patch));
+  }, []);
+
   const startGame = useCallback(async (g: ActiveGame) => {
     await saveActiveGame(g);
-    setActive(g);
+    setActives((a) => ({ ...a, [g.game]: g }));
     setRoute({ name: 'game' });
   }, []);
 
-  /** New game; an active game is recorded as Gave up first (SPEC §3.5). */
+  /** New Sudoku game; one in progress is recorded as Gave up first (SPEC §3.5). */
   const startNew = useCallback(
     async (difficulty: Difficulty, mode: Mode) => {
       if (busy) return;
       setBusy(true);
       try {
-        const current = await loadActiveGame();
+        const current = await loadActiveGame('sudoku');
         if (current) await finishActiveGame(current, 'gaveUp');
-        void changeSettings({ lastDifficulty: difficulty, lastMode: mode });
+        void chooseLast('sudoku', { difficulty, mode });
         await startGame(await createGame(difficulty, mode));
       } finally {
         setBusy(false);
       }
     },
-    [busy, changeSettings, startGame],
+    [busy, chooseLast, startGame],
   );
+
+  /** Open a game's space on its Play tab. */
+  const openSpace = useCallback((game: GameId) => {
+    setSpace(game);
+    setSpaceTab('play');
+    setLearnRoute({ page: 'home' });
+    setRoute({ name: 'tabs' });
+  }, []);
+
+  /** "‹ Puzzles": back to the Games start screen. */
+  const leaveSpace = useCallback(() => {
+    setSpace(null);
+    setTop('games');
+  }, []);
 
   if (installFirst) return <InstallFirst />;
   if (!settings) return null;
 
-  if (route.name === 'game' && active) {
+  const sudoku = actives.sudoku;
+
+  if (route.name === 'game' && sudoku) {
     return (
       <Game
-        key={active.gameId}
-        initial={active}
+        key={sudoku.gameId}
+        initial={sudoku}
         settings={settings}
         onExit={async () => {
-          setActive(await loadActiveGame());
-          setTab('play');
+          const a = await loadActiveGame('sudoku');
+          setActives((x) => ({ ...x, sudoku: a }));
+          setSpaceTab('play');
           setRoute({ name: 'tabs' });
         }}
         onFinished={(record, snapshot) => {
-          setActive(undefined);
+          setActives((x) => ({ ...x, sudoku: undefined }));
           setRoute({ name: 'result', record, snapshot });
         }}
       />
@@ -132,54 +168,66 @@ export default function App() {
         snapshot={route.snapshot}
         onNewGame={() => void startNew(record.difficulty, record.mode)}
         onTryAgain={() => void startGame(retryGame(record))}
-        onHome={() => {
-          setTab('play');
+        onHome={() => openSpace(record.game)}
+        onStats={() => {
+          setSpace(null);
+          setTop('stats');
+          setStatsView(record.game);
           setRoute({ name: 'tabs' });
         }}
       />
     );
   }
 
-  return (
-    <>
-      {tab === 'play' && (
-        <PlayHome
-          active={active}
-          difficulty={settings.lastDifficulty}
-          mode={settings.lastMode}
-          onChoose={(p) => void changeSettings(p)}
-          onContinue={() => setRoute({ name: 'game' })}
-          onStart={(d, m) => void startNew(d, m)}
-          onLearn={(d) => {
-            setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
-            setTab('learn');
+  if (space === 'sudoku') {
+    const last = settings.last.sudoku;
+    return (
+      <>
+        {spaceTab === 'play' && (
+          <PlayHome
+            active={sudoku}
+            difficulty={last.difficulty}
+            mode={last.mode}
+            onChoose={(p) => void chooseLast('sudoku', p)}
+            onContinue={() => setRoute({ name: 'game' })}
+            onStart={(d, m) => void startNew(d, m)}
+            onLearn={(d) => {
+              setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
+              setSpaceTab('learn');
+            }}
+            onBack={leaveSpace}
+          />
+        )}
+        {spaceTab === 'learn' && (
+          <Suspense fallback={<div className="screen" />}>
+            <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+          </Suspense>
+        )}
+        <TabBar
+          tabs={SPACE_TABS}
+          tab={spaceTab}
+          onTab={(t) => {
+            // Tapping Learn again while on a lesson goes back to the Learn list (like iOS).
+            if (t === 'learn' && spaceTab === 'learn') setLearnRoute({ page: 'home' });
+            setSpaceTab(t);
           }}
         />
-      )}
-      {tab === 'learn' && (
-        <Suspense fallback={<div className="screen" />}>
-          <LearnScreen route={learnRoute} onRoute={setLearnRoute} />
-        </Suspense>
-      )}
-      {tab === 'stats' && <StatsScreen lastDifficulty={settings.lastDifficulty} onPlay={() => setTab('play')} />}
-      {tab === 'settings' && (
-        <SettingsScreen
-          settings={settings}
-          onChange={(p) => void changeSettings(p)}
-          onDataChanged={() =>
-            void Promise.all([loadSettings(), loadActiveGame()]).then(([s, a]) => {
-              setSettings(s);
-              setActive(a);
-            })
-          }
-        />
-      )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {top === 'games' && <GamesHome active={actives} onOpen={openSpace} />}
+      {top === 'stats' && <StatsScreen view={statsView} onView={setStatsView} last={settings.last} onPlay={openSpace} />}
+      {top === 'settings' && <SettingsScreen settings={settings} onChange={(p) => void changeSettings(p)} onDataChanged={() => void reload()} />}
       <TabBar
-        tab={tab}
+        tabs={TOP_TABS}
+        tab={top}
         onTab={(t) => {
-          // Tapping Learn again while on a lesson goes back to the Learn list (like iOS).
-          if (t === 'learn' && tab === 'learn') setLearnRoute({ page: 'home' });
-          setTab(t);
+          // Statistics opens on Overview (SPEC §6.0).
+          if (t === 'stats' && top !== 'stats') setStatsView('overview');
+          setTop(t);
         }}
       />
     </>

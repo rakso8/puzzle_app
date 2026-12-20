@@ -1,16 +1,14 @@
-// Install first. Learn lives in Learn.tsx, Settings in Settings.tsx, Statistics in Statistics.tsx.
+// Install first (SPEC §8.3). The other screens live in their own files.
+
+import { appIconSvg } from '../ui/appIcon';
+
+const ICON = appIconSvg({ radius: 0 });
 
 export function InstallFirst() {
   return (
     <div className="screen scroll inst">
       <div className="col">
-        <div className="appicon" aria-hidden="true">
-          <div className="ig">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
-              <i key={k} className={k === 4 ? 'a' : ''} />
-            ))}
-          </div>
-        </div>
+        <div className="appicon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICON }} />
         <h1>Install Puzzles</h1>
         <p>Puzzles runs as an app from your Home Screen. Your games are saved there, so add it before you play.</p>
         <div className="card steps" style={{ padding: '4px 16px' }}>

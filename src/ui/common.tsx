@@ -50,24 +50,42 @@ export function Segmented<T extends string>({
   );
 }
 
-export type Tab = 'play' | 'learn' | 'stats' | 'settings';
-const TABS: [Tab, IconName, string][] = [
-  ['play', 'grid', 'Play'],
-  ['learn', 'book', 'Learn'],
+/** Top level (SPEC §8.1). */
+export type TopTab = 'games' | 'stats' | 'settings';
+export const TOP_TABS: [TopTab, IconName, string][] = [
+  ['games', 'games', 'Games'],
   ['stats', 'chart', 'Statistics'],
   ['settings', 'gear', 'Settings'],
 ];
+/** Inside a game space. */
+export type SpaceTab = 'play' | 'learn';
+export const SPACE_TABS: [SpaceTab, IconName, string][] = [
+  ['play', 'playTab', 'Play'],
+  ['learn', 'book', 'Learn'],
+];
 
-export function TabBar({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
+export function TabBar<T extends string>({ tabs, tab, onTab }: { tabs: [T, IconName, string][]; tab: T; onTab: (t: T) => void }) {
   return (
     <nav className="tabbar">
-      {TABS.map(([k, ic, label]) => (
+      {tabs.map(([k, ic, label]) => (
         <button key={k} className={`tab ${k === tab ? 'on' : ''}`} onClick={() => onTab(k)} aria-current={k === tab ? 'page' : undefined}>
           <Icon name={ic} size={25} stroke={1.7} />
           <span>{label}</span>
         </button>
       ))}
     </nav>
+  );
+}
+
+/** "‹ Puzzles" (or another label) at the top of a screen. */
+export function BackBar({ label, onBack }: { label: string; onBack: () => void }) {
+  return (
+    <div className="topbar">
+      <button className="tb-back" onClick={onBack}>
+        <Icon name="chev" size={24} stroke={2.2} />
+        <span>{label}</span>
+      </button>
+    </div>
   );
 }
 
@@ -114,10 +132,10 @@ export function formatTime(ms: number): string {
   return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
-export function LevelDots({ level }: { level: number }) {
+export function LevelDots({ level, of = 6 }: { level: number; of?: number }) {
   return (
     <span className="lvl" aria-hidden="true">
-      {[1, 2, 3, 4, 5, 6].map((k) => (
+      {Array.from({ length: of }, (_, i) => i + 1).map((k) => (
         <i key={k} className={k <= level ? 'f' : ''} />
       ))}
     </span>

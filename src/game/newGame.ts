@@ -1,7 +1,7 @@
-// Starting games (SPEC §3.2, §3.5).
+// Starting Sudoku games (SPEC §3.2, §3.5).
 
 import { parse, shufflePuzzle, solveUnique, stringify } from '../engine';
-import { pickPuzzle } from '../puzzles/bank';
+import { pickPuzzle } from '../puzzles/sudoku/bank';
 import { playCounts } from '../data/repo';
 import type { ActiveGame, Difficulty, GameRecord, Mode } from './types';
 
@@ -15,11 +15,13 @@ function fresh(
 ): ActiveGame {
   const t = new Date().toISOString();
   return {
-    id: 'current',
+    id: 'sudoku',
+    game: 'sudoku',
     gameId: crypto.randomUUID(),
     difficulty,
     mode,
     basePuzzleId,
+    size: 9,
     givens,
     solution,
     values: givens,
@@ -37,7 +39,7 @@ function fresh(
 
 /** A new game: an unplayed bank puzzle, freshly shuffled, with its solution worked out. */
 export async function createGame(difficulty: Difficulty, mode: Mode): Promise<ActiveGame> {
-  const { basePuzzleId, givens: base } = await pickPuzzle(difficulty, await playCounts(difficulty));
+  const { basePuzzleId, givens: base } = await pickPuzzle(difficulty, await playCounts('sudoku', difficulty));
   const givens = shufflePuzzle(base);
   const solution = solveUnique(parse(givens));
   if (!solution) throw new Error(`Puzzle ${basePuzzleId} has no unique solution`);

@@ -1,9 +1,12 @@
-// Backup file format (SPEC §9): checking a file, upgrading old formats, planning a merge.
+// Backup file format (SPEC §11): checking a file, upgrading old formats, planning a merge.
 // Pure functions only: no database access (repo.ts does the reading and writing).
+//
+// Puzzles' own format (from Stage 5): "app": "puzzles", one file for every game. Backups from the
+// Sudoku-only app ("app": "sudoku") are not read: they get "Can't read this file" (SPEC §11).
 
-import { DEFAULT_SETTINGS, type GameRecord, type Settings } from '../game/types';
+import { DEFAULT_SETTINGS, GAMES, GAME_IDS, type Difficulty, type GameId, type GameRecord, type LastChoice, type Settings } from '../game/types';
 
-export const BACKUP_APP = 'sudoku';
+export const BACKUP_APP = 'puzzles';
 /** The newest backup format this version of the app writes and can read. */
 export const FORMAT_VERSION = 1;
 
@@ -24,17 +27,30 @@ const isDate = (x: unknown): x is string => typeof x === 'string' && !Number.isN
 const isGrid = (x: unknown): x is string => typeof x === 'string' && /^[0-9]{81}$/.test(x);
 const isCount = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 
-/** A checked copy of one game (only the known fields), or null if anything is wrong. */
+const isGameId = (x: unknown): x is GameId => GAME_IDS.includes(x as GameId);
+const isMode = (x: unknown) => x === 'paper' || x === 'standard';
+/** A level that exists for this game (1–6 Sudoku, 1–4 Stars and Duo). */
+const isLevel = (game: GameId, x: unknown) => Number.isInteger(x) && (x as number) >= 1 && (x as number) < GAMES[game].levels.length;
+
+/** Grid size and puzzle strings that fit the game. Stars/Duo encodings are fixed in Stages 6–7. */
+function fitsGame(game: GameId, size: unknown, givens: unknown, solution: unknown): boolean {
+  if (game === 'sudoku') return size === 9 && isGrid(givens) && isGrid(solution);
+  const [lo, hi] = game === 'stars' ? [7, 10] : [6, 10];
+  return Number.isInteger(size) && (size as number) >= lo && (size as number) <= hi && typeof givens === 'string' && typeof solution === 'string';
+}
+
+/** A checked copy of one game record (only the known fields), or null if anything is wrong. */
 function checkGame(g: unknown): GameRecord | null {
-  if (!isObj(g)) return null;
+  if (!isObj(g) || !isGameId(g.game)) return null;
+  const game = g.game;
   const ok =
     typeof g.id === 'string' &&
     g.id.length > 0 &&
-    [1, 2, 3, 4, 5, 6].includes(g.difficulty as number) &&
-    (g.mode === 'paper' || g.mode === 'standard') &&
+    isLevel(game, g.difficulty) &&
+    isMode(g.mode) &&
     typeof g.basePuzzleId === 'string' &&
-    isGrid(g.givens) &&
-    isGrid(g.solution) &&
+    g.basePuzzleId.startsWith(`${game}-`) &&
+    fitsGame(game, g.size, g.givens, g.solution) &&
     (g.result === 'won' || g.result === 'lost' || g.result === 'gaveUp') &&
     isDate(g.startedAt) &&
     isDate(g.finishedAt) &&
@@ -47,9 +63,11 @@ function checkGame(g: unknown): GameRecord | null {
   if (!ok) return null;
   return {
     id: g.id as string,
-    difficulty: g.difficulty as GameRecord['difficulty'],
+    game,
+    difficulty: g.difficulty as Difficulty,
     mode: g.mode as GameRecord['mode'],
     basePuzzleId: g.basePuzzleId as string,
+    size: g.size as number,
     givens: g.givens as string,
     solution: g.solution as string,
     result: g.result as GameRecord['result'],
@@ -64,32 +82,43 @@ function checkGame(g: unknown): GameRecord | null {
   };
 }
 
+/** One game's last New game choice, or null if it doesn't fit that game. */
+function checkLast(game: GameId, x: unknown): LastChoice | null {
+  if (!isObj(x) || !isLevel(game, x.difficulty) || !isMode(x.mode)) return null;
+  return { difficulty: x.difficulty as Difficulty, mode: x.mode as LastChoice['mode'] };
+}
+
 /** A checked copy of the settings, or null if anything is wrong. */
 function checkSettings(s: unknown): Settings | null {
-  if (!isObj(s)) return null;
+  if (!isObj(s) || !isObj(s.last)) return null;
   const ok =
+    (s.theme === 'system' || s.theme === 'light' || s.theme === 'dark') &&
+    typeof s.showTimer === 'boolean' &&
     typeof s.highlightSameNumbers === 'boolean' &&
     typeof s.autoRemoveNotes === 'boolean' &&
-    typeof s.showTimer === 'boolean' &&
-    (s.theme === 'system' || s.theme === 'light' || s.theme === 'dark') &&
-    [1, 2, 3, 4, 5, 6].includes(s.lastDifficulty as number) &&
-    (s.lastMode === 'paper' || s.lastMode === 'standard') &&
+    typeof s.autoX === 'boolean' &&
     isDate(s.updatedAt);
   if (!ok) return null;
+  const last = { ...DEFAULT_SETTINGS.last };
+  for (const id of GAME_IDS) {
+    const c = checkLast(id, s.last[id]);
+    if (!c) return null;
+    last[id] = c;
+  }
   return {
     ...DEFAULT_SETTINGS,
+    theme: s.theme as Settings['theme'],
+    showTimer: s.showTimer as boolean,
     highlightSameNumbers: s.highlightSameNumbers as boolean,
     autoRemoveNotes: s.autoRemoveNotes as boolean,
-    showTimer: s.showTimer as boolean,
-    theme: s.theme as Settings['theme'],
-    lastDifficulty: s.lastDifficulty as Settings['lastDifficulty'],
-    lastMode: s.lastMode as Settings['lastMode'],
+    autoX: s.autoX as boolean,
+    last,
     updatedAt: s.updatedAt as string,
   };
 }
 
 /**
- * Older formats are upgraded here, one step at a time, before checking (SPEC §9).
+ * Older formats are upgraded here, one step at a time, before checking (SPEC §11).
  * Format 1 is the first one, so there is nothing to upgrade yet. A future format 2 would add
  * `if (version === 1) { data = upgrade1to2(data); version = 2; }`.
  */
@@ -152,7 +181,7 @@ export interface MergePlan {
   settingsFromFile: boolean;
 }
 
-/** What a merge would do: per game and for the settings, the newest `updatedAt` wins (SPEC §9). */
+/** What a merge would do: per game record and for the settings, the newest `updatedAt` wins (SPEC §11). */
 export function planMerge(local: GameRecord[], localSettings: Settings, backup: BackupFile): MergePlan {
   const mine = new Map(local.map((g) => [g.id, g]));
   const plan: MergePlan = { added: 0, updated: 0, removed: 0, unchanged: 0, toWrite: [], settingsFromFile: false };

@@ -10,7 +10,7 @@
 // in SPEC §3.1). Puzzles that need anything else are thrown away. Easy and Medium get
 // some numbers added back so they feel friendlier (they stay at their level).
 //
-// Output: src/puzzles/<level>.txt, one puzzle per line (81 chars, 0 = empty).
+// Output: src/puzzles/sudoku/<level>.txt, one puzzle per line (81 chars, 0 = empty).
 // The file is only ever APPENDED to: line numbers are the puzzles' ids (basePuzzleId),
 // so never reorder or delete lines once the app is in use.
 
@@ -75,7 +75,7 @@ if (isMainThread) {
   const workers = Number(args.workers ?? Math.max(1, cpus().length - 2));
 
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const outDir = join(root, 'src', 'puzzles');
+  const outDir = join(root, 'src', 'puzzles', 'sudoku');
   mkdirSync(outDir, { recursive: true });
   const file = (l: number) => join(outDir, `${l}.txt`);
 

@@ -1,20 +1,22 @@
-// Play home (SPEC §6.1): Continue card + New game (difficulty and mode).
+// Sudoku's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (difficulty and mode).
 
 import { useState } from 'react';
-import { DIFFICULTY_NAMES, MODE_NAMES, type ActiveGame, type Difficulty, type Mode } from '../game/types';
+import { DIFFICULTY_NAMES, MODE_NAMES, type ActiveGame, type Difficulty, type LastChoice, type Mode } from '../game/types';
 import { Icon } from '../ui/Icon';
-import { LevelDots, Segmented, Sheet, formatTime } from '../ui/common';
+import { BackBar, LevelDots, Segmented, Sheet, formatTime } from '../ui/common';
 
 interface Props {
   active: ActiveGame | undefined;
   difficulty: Difficulty;
   mode: Mode;
-  onChoose: (patch: { lastDifficulty?: Difficulty; lastMode?: Mode }) => void;
+  onChoose: (patch: Partial<LastChoice>) => void;
   onContinue: () => void;
   /** Starts a new game; if one is active it is recorded as Gave up first. */
   onStart: (difficulty: Difficulty, mode: Mode) => void;
   /** Opens Learn at this level's techniques (SPEC §5.4). */
   onLearn: (difficulty: Difficulty) => void;
+  /** "‹ Puzzles": back to the Games start screen. */
+  onBack: () => void;
 }
 
 const MODE_NOTES: Record<Mode, string> = {
@@ -22,7 +24,7 @@ const MODE_NOTES: Record<Mode, string> = {
   standard: 'Standard: wrong numbers turn red right away. Three mistakes and the game is lost.',
 };
 
-export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onStart, onLearn }: Props) {
+export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onStart, onLearn, onBack }: Props) {
   const [confirm, setConfirm] = useState(false);
   const filled = active ? [...active.values].filter((c) => c !== '0').length : 0;
 
@@ -31,7 +33,8 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
   return (
     <div className="screen scroll tabbed">
       <div className="col">
-        <h1 className="lt">Play</h1>
+        <BackBar label="Puzzles" onBack={onBack} />
+        <h1 className="lt space-t">Sudoku</h1>
         {active && (
           <button className="cont press" onClick={onContinue}>
             <div className="cont-txt">
@@ -56,7 +59,7 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
               className={`row ${d === difficulty ? 'on' : ''}`}
               role="radio"
               aria-checked={d === difficulty}
-              onClick={() => onChoose({ lastDifficulty: d })}
+              onClick={() => onChoose({ difficulty: d })}
             >
               <span className="row-t">{DIFFICULTY_NAMES[d]}</span>
               <LevelDots level={d} />
@@ -75,7 +78,7 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
             { value: 'standard', label: 'Standard' },
           ]}
           value={mode}
-          onChange={(m) => onChoose({ lastMode: m })}
+          onChange={(m) => onChoose({ mode: m })}
         />
         <div className="seg-note">{MODE_NOTES[mode]}</div>
         <div className="spacer" style={{ minHeight: 16 }} />

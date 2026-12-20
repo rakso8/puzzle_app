@@ -33,6 +33,13 @@ html[data-theme='light'] {
   --nb-fg: #c24c00;
   --lost-bg: #f8dcd6;
   --lost-fg: #b82a21;
+  --g3: #b5aea1;
+  --art-r1: #efe6d6;
+  --art-r2: #e3e9e1;
+  --art-r3: #e8e1ec;
+  --art-r4: #f3e3da;
+  --art-r5: #e0e6ec;
+  --card-shadow: 0 1px 2px rgba(60, 50, 30, 0.05), 0 6px 18px -10px rgba(60, 50, 30, 0.18);
   --cont-sub: #9c968a;
   --cont-btn-fg: #ffffff;
   --board-shadow: 0 1px 2px rgba(60, 50, 30, 0.06), 0 4px 14px -6px rgba(60, 50, 30, 0.16);
@@ -73,6 +80,13 @@ html[data-theme='dark'] {
   --nb-fg: #ffa05c;
   --lost-bg: #4b2520;
   --lost-fg: #ff7b6e;
+  --g3: #7d776d;
+  --art-r1: #3a342a;
+  --art-r2: #2e352e;
+  --art-r3: #352f38;
+  --art-r4: #3b2f28;
+  --art-r5: #2c3238;
+  --card-shadow: none;
   --cont-sub: #7d776c;
   --cont-btn-fg: #141311;
   --board-shadow: none;
@@ -1333,27 +1347,16 @@ html.theme-anim * {
   width: 88px;
   height: 88px;
   border-radius: 21px;
-  background: #141311;
-  display: grid;
-  place-items: center;
+  overflow: hidden;
   box-shadow:
     0 6px 18px -6px rgba(0, 0, 0, 0.3),
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
   margin: 40px auto 18px;
 }
-.appicon .ig {
-  width: 58px;
-  height: 58px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-}
-.appicon .ig i {
-  border-radius: 3px;
-  background: #34312c;
-}
-.appicon .ig i.a {
-  background: #ff6a00;
+.appicon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .inst h1 {
   font-size: 28px;
@@ -2264,5 +2267,278 @@ html[data-theme='dark'] {
   }
   .prac {
     margin-top: 40px;
+  }
+}
+
+/* ------------------------------------------------------------------ Puzzles shell (Stage 5, SPEC §14.10) */
+
+/* Each game's fixed colour wherever games are compared (colours option 1). */
+:root {
+  --game-sudoku: var(--text);
+  --game-stars: var(--accent);
+  --game-duo: var(--g3);
+}
+
+/* Games start screen (direction C: board pictures) */
+.gcards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+.gcard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: var(--card-shadow);
+  text-align: left;
+  width: 100%;
+}
+.gcard .art {
+  flex: none;
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+.gc-t {
+  flex: 1;
+  min-width: 0;
+}
+.gc-n {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.gc-s {
+  font-size: 14px;
+  color: var(--text2);
+  margin-top: 6px;
+}
+.gc-s b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.gcard.soon .art {
+  opacity: 0.5;
+}
+.gcard.soon .gc-n {
+  color: var(--text2);
+}
+.soon-badge {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+/* Game space: "‹ Puzzles" above the big title */
+.lt.space-t {
+  padding-top: 4px;
+}
+
+/* Result screens: "See statistics →" */
+.stats-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  align-self: center;
+  padding: 12px 16px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+}
+
+/* Statistics: game picker + Overview */
+.seg.game-pick button {
+  font-size: 13px;
+  padding: 6px 0;
+}
+.seg button:disabled {
+  cursor: default;
+}
+.game-pick + * {
+  margin-top: 14px;
+}
+.game-pick + .stats-filters {
+  margin-top: 10px;
+}
+.ov-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ov-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ov-tot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 14px 16px 16px;
+}
+.ov-v {
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+.ov-v small {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text2);
+  margin: 0 4px 0 1px;
+}
+.gt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.gt th {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text2);
+  text-align: right;
+  padding: 12px 10px 6px 0;
+  white-space: nowrap;
+}
+.gt td {
+  padding: 11px 10px 11px 0;
+  text-align: right;
+  font-weight: 300;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.gt th:first-child,
+.gt td:first-child {
+  text-align: left;
+  padding-left: 16px;
+}
+.gt td:first-child {
+  font-weight: 500;
+  font-size: 16px;
+}
+.gt th:last-child,
+.gt td:last-child {
+  padding-right: 16px;
+}
+.gt td.tm {
+  font-size: 15px;
+}
+.gdot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 1px;
+}
+.ov-chart .ch-h {
+  padding: 14px 16px 0;
+}
+.ov-chart .lg i.sq {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.wk {
+  margin: 6px 16px 12px;
+}
+
+/* Settings (Stage 5): smaller group headers, theme picker inside its row */
+.sec-h.set-h {
+  font-size: 17px;
+  padding: 22px 20px 8px;
+}
+.theme-row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.theme-row .seg {
+  margin: 0 0 0 auto;
+  width: 200px;
+  flex: none;
+}
+.theme-row .seg button {
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+/* Delete games sheet: which game */
+.card.pick {
+  margin: 0 16px;
+  text-align: left;
+}
+.pick .row {
+  min-height: 50px;
+}
+.pick .row.on {
+  background: var(--peer);
+}
+.pick .row.na {
+  color: var(--text3);
+  cursor: default;
+}
+.pk-c {
+  font-size: 15px;
+  color: var(--text2);
+}
+.pick .row.na .pk-c {
+  color: var(--text3);
+}
+.pk-chk {
+  width: 22px;
+  color: var(--accent);
+  display: flex;
+}
+
+/* PC wide: cards side by side; Overview with totals and rows left, chart right */
+@media (min-width: 900px) and (min-height: 560px) {
+  .games-col {
+    max-width: 1120px;
+    padding: 0 32px;
+  }
+  .games-col .lt {
+    padding: 36px 0 18px;
+  }
+  .gcards {
+    flex-direction: row;
+    gap: 20px;
+    padding: 0;
+  }
+  .gcard {
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 24px;
+    min-height: 240px;
+  }
+  .gcard .art {
+    width: 120px;
+    height: 120px;
+  }
+  .gc-n {
+    font-size: 28px;
+  }
+  .stats-col .game-pick {
+    margin: 0;
+    max-width: 560px;
+  }
+  .ov-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin-top: 18px;
+  }
+  .ov-grid .card {
+    margin: 0;
   }
 }

@@ -1,8 +1,8 @@
-// The graded puzzle bank (SPEC §3.2, §8). Each level's file becomes its own small chunk,
+// Sudoku's graded puzzle bank (SPEC §3.2, §10). Each level's file becomes its own small chunk,
 // loaded only when needed and precached by the service worker for offline play.
-// basePuzzleId = "<level>-<line number>" (1-based). Files are append-only.
+// basePuzzleId = "sudoku-<level>-<line number>" (1-based). Files are append-only.
 
-import type { Difficulty } from '../game/types';
+import type { Difficulty } from '../../game/types';
 
 const loaders = import.meta.glob('./*.txt', { query: '?raw', import: 'default' }) as Record<
   string,
@@ -10,6 +10,9 @@ const loaders = import.meta.glob('./*.txt', { query: '?raw', import: 'default' }
 >;
 
 const cache = new Map<number, string[]>();
+
+/** "sudoku-<level>-<line number>", line numbers counted from 1. */
+const puzzleId = (level: Difficulty, index: number) => `sudoku-${level}-${index + 1}`;
 
 export async function loadLevel(level: Difficulty): Promise<string[]> {
   const hit = cache.get(level);
@@ -33,12 +36,12 @@ export async function pickPuzzle(
   let min = Infinity;
   let pool: number[] = [];
   lines.forEach((_, i) => {
-    const n = playCounts.get(`${level}-${i + 1}`) ?? 0;
+    const n = playCounts.get(puzzleId(level, i)) ?? 0;
     if (n < min) {
       min = n;
       pool = [i];
     } else if (n === min) pool.push(i);
   });
   const i = pool[Math.floor(Math.random() * pool.length)];
-  return { basePuzzleId: `${level}-${i + 1}`, givens: lines[i] };
+  return { basePuzzleId: puzzleId(level, i), givens: lines[i] };
 }

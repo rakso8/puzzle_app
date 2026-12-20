@@ -1,18 +1,20 @@
-// Settings: game switches, theme, Backup (export/import), Reset (SPEC §6, §9; design/stage2-mockups.html).
+// Settings, shared by every game (SPEC §8.3, §11; design/stage2-mockups.html, design/stage5-mockups.html):
+// General, one group per game, Backup (export/import, one file for all games), Reset (Delete games…), About.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildBackup, formatBackupDate, saveBackup } from '../data/backup';
 import { mergeIsEmpty, parseBackup, visibleCount, type BackupFile, type MergePlan } from '../data/backupFormat';
 import {
   countFinishedGames,
-  deleteAllGames,
+  countGames,
+  deleteGames,
   getLastBackupAt,
-  loadActiveGame,
   mergeBackup,
   previewMerge,
   replaceAllFromBackup,
+  type GameCounts,
 } from '../data/repo';
-import type { Settings, ThemePref } from '../game/types';
+import { GAMES, GAME_IDS, type GameId, type Settings, type ThemePref } from '../game/types';
 import { Icon, type IconName } from '../ui/Icon';
 import { Segmented, Sheet, Toast, Toggle } from '../ui/common';
 
@@ -67,7 +69,9 @@ export function SettingsScreen({
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [preview, setPreview] = useState<MergePlan | null>(null);
-  const [counts, setCounts] = useState({ games: 0, active: false });
+  const [counts, setCounts] = useState(0);
+  const [perGame, setPerGame] = useState<Record<GameId, GameCounts> | null>(null);
+  const [delWhich, setDelWhich] = useState<GameId | 'all'>('all');
   const [savedInSheet, setSavedInSheet] = useState(false);
   const [working, setWorking] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -83,12 +87,20 @@ export function SettingsScreen({
   const exp = useExport(onSaved);
   const hideToast = useCallback(() => setToast(null), []);
 
-  /** Opens a confirmation sheet with fresh counts. */
-  const openConfirm = async (kind: 'replace' | 'delete') => {
-    const [games, active] = await Promise.all([countFinishedGames(), loadActiveGame()]);
-    setCounts({ games, active: !!active });
+  /** Opens Replace all's confirmation with a fresh count. */
+  const openReplace = async () => {
+    setCounts(await countFinishedGames());
     setSavedInSheet(false);
-    setSheet(kind);
+    setSheet('replace');
+  };
+
+  /** Opens "Delete games" with fresh counts; the first game with something to delete is chosen. */
+  const openDelete = async () => {
+    const c = await countGames();
+    setPerGame(c);
+    setDelWhich(GAME_IDS.find((id) => c[id].finished > 0 || c[id].active) ?? 'all');
+    setSavedInSheet(false);
+    setSheet('delete');
   };
 
   const onFilePicked = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -139,25 +151,13 @@ export function SettingsScreen({
     <div className="screen scroll tabbed">
       <div className="col">
         <h1 className="lt">Settings</h1>
-        <h2 className="sec-h">Game</h2>
+        <h2 className="sec-h set-h">General</h2>
         <div className="card">
-          <Toggle label="Highlight same numbers" on={settings.highlightSameNumbers} onChange={(v) => onChange({ highlightSameNumbers: v })} />
-          <Toggle label="Auto-remove notes" on={settings.autoRemoveNotes} onChange={(v) => onChange({ autoRemoveNotes: v })} />
-          <Toggle label="Show timer" on={settings.showTimer} onChange={(v) => onChange({ showTimer: v })} />
-        </div>
-        <div className="sec-f">
-          Auto-remove notes: placing a 5 removes the 5-notes from its row, column and box. With the timer hidden, your time is still
-          recorded.
-        </div>
-        <h2 className="sec-h">Appearance</h2>
-        <div className="card">
-          <div className="row">
+          <div className="row theme-row">
             <span className="row-t">Theme</span>
-          </div>
-          <div style={{ padding: '0 0 14px' }}>
             <Segmented<ThemePref>
               options={[
-                { value: 'system', label: 'Follow phone' },
+                { value: 'system', label: 'Phone' },
                 { value: 'light', label: 'Light' },
                 { value: 'dark', label: 'Dark' },
               ]}
@@ -165,9 +165,16 @@ export function SettingsScreen({
               onChange={(v) => onChange({ theme: v })}
             />
           </div>
+          <Toggle label="Show timer" on={settings.showTimer} onChange={(v) => onChange({ showTimer: v })} />
         </div>
 
-        <h2 className="sec-h">Backup</h2>
+        <h2 className="sec-h set-h">Sudoku</h2>
+        <div className="card">
+          <Toggle label="Highlight same numbers" on={settings.highlightSameNumbers} onChange={(v) => onChange({ highlightSameNumbers: v })} />
+          <Toggle label="Auto-remove notes" on={settings.autoRemoveNotes} onChange={(v) => onChange({ autoRemoveNotes: v })} />
+        </div>
+
+        <h2 className="sec-h set-h">Backup</h2>
         <div className="card">
           <ActionRow icon="share" label="Export backup" disabled={exp.busy} onClick={() => void exp.run()} />
           <ActionRow icon="importIc" label="Import backup" onClick={() => fileInput.current?.click()} />
@@ -176,19 +183,18 @@ export function SettingsScreen({
             <span className="row-v">{formatBackupDate(lastBackup)}</span>
           </div>
         </div>
-        <div className="sec-f">
-          Saves your finished games and settings in one file. On iPhone, choose <b className="ink">Save to Files → iCloud Drive</b>. The
-          game you're playing right now isn't included.
-        </div>
         <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={(e) => void onFilePicked(e)} />
 
-        <h2 className="sec-h">Reset</h2>
+        <h2 className="sec-h set-h">Reset</h2>
         <div className="card">
-          <ActionRow icon="trash" label="Delete all games" red onClick={() => void openConfirm('delete')} />
+          <ActionRow icon="trash" label="Delete games…" red onClick={() => void openDelete()} />
         </div>
-        <div className="sec-f">Removes every finished game and the game in progress from this device. Settings are kept.</div>
+        <div className="sec-f" style={{ paddingTop: 14 }}>
+          One backup file holds every game and your settings. On iPhone, choose <b className="ink">Save to Files → iCloud Drive</b>.
+          Games in progress aren't included.
+        </div>
 
-        <h2 className="sec-h">About</h2>
+        <h2 className="sec-h set-h">About</h2>
         <div className="card">
           <div className="row">
             <span className="row-t">Version</span>
@@ -225,7 +231,7 @@ export function SettingsScreen({
                   happens.
                 </span>
               </button>
-              <button className="opt press" onClick={() => close(() => void openConfirm('replace'))}>
+              <button className="opt press" onClick={() => close(() => void openReplace())}>
                 <span className="opt-t">
                   Replace all
                   <Icon name="chevR" size={18} stroke={2} />
@@ -252,10 +258,10 @@ export function SettingsScreen({
               </div>
               <h2>Replace all games?</h2>
               <p>
-                Your <b>{plural(counts.games, 'finished game')}</b> and your settings will be replaced by the{' '}
+                Your <b>{plural(counts, 'finished game')}</b> and your settings will be replaced by the{' '}
                 <b>{plural(visibleCount(picked.backup.games), 'game')}</b> and settings in the file. Statistics will match the file.
               </p>
-              <p>The game you're playing right now stays.</p>
+              <p>Your games in progress stay.</p>
               <div className="result-btns">
                 <ExportFirst saved={savedInSheet} busy={exp.busy} onExport={() => void exp.run()} />
                 <button
@@ -285,58 +291,31 @@ export function SettingsScreen({
         }
       </Sheet>
 
-      {/* Delete all games: confirmation */}
+      {/* Delete games: which game? (SPEC §11, §14.10) */}
       <Sheet open={sheet === 'delete'} onClose={() => setSheet(null)}>
-        {(close) => (
-          <>
-            <div className="s-ic red">
-              <Icon name="trash" size={26} />
-            </div>
-            <h2>Delete all games?</h2>
-            <p>
-              {counts.games === 0 && !counts.active ? (
-                <>There are no games on this device right now.</>
-              ) : (
-                <>
-                  {counts.games > 0 && (
-                    <>
-                      All <b>{plural(counts.games, 'finished game')}</b>
-                      {counts.active ? ' and the game in progress' : ''}
-                    </>
-                  )}
-                  {counts.games === 0 && counts.active && <>The game in progress</>} will be deleted from this device. Statistics start
-                  from zero. Settings are kept.
-                </>
-              )}
-            </p>
-            <p>
-              Only a backup can bring them back. Last backup: <b>{formatBackupDate(lastBackup)}</b>.
-            </p>
-            <div className="result-btns">
-              <ExportFirst saved={savedInSheet} busy={exp.busy} onExport={() => void exp.run()} />
-              <button
-                className="btn danger press"
-                disabled={working}
-                onClick={async () => {
-                  setWorking(true);
-                  try {
-                    await deleteAllGames();
-                    setToast('All games deleted');
-                    onDataChanged();
-                    close();
-                  } finally {
-                    setWorking(false);
-                  }
-                }}
-              >
-                Delete all games
-              </button>
-              <button className="link-btn" onClick={() => close()}>
-                Cancel
-              </button>
-            </div>
-          </>
-        )}
+        {(close) =>
+          perGame && (
+            <DeleteGamesSheet
+              counts={perGame}
+              which={delWhich}
+              onWhich={setDelWhich}
+              working={working}
+              exportFirst={<ExportFirst saved={savedInSheet} busy={exp.busy} onExport={() => void exp.run()} />}
+              onCancel={() => close()}
+              onDelete={async () => {
+                setWorking(true);
+                try {
+                  const n = await deleteGames(delWhich);
+                  setToast(delWhich === 'all' ? 'All games deleted' : n ? `${plural(n, `${GAMES[delWhich].name} game`)} deleted` : `${GAMES[delWhich].name} game deleted`);
+                  onDataChanged();
+                  close();
+                } finally {
+                  setWorking(false);
+                }
+              }}
+            />
+          )
+        }
       </Sheet>
 
       {/* Errors */}
@@ -348,7 +327,7 @@ export function SettingsScreen({
             </div>
             <h2>Can't read this file</h2>
             <p>
-              It isn't a Sudoku backup, or the file is damaged. Pick a file whose name ends in <b>.backup.json</b>.
+              It isn't a Puzzles backup, or the file is damaged. Backups from the old Sudoku app can't be read. Pick a file whose name ends in <b>.backup.json</b>.
             </p>
             <p>Nothing was changed.</p>
             <div className="result-btns">
@@ -366,7 +345,7 @@ export function SettingsScreen({
               <Icon name="up" size={26} />
             </div>
             <h2>This backup is too new</h2>
-            <p>It was made by a newer version of Sudoku than the one on this device.</p>
+            <p>It was made by a newer version of Puzzles than the one on this device.</p>
             <p>
               Update the app here first: open it while online, close it completely and open it again. Then import the file again. Nothing
               was changed.
@@ -527,5 +506,77 @@ function MergePreview({
         </div>
       </div>
     </div>
+  );
+}
+
+function DeleteGamesSheet({
+  counts,
+  which,
+  onWhich,
+  working,
+  exportFirst,
+  onCancel,
+  onDelete,
+}: {
+  counts: Record<GameId, GameCounts>;
+  which: GameId | 'all';
+  onWhich: (w: GameId | 'all') => void;
+  working: boolean;
+  exportFirst: React.ReactNode;
+  onCancel: () => void;
+  onDelete: () => void;
+}) {
+  const total = GAME_IDS.reduce((n, id) => n + counts[id].finished, 0);
+  const anyActive = GAME_IDS.some((id) => counts[id].active);
+  const has = (w: GameId | 'all') => (w === 'all' ? total > 0 || anyActive : counts[w].finished > 0 || counts[w].active);
+  const countText = (w: GameId | 'all') => {
+    const n = w === 'all' ? total : counts[w].finished;
+    const active = w === 'all' ? anyActive : counts[w].active;
+    if (n) return plural(n, 'game');
+    return active ? 'Game in progress' : 'No games';
+  };
+  let action: string;
+  if (which === 'all') action = total ? `Delete all ${plural(total, 'game')}` : 'Delete games in progress';
+  else {
+    const n = counts[which].finished;
+    const name = GAMES[which].name;
+    action = n ? `Delete ${n} ${name} game${n === 1 ? '' : 's'}` : `Delete the ${name} game in progress`;
+  }
+  const rows: [GameId | 'all', string][] = [...GAME_IDS.map((id) => [id, GAMES[id].name] as [GameId, string]), ['all', 'All games']];
+  const nothing = !has('all');
+  return (
+    <>
+      <div className="s-ic red">
+        <Icon name="trash" size={26} />
+      </div>
+      <h2>Delete games</h2>
+      <p>
+        {nothing
+          ? 'There are no games on this device right now.'
+          : 'Which games should go? They disappear from Statistics on this device. Settings and the other games stay.'}
+      </p>
+      <div className="card pick" role="radiogroup" aria-label="Which games">
+        {rows.map(([w, label]) => {
+          const ok = has(w);
+          const on = ok && w === which;
+          return (
+            <button key={w} className={`row ${on ? 'on' : ''} ${ok ? '' : 'na'}`} role="radio" aria-checked={on} disabled={!ok} onClick={() => onWhich(w)}>
+              <span className="row-t">{label}</span>
+              <span className="pk-c">{countText(w)}</span>
+              <span className="pk-chk">{on && <Icon name="check" size={18} stroke={2.4} />}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="result-btns" style={{ paddingTop: 16 }}>
+        {exportFirst}
+        <button className="btn danger press" disabled={working || nothing || !has(which)} onClick={onDelete}>
+          {nothing ? 'Delete games' : action}
+        </button>
+        <button className="link-btn" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </>
   );
 }

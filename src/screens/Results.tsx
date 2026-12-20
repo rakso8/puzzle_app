@@ -14,6 +14,17 @@ interface Props {
   onNewGame: () => void;
   onHome: () => void;
   onTryAgain: () => void;
+  /** "See statistics →": the Statistics page on this game. */
+  onStats: () => void;
+}
+
+function StatsLink({ onClick }: { onClick: () => void }) {
+  return (
+    <button className="stats-link press" onClick={onClick}>
+      See statistics
+      <Icon name="chevR" size={15} stroke={2.2} />
+    </button>
+  );
 }
 
 const titleOf = (r: GameRecord) => `${DIFFICULTY_NAMES[r.difficulty]} · ${MODE_NAMES[r.mode]}`;
@@ -24,10 +35,10 @@ export function ResultScreen(props: Props) {
   return <GaveUpScreen {...props} />;
 }
 
-function WonScreen({ record, onNewGame, onHome }: Props) {
+function WonScreen({ record, onNewGame, onHome, onStats }: Props) {
   const [stats, setStats] = useState<ModeStats | null>(null);
   useEffect(() => {
-    void modeStats(record.difficulty, record.mode, record.id).then(setStats);
+    void modeStats(record.game, record.difficulty, record.mode, record.id).then(setStats);
   }, [record]);
   const prev = stats?.previousBestMs ?? null;
   const newBest = stats !== null && prev !== null && record.durationMs < prev;
@@ -77,6 +88,7 @@ function WonScreen({ record, onNewGame, onHome }: Props) {
           )}
         </div>
         <div className="win-foot">Average and streak count {titleOf(record)} games.</div>
+        <StatsLink onClick={onStats} />
         <div className="spacer" />
         <div className="result-btns">
           <button className="btn press" onClick={onNewGame}>
@@ -91,7 +103,7 @@ function WonScreen({ record, onNewGame, onHome }: Props) {
   );
 }
 
-function LostScreen({ record, onNewGame, onHome, onTryAgain }: Props) {
+function LostScreen({ record, onNewGame, onHome, onTryAgain, onStats }: Props) {
   return (
     <div className="screen scroll result slide-up">
       <div className="col">
@@ -114,6 +126,7 @@ function LostScreen({ record, onNewGame, onHome, onTryAgain }: Props) {
             <div className="st-v">{record.hints}</div>
           </div>
         </div>
+        <StatsLink onClick={onStats} />
         <div className="spacer" />
         <div className="result-btns">
           <button className="btn press" onClick={onTryAgain}>
@@ -131,7 +144,7 @@ function LostScreen({ record, onNewGame, onHome, onTryAgain }: Props) {
   );
 }
 
-function GaveUpScreen({ record, snapshot, onNewGame, onHome }: Props) {
+function GaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props) {
   const cells: CellView[] = useMemo(
     () =>
       Array.from({ length: 81 }, (_, i) => {
@@ -177,6 +190,7 @@ function GaveUpScreen({ record, snapshot, onNewGame, onHome }: Props) {
           )}
           {wrongCount === 0 && emptyCount === 0 && <span>Everything you entered was right.</span>}
         </div>
+        <StatsLink onClick={onStats} />
         <div className="spacer" />
         <div className="result-btns">
           <button className="btn press" onClick={onNewGame}>

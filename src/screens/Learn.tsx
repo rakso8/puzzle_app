@@ -10,17 +10,19 @@ import type { BasicsId, LearnRoute } from '../learn/route';
 import { buildSteps, houseName, noteCount, type LessonStep, type Marks } from '../learn/steps';
 import { Board, type CellView } from '../ui/Board';
 import { Icon, type IconName } from '../ui/Icon';
-import { LevelDots } from '../ui/common';
+import { BackBar as SpaceBack, LevelDots } from '../ui/common';
 
 interface Props {
   route: LearnRoute;
   onRoute: (r: LearnRoute) => void;
+  /** "‹ Puzzles" on the Learn list: back to the Games start screen. */
+  onExit: () => void;
 }
 
-export default function LearnScreen({ route, onRoute }: Props) {
+export default function LearnScreen({ route, onRoute, onExit }: Props) {
   if (route.page === 'basics') return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
   if (route.page === 'tech') return <TechniquePage key={route.tech} tech={route.tech} onRoute={onRoute} />;
-  return <LearnHome focus={route.focus} nonce={route.nonce} onRoute={onRoute} />;
+  return <LearnHome focus={route.focus} nonce={route.nonce} onRoute={onRoute} onExit={onExit} />;
 }
 
 // ------------------------------------------------------------------ small pieces
@@ -65,7 +67,7 @@ const BASICS: [BasicsId, IconName, string, string][] = [
 
 let homeScroll = 0; // kept while the app is open, so Back returns to the same place
 
-function LearnHome({ focus, nonce, onRoute }: { focus?: number; nonce?: number; onRoute: (r: LearnRoute) => void }) {
+function LearnHome({ focus, nonce, onRoute, onExit }: { focus?: number; nonce?: number; onRoute: (r: LearnRoute) => void; onExit: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [flash, setFlash] = useState<number | null>(null);
 
@@ -90,7 +92,8 @@ function LearnHome({ focus, nonce, onRoute }: { focus?: number; nonce?: number; 
   return (
     <div className="screen scroll tabbed" ref={ref}>
       <div className="col l-home">
-        <h1 className="lt">Learn</h1>
+        <SpaceBack label="Puzzles" onBack={onExit} />
+        <h1 className="lt space-t">Learn</h1>
         <p className="l-intro">Start with the basics, then learn the techniques level by level. Each one has an example to step through and two positions to try.</p>
         <h2 className="sec-h">Basics</h2>
         <div className="card">

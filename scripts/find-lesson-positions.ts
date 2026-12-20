@@ -104,7 +104,7 @@ function scoreStep(tech: Tech, st: Step, empties: number): number | null {
 }
 
 for (let level = 1; level <= 6; level++) {
-  const lines = readFileSync(`src/puzzles/${level}.txt`, 'utf8').split(/\r?\n/).filter((l) => l.length === 81);
+  const lines = readFileSync(`src/puzzles/sudoku/${level}.txt`, 'utf8').split(/\r?\n/).filter((l) => l.length === 81);
   lines.forEach((line, li) => {
     if (onlySrc && !onlySrc.has(`${level}-${li + 1}`)) return;
     const s = new SolveState(Array.from(line, Number));

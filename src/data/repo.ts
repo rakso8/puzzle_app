@@ -1,4 +1,7 @@
-// The ONLY place that talks to the database (SPEC §7). Everything else calls these functions.
+// The ONLY place that talks to the database (SPEC §9). Everything else calls these functions.
+//
+// Database `puzzles`, fresh in Stage 5 (one-time exception, SPEC §2): the Sudoku-only app's
+// database `sudoku` is never opened, read or migrated; it is simply left alone.
 //
 // Upgrade rule: schema changes only via a new db.version(n).stores(...).upgrade(...) step
 // that keeps existing data. Never delete or recreate the database.
@@ -6,9 +9,12 @@
 import Dexie, { type Table } from 'dexie';
 import {
   DEFAULT_SETTINGS,
+  GAME_IDS,
   type ActiveGame,
   type Difficulty,
+  type GameId,
   type GameRecord,
+  type LastChoice,
   type Mode,
   type Result,
   type Settings,
@@ -21,25 +27,25 @@ interface MetaRow {
   value: unknown;
 }
 
-class SudokuDB extends Dexie {
+class PuzzlesDB extends Dexie {
   games!: Table<GameRecord, string>;
   activeGame!: Table<ActiveGame, string>;
   settings!: Table<Settings, string>;
   meta!: Table<MetaRow, string>;
 
   constructor() {
-    super('sudoku');
-    // Version 1 — the full layout from SPEC §7.
+    super('puzzles');
+    // Version 1 — the full layout for three games from SPEC §9.
     this.version(1).stores({
-      games: 'id, difficulty, mode, result, finishedAt, basePuzzleId, updatedAt',
-      activeGame: 'id',
+      games: 'id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, updatedAt',
+      activeGame: 'id', // one record per game: 'sudoku' | 'stars' | 'duo'
       settings: 'id',
       meta: 'key',
     });
   }
 }
 
-const db = new SudokuDB();
+const db = new PuzzlesDB();
 const now = () => new Date().toISOString();
 
 /**
@@ -62,9 +68,13 @@ export async function requestPersistentStorage(): Promise<void> {
 
 // ---------------------------------------------------------------- settings
 
+/** The stored settings with defaults filled in (also for per-game choices added later). */
+function withDefaults(s: Partial<Settings> | undefined): Settings {
+  return { ...DEFAULT_SETTINGS, ...s, last: { ...DEFAULT_SETTINGS.last, ...s?.last } };
+}
+
 export async function loadSettings(): Promise<Settings> {
-  const s = await db.settings.get('settings');
-  return { ...DEFAULT_SETTINGS, ...s };
+  return withDefaults(await db.settings.get('settings'));
 }
 
 export async function saveSettings(patch: Partial<Omit<Settings, 'id' | 'updatedAt'>>): Promise<Settings> {
@@ -76,24 +86,44 @@ export async function saveSettings(patch: Partial<Omit<Settings, 'id' | 'updated
   });
 }
 
-// ---------------------------------------------------------------- active game
+/** Remembers a game's New game choice (level and/or mode), keeping the other games' choices. */
+export async function saveLastChoice(game: GameId, patch: Partial<LastChoice>): Promise<Settings> {
+  return db.transaction('rw', db.settings, async () => {
+    const cur = await loadSettings();
+    const next: Settings = { ...cur, last: { ...cur.last, [game]: { ...cur.last[game], ...patch } }, updatedAt: now() };
+    await db.settings.put(next);
+    return next;
+  });
+}
 
-export async function loadActiveGame(): Promise<ActiveGame | undefined> {
-  return db.activeGame.get('current');
+// ---------------------------------------------------------------- games in progress (one per game)
+
+export async function loadActiveGame(game: GameId = 'sudoku'): Promise<ActiveGame | undefined> {
+  return db.activeGame.get(game);
+}
+
+/** Every game's game in progress (for the start screen). */
+export async function loadActiveGames(): Promise<Partial<Record<GameId, ActiveGame>>> {
+  const rows = await db.activeGame.toArray();
+  const out: Partial<Record<GameId, ActiveGame>> = {};
+  for (const r of rows) if (GAME_IDS.includes(r.id as GameId)) out[r.id as GameId] = r;
+  return out;
 }
 
 export async function saveActiveGame(game: ActiveGame): Promise<void> {
-  await db.activeGame.put({ ...game, id: 'current', updatedAt: now() });
+  await db.activeGame.put({ ...game, id: game.game, updatedAt: now() });
 }
 
-/** Ends the active game: records it in `games` and clears `activeGame`, in one transaction. */
+/** Ends a game in progress: records it in `games` and clears that game's `activeGame`, in one transaction. */
 export async function finishActiveGame(game: ActiveGame, result: Result): Promise<GameRecord> {
   const t = now();
   const record: GameRecord = {
     id: game.gameId,
+    game: game.game,
     difficulty: game.difficulty,
     mode: game.mode,
     basePuzzleId: game.basePuzzleId,
+    size: game.size,
     givens: game.givens,
     solution: game.solution,
     result,
@@ -108,25 +138,25 @@ export async function finishActiveGame(game: ActiveGame, result: Result): Promis
   };
   await db.transaction('rw', db.games, db.activeGame, async () => {
     await db.games.put(record);
-    await db.activeGame.delete('current');
+    await db.activeGame.delete(game.game);
   });
   return record;
 }
 
 // ---------------------------------------------------------------- finished games
 
-/** All finished games, newest first (deleted markers left out). */
+/** All finished games of every game, newest first (deleted markers left out). */
 export async function listFinishedGames(): Promise<GameRecord[]> {
   const all = await db.games.orderBy('finishedAt').reverse().toArray();
   return all.filter((g) => !g.deleted);
 }
 
-/** How many times each bank puzzle of a level has been played (finished games + the active one). */
-export async function playCounts(difficulty: Difficulty): Promise<Map<string, number>> {
+/** How many times each bank puzzle of one game's level has been played (finished games + that game's active one). */
+export async function playCounts(game: GameId, difficulty: Difficulty): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
-  const games = await db.games.where('difficulty').equals(difficulty).toArray();
+  const games = await db.games.where('[game+difficulty]').equals([game, difficulty]).toArray();
   for (const g of games) if (!g.deleted) counts.set(g.basePuzzleId, (counts.get(g.basePuzzleId) ?? 0) + 1);
-  const active = await loadActiveGame();
+  const active = await loadActiveGame(game);
   if (active && active.difficulty === difficulty)
     counts.set(active.basePuzzleId, (counts.get(active.basePuzzleId) ?? 0) + 1);
   return counts;
@@ -140,16 +170,17 @@ export interface ModeStats {
   streak: number;
 }
 
-/** Numbers for the win screen, for one difficulty + mode (SPEC §3.6, §4). */
-export async function modeStats(difficulty: Difficulty, mode: Mode, excludeId?: string): Promise<ModeStats> {
-  // Same maths as the Statistics tab (src/data/stats.ts), so the two always agree.
-  const games = filterGames(await db.games.where('difficulty').equals(difficulty).toArray(), difficulty, mode);
+/** Numbers for the win screen, for one game + level + mode (SPEC §3.6, §6). */
+export async function modeStats(game: GameId, difficulty: Difficulty, mode: Mode, excludeId?: string): Promise<ModeStats> {
+  // Same maths as the Statistics page (src/data/stats.ts), so the two always agree.
+  const rows = await db.games.where('[game+difficulty]').equals([game, difficulty]).toArray();
+  const games = filterGames(rows, game, difficulty, mode);
   const all = computeStats(games);
   const previous = computeStats(games.filter((g) => g.id !== excludeId));
   return { previousBestMs: previous.best?.durationMs ?? null, averageMs: all.averageMs, streak: all.currentStreak };
 }
 
-// ---------------------------------------------------------------- backup (SPEC §9)
+// ---------------------------------------------------------------- backup (SPEC §11)
 
 /** Everything that goes into a backup: all finished games (deleted markers included) and settings. Read-only. */
 export async function readBackupData(): Promise<{ games: GameRecord[]; settings: Settings }> {
@@ -175,9 +206,9 @@ export async function previewMerge(backup: BackupFile): Promise<MergePlan> {
 }
 
 /**
- * Merge import: per game and for the settings, the newest `updatedAt` wins (SPEC §9).
+ * Merge import: per game record and for the settings, the newest `updatedAt` wins (SPEC §11).
  * The plan is worked out again inside the transaction, so it matches the data it writes.
- * The active game is never touched.
+ * Games in progress are never touched.
  */
 export async function mergeBackup(backup: BackupFile): Promise<MergePlan> {
   return db.transaction('rw', db.games, db.settings, async () => {
@@ -189,9 +220,9 @@ export async function mergeBackup(backup: BackupFile): Promise<MergePlan> {
 }
 
 /**
- * Replace all: games and settings become the file's (SPEC §9). This device's games that are not
+ * Replace all: games and settings become the file's (SPEC §11). This device's games that are not
  * in the file are not erased: they get deleted markers with a new `updatedAt`, so a later merge of
- * an older backup can't bring them back. The active game is never touched.
+ * an older backup can't bring them back. Games in progress are never touched.
  */
 export async function replaceAllFromBackup(backup: BackupFile): Promise<void> {
   const t = now();
@@ -204,16 +235,35 @@ export async function replaceAllFromBackup(backup: BackupFile): Promise<void> {
 }
 
 /**
- * Delete all games (SPEC §9): every finished game gets a deleted marker and a new `updatedAt`,
- * and the game in progress is cleared. Settings are kept. Nothing is hard-deleted.
+ * Delete games (SPEC §11): one game's finished games (or every game's, with 'all') get deleted
+ * markers and a new `updatedAt`, and that game's game in progress is cleared. Settings are kept.
+ * Nothing is hard-deleted. Returns how many finished games were deleted.
  */
-export async function deleteAllGames(): Promise<void> {
+export async function deleteGames(which: GameId | 'all'): Promise<number> {
   const t = now();
-  await db.transaction('rw', db.games, db.activeGame, async () => {
-    const hide = (await db.games.toArray()).filter((g) => !g.deleted).map((g) => deletedMarker(g, t));
+  const ids = which === 'all' ? GAME_IDS : [which];
+  return db.transaction('rw', db.games, db.activeGame, async () => {
+    const hide = (await db.games.toArray()).filter((g) => !g.deleted && ids.includes(g.game)).map((g) => deletedMarker(g, t));
     if (hide.length) await db.games.bulkPut(hide);
-    await db.activeGame.delete('current');
+    await db.activeGame.bulkDelete(ids);
+    return hide.length;
   });
+}
+
+export interface GameCounts {
+  /** Finished games this device shows (deleted markers left out). */
+  finished: number;
+  /** A game in progress exists. */
+  active: boolean;
+}
+
+/** Per game: finished games and whether one is in progress (for the Delete games sheet). */
+export async function countGames(): Promise<Record<GameId, GameCounts>> {
+  const [games, active] = await Promise.all([db.games.filter((g) => !g.deleted).toArray(), db.activeGame.toArray()]);
+  const out = {} as Record<GameId, GameCounts>;
+  for (const id of GAME_IDS)
+    out[id] = { finished: games.filter((g) => g.game === id).length, active: active.some((a) => a.id === id) };
+  return out;
 }
 
 /** How many finished games this device shows (deleted markers left out). */
