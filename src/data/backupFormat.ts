@@ -5,6 +5,7 @@
 // Sudoku-only app ("app": "sudoku") are not read: they get "Can't read this file" (SPEC §11).
 
 import { DEFAULT_SETTINGS, GAMES, GAME_IDS, type Difficulty, type GameId, type GameRecord, type LastChoice, type Settings } from '../game/types';
+import { isRegionMap } from '../stars/grid';
 
 export const BACKUP_APP = 'puzzles';
 /** The newest backup format this version of the app writes and can read. */
@@ -32,10 +33,13 @@ const isMode = (x: unknown) => x === 'paper' || x === 'standard';
 /** A level that exists for this game (1–6 Sudoku, 1–4 Stars and Duo). */
 const isLevel = (game: GameId, x: unknown) => Number.isInteger(x) && (x as number) >= 1 && (x as number) < GAMES[game].levels.length;
 
-/** Grid size and puzzle strings that fit the game. Stars/Duo encodings are fixed in Stages 6–7. */
+/** Grid size and puzzle strings that fit the game (SPEC §9). Duo's encoding is fixed in Stage 7. */
 function fitsGame(game: GameId, size: unknown, givens: unknown, solution: unknown): boolean {
   if (game === 'sudoku') return size === 9 && isGrid(givens) && isGrid(solution);
-  const [lo, hi] = game === 'stars' ? [7, 10] : [6, 10];
+  // Stars: the region map (n² letters a–j) and the star's column in each row (n digits).
+  if (game === 'stars')
+    return Number.isInteger(size) && isRegionMap(givens, size as number) && typeof solution === 'string' && new RegExp(`^[0-9]{${size}}$`).test(solution);
+  const [lo, hi] = [6, 10];
   return Number.isInteger(size) && (size as number) >= lo && (size as number) <= hi && typeof givens === 'string' && typeof solution === 'string';
 }
 

@@ -3,7 +3,7 @@
 import { parse, shufflePuzzle, solveUnique, stringify } from '../engine';
 import { pickPuzzle } from '../puzzles/sudoku/bank';
 import { playCounts } from '../data/repo';
-import type { ActiveGame, Difficulty, GameRecord, Mode } from './types';
+import type { SudokuActive, Difficulty, GameRecord, Mode } from './types';
 
 function fresh(
   difficulty: Difficulty,
@@ -12,7 +12,7 @@ function fresh(
   givens: string,
   solution: string,
   retryOf: string | null,
-): ActiveGame {
+): SudokuActive {
   const t = new Date().toISOString();
   return {
     id: 'sudoku',
@@ -38,7 +38,7 @@ function fresh(
 }
 
 /** A new game: an unplayed bank puzzle, freshly shuffled, with its solution worked out. */
-export async function createGame(difficulty: Difficulty, mode: Mode): Promise<ActiveGame> {
+export async function createGame(difficulty: Difficulty, mode: Mode): Promise<SudokuActive> {
   const { basePuzzleId, givens: base } = await pickPuzzle(difficulty, await playCounts('sudoku', difficulty));
   const givens = shufflePuzzle(base);
   const solution = solveUnique(parse(givens));
@@ -47,6 +47,6 @@ export async function createGame(difficulty: Difficulty, mode: Mode): Promise<Ac
 }
 
 /** "Try again" after a loss: the same puzzle as played, from the start, as a new game. */
-export function retryGame(lost: GameRecord): ActiveGame {
+export function retryGame(lost: GameRecord): SudokuActive {
   return fresh(lost.difficulty, lost.mode, lost.basePuzzleId, lost.givens, lost.solution, lost.id);
 }

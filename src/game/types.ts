@@ -13,7 +13,7 @@ export const GAME_IDS: GameId[] = ['sudoku', 'stars', 'duo'];
 export interface GameInfo {
   id: GameId;
   name: string;
-  /** Playable in this version (Stars arrives in Stage 6, Duo in Stage 7). */
+  /** Playable in this version (Duo arrives in Stage 7). */
   built: boolean;
   /** Level names, index 1 = level 1. */
   levels: readonly string[];
@@ -21,7 +21,7 @@ export interface GameInfo {
 
 export const GAMES: Record<GameId, GameInfo> = {
   sudoku: { id: 'sudoku', name: 'Sudoku', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert', 'Master', 'Extreme'] },
-  stars: { id: 'stars', name: 'Stars', built: false, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
+  stars: { id: 'stars', name: 'Stars', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
   duo: { id: 'duo', name: 'Duo', built: false, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
 };
 
@@ -59,13 +59,8 @@ export interface HistoryEntry {
   cells: { i: number; v: number; n: number }[];
 }
 
-/**
- * The game in progress (table `activeGame`, one record per game, keyed by the game's id;
- * device-only). This is Sudoku's record; Stars and Duo add their own state in Stages 6–7.
- */
-export interface ActiveGame {
-  id: 'sudoku';
-  game: 'sudoku';
+/** What every game in progress has (table `activeGame`, one record per game, keyed by the game's id; device-only). */
+interface ActiveBase {
   /** The id this game will get in `games` when it ends. */
   gameId: string;
   difficulty: Difficulty;
@@ -74,10 +69,7 @@ export interface ActiveGame {
   size: number;
   givens: string;
   solution: string;
-  /** 81 chars, '0' = empty. Includes givens and hinted cells. */
-  values: string;
-  /** 81 candidate bitmasks (bit d-1 = pencil mark d). */
-  notes: number[];
+  /** Cells filled by a hint (locked). */
   hinted: number[];
   mistakes: number;
   hints: number;
@@ -87,6 +79,32 @@ export interface ActiveGame {
   retryOf: string | null;
   updatedAt: string;
 }
+
+/** Sudoku's game in progress. */
+export interface SudokuActive extends ActiveBase {
+  id: 'sudoku';
+  game: 'sudoku';
+  /** 81 chars, '0' = empty. Includes givens and hinted cells. */
+  values: string;
+  /** 81 candidate bitmasks (bit d-1 = pencil mark d). */
+  notes: number[];
+}
+
+/**
+ * Stars' game in progress (SPEC §4.4, §9). `givens` = the region map as played (n² letters,
+ * the letter also picks the tint), `solution` = the star's column in each row.
+ * History entries store per cell v = the mark and n = 1 if that ✕ came from Auto-✕.
+ */
+export interface StarsActive extends ActiveBase {
+  id: 'stars';
+  game: 'stars';
+  /** n² chars: '0' empty, '1' ✕, '2' ★. */
+  marks: string;
+  /** Cells whose ✕ was put there by Auto-✕ (they go again when no star rules them out any more). */
+  auto: number[];
+}
+
+export type ActiveGame = SudokuActive | StarsActive;
 
 /** The level and mode last picked on a game's New game screen. */
 export interface LastChoice {
@@ -103,7 +121,7 @@ export interface Settings {
   /** Sudoku. */
   highlightSameNumbers: boolean;
   autoRemoveNotes: boolean;
-  /** Stars (used from Stage 6). */
+  /** Stars: Auto-✕ (SPEC §4.4). */
   autoX: boolean;
   /** Last New game choices, per game. */
   last: Record<GameId, LastChoice>;

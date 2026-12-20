@@ -147,18 +147,23 @@ Four levels, each graded by the **hardest technique** the solver needs (same app
 | 3 | Hard | 9×9 |
 | 4 | Expert | 10×10 |
 
-**Draft technique list** (the final list and its split over the four levels are fixed when the grader is built in Stage 6, then written here; every technique gets a lesson in Stage 8):
-- **Last free cell** — a row, column or region with only one cell left that can hold a star.
-- **Neighbours** — a star rules out the 8 cells around it (plus its row, column and region).
-- **Region stuck in one row/column** — if all of a region's free cells are in one row (or column), the rest of that row is ruled out.
-- **Two regions sharing two rows/columns** — two regions that fit entirely in two rows claim both rows' stars.
-- **Bigger groups** — N regions confined to N rows (or columns), and the reverse.
-- **"What if" elimination** — a cell is ruled out if a star there would leave some row, column or region with no free cell.
+**Techniques** (fixed when the grader was built in Stage 6, `src/stars/techniques.ts`; every technique gets a lesson in Stage 8). A level's puzzles need at least one technique from that level and nothing from a higher one; the solver always uses the easiest technique that makes progress:
+
+| Level | Techniques introduced |
+|---|---|
+| 1 Easy (7×7) | **Last free cell** — a row, column or region with only one cell left that can hold a star. Placing a star always rules out its row, column, region and the 8 touching cells (**Neighbours**). |
+| 2 Medium (8×8) | **One row or column** — a region whose free cells all lie in one row (or column) claims it: the rest of that row is ruled out; and the reverse, a row (or column) whose free cells all lie in one region rules out the rest of that region. **Touching all** — a cell that touches every free cell of some row, column or region can't hold a star. |
+| 3 Hard (9×9) | **Two by two** — two regions whose free cells fit in two rows (or columns) claim both rows' stars, so the rest of those rows is ruled out; and the reverse (two rows inside two regions; also two rows inside two columns). |
+| 4 Expert (10×10) | **Bigger groups** — the same with three or four. **What if** — a cell is ruled out if a star there would leave some row, column or region with no free cell. |
+
+- The grader uses **only these techniques**; puzzles that need anything else are thrown away by the generator (about 1 in 10).
+- "Touching all" was added to the draft list while building: it is the most common small step after a star, and putting it in Medium gives each grid size a healthy share of puzzles at its own level (Easy 7×7 ≈ 2 %, Medium 8×8 ≈ 36 %, Hard 9×9 ≈ 32 %, Expert 10×10 ≈ 37 % of generated puzzles).
 
 ### 4.3 Puzzle bank
 
 - A generator script makes and grades **1,500 puzzles per level** (unique solution, graded), committed to the repo and shipped in the app, like Sudoku (§3.2, §10).
-- At game start a puzzle is **reshuffled**: rotated/mirrored (8 ways) and **recoloured** (region colours permuted).
+- A generator script (`scripts/generate-stars.ts`, `npm run generate-stars`, run on the dev machine) makes them: a random solution, regions grown around its stars and adjusted until that solution is the only one, then graded (§4.2). Bank format: §10.
+- At game start a puzzle is **reshuffled**: rotated/mirrored (8 ways) and **recoloured**: n of the 10 tints dealt to the regions at random, with neighbouring regions avoiding tints that look alike (best of up to 200 random tries; on 10×10, which uses all ten tints, a near pair can occasionally still touch).
 - **No repeats** per level until every base puzzle has been played (same rule as Sudoku).
 
 ### 4.4 Marking cells
@@ -390,8 +395,8 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | `mode` | `'paper' \| 'standard'` | |
 | `basePuzzleId` | string | which bank puzzle it came from (for no-repeats); **[Puzzles]** prefixed with the game, e.g. `"sudoku-4-123"`, `"stars-2-17"` |
 | `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo) |
-| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map; Duo: given symbols + edge clues (encodings fixed in Stages 6–7) |
-| `solution` | string | Sudoku: 81 chars. Stars: star positions; Duo: full grid |
+| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map, n² letters `a`–`j` row by row; the letter is also the region's tint (a = tint 1 … j = tint 10). Duo: given symbols + edge clues (encoding fixed in Stage 7) |
+| `solution` | string | Sudoku: 81 chars. Stars: n digits, the star's column in each row; Duo: full grid |
 | `result` | `'won' \| 'lost' \| 'gaveUp'` | |
 | `startedAt` | ISO date-time | |
 | `finishedAt` | ISO date-time | |
@@ -406,7 +411,7 @@ Indexes: `id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, u
 
 ### `activeGame` — the game in progress (device-only, **not** in backup)
 
-**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; Stars: stars + ✕ marks + which ✕ came from auto-✕; Duo: placed symbols). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
+**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; **Stars** (Stage 6): `marks` n² chars `0` empty / `1` ✕ / `2` ★, `auto` = the cells whose ✕ came from Auto-✕, plus hinted, mistakes, hints and history, where each undo step stores per cell its mark and whether that ✕ was automatic; Duo: placed symbols). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
 
 ### `settings` (in backup)
 
@@ -424,7 +429,8 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 ## 10. Puzzle bank format
 
-- **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/`, one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats for Stars and Duo are fixed there and written here. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
+- **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/`, one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats are written here (Duo's in Stage 7).
+- **Stars** (Stage 6): `src/puzzles/stars/<level>.txt`, levels 1–4 (Easy 7×7 … Expert 10×10), 1,500 lines each. One puzzle per line: the **region map**, n² letters `a`–`j` row by row, in order of first appearance (cell 0 is always `a`). No solution in the file: the app works it out at game start. `basePuzzleId` = `"stars-<level>-<line number>"`. Generated by `scripts/generate-stars.ts` (append-only; no puzzle twice, also not as a rotation or mirror of another). `npm run check-stars` re-checks the engine and a sample of the bank. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
 - Sudoku: `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
 - Generated by `scripts/generate-puzzles.ts`, which also verifies uniqueness and grades each puzzle with the technique solver. The same solver/grader code is reused in the app for hints.
 - Each level's file is loaded only when needed and precached by the service worker for offline use.

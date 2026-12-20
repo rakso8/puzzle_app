@@ -34,11 +34,24 @@ html[data-theme='light'] {
   --lost-bg: #f8dcd6;
   --lost-fg: #b82a21;
   --g3: #b5aea1;
-  --art-r1: #efe6d6;
-  --art-r2: #e3e9e1;
-  --art-r3: #e8e1ec;
-  --art-r4: #f3e3da;
-  --art-r5: #e0e6ec;
+  /* Stars region tints (SPEC §14.11, board B); the start-screen picture uses the first five */
+  --st1: #e9d8b8;
+  --st2: #cde0c8;
+  --st3: #ddcde8;
+  --st4: #efcfc4;
+  --st5: #c8d9ea;
+  --st6: #e4e0b2;
+  --st7: #c2e0da;
+  --st8: #eecad6;
+  --st9: #d8d3c7;
+  --st10: #cfcdee;
+  --art-r1: var(--st1);
+  --art-r2: var(--st2);
+  --art-r3: var(--st3);
+  --art-r4: var(--st4);
+  --art-r5: var(--st5);
+  --xmark: #a39d90;
+  --cell-line: rgba(60, 50, 30, 0.1);
   --card-shadow: 0 1px 2px rgba(60, 50, 30, 0.05), 0 6px 18px -10px rgba(60, 50, 30, 0.18);
   --cont-sub: #9c968a;
   --cont-btn-fg: #ffffff;
@@ -81,11 +94,23 @@ html[data-theme='dark'] {
   --lost-bg: #4b2520;
   --lost-fg: #ff7b6e;
   --g3: #7d776d;
-  --art-r1: #3a342a;
-  --art-r2: #2e352e;
-  --art-r3: #352f38;
-  --art-r4: #3b2f28;
-  --art-r5: #2c3238;
+  --st1: #4c4030;
+  --st2: #34473a;
+  --st3: #463a52;
+  --st4: #503a33;
+  --st5: #31445a;
+  --st6: #4a4730;
+  --st7: #2e4a46;
+  --st8: #4e3341;
+  --st9: #3e3b35;
+  --st10: #3b3a5a;
+  --art-r1: var(--st1);
+  --art-r2: var(--st2);
+  --art-r3: var(--st3);
+  --art-r4: var(--st4);
+  --art-r5: var(--st5);
+  --xmark: #7a746a;
+  --cell-line: rgba(255, 255, 255, 0.07);
   --card-shadow: none;
   --cont-sub: #7d776c;
   --cont-btn-fg: #141311;
@@ -2541,4 +2566,109 @@ html[data-theme='dark'] {
   .ov-grid .card {
     margin: 0;
   }
+}
+
+/* ------------------------------------------------------------------ Stars (SPEC §4, §14.11) */
+
+/* No number pad, so the board gets more of the height */
+.stars-game:not(.wide) {
+  --board: min(calc(100vw - 24px), calc(100dvh - 236px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 640px);
+}
+.sboard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--board-shadow);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mhint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--text2);
+  padding: 6px 0 2px;
+}
+.mhint svg {
+  color: var(--text);
+}
+.stars-game:not(.wide) .ctrls {
+  justify-content: center;
+  gap: 34px;
+  padding-top: 10px;
+}
+.howcard {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.howcard > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.howcard b {
+  color: var(--text);
+  font-weight: 600;
+}
+.howcard span svg {
+  color: var(--text);
+}
+.stars-game.wide .ctrls {
+  justify-content: flex-start;
+  gap: 18px;
+}
+.row-sz {
+  font-size: 15px;
+  color: var(--text2);
+  margin-right: 10px;
+}
+.soonbox {
+  margin: 0 16px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--sep);
+  color: var(--text2);
+  font-size: 15px;
+  line-height: 1.45;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.soonbox b {
+  color: var(--text);
+  font-weight: 600;
+  display: block;
+  margin-bottom: 2px;
+}
+.soon-ic {
+  color: var(--text3);
+  margin-top: 1px;
+}
+.legend .lg-star {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--text);
+  border-radius: 0;
+  width: 12px;
+  height: 12px;
+}
+.legend .lg-star.missed {
+  opacity: 0.3;
+}
+.legend .lg-star.wrong {
+  background: var(--lost-fg);
 }

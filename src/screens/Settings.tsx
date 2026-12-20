@@ -174,6 +174,12 @@ export function SettingsScreen({
           <Toggle label="Auto-remove notes" on={settings.autoRemoveNotes} onChange={(v) => onChange({ autoRemoveNotes: v })} />
         </div>
 
+        <h2 className="sec-h set-h">Stars</h2>
+        <div className="card">
+          <Toggle label="Auto-✕" on={settings.autoX} onChange={(v) => onChange({ autoX: v })} />
+        </div>
+        <div className="sec-f">Placing a star puts ✕ on every cell that can no longer hold a star. Removing the star takes those ✕ away again.</div>
+
         <h2 className="sec-h set-h">Backup</h2>
         <div className="card">
           <ActionRow icon="share" label="Export backup" disabled={exp.busy} onClick={() => void exp.run()} />

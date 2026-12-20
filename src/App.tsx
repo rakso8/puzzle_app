@@ -1,8 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveActiveGame, saveLastChoice, saveSettings } from './data/repo';
 import { createGame, retryGame } from './game/newGame';
+import { createStarsGame, retryStarsGame } from './stars/newGame';
 import type { ActiveGame, Difficulty, GameId, GameRecord, LastChoice, Mode, Settings } from './game/types';
 import { Game } from './screens/Game';
+import { StarsGame } from './screens/StarsGame';
 import { GamesHome } from './screens/GamesHome';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
@@ -14,8 +16,9 @@ import { SPACE_TABS, TOP_TABS, TabBar, type SpaceTab, type TopTab } from './ui/c
 
 // The Learn tab's content is loaded only when it is first opened.
 const LearnScreen = lazy(() => import('./screens/Learn'));
+const StarsLearnScreen = lazy(() => import('./screens/StarsLearn'));
 
-type Route = { name: 'tabs' } | { name: 'game' } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
+type Route = { name: 'tabs' } | { name: 'game'; game: GameId } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
 
 /**
  * iPhone/iPad Safari, not opened from the Home Screen: the home-screen app has its own
@@ -58,7 +61,7 @@ function useTheme(pref: Settings['theme'] | undefined) {
 
 /**
  * Two levels (SPEC §8.1): the top level (Games · Statistics · Settings) and, after tapping a game's
- * card, that game's own space (Play · Learn, "‹ Puzzles" back). Only Sudoku has a space so far.
+ * card, that game's own space (Play · Learn, "‹ Puzzles" back). Sudoku and Stars have one so far.
  */
 export default function App() {
   const [installFirst] = useState(mustInstallFirst);
@@ -101,19 +104,19 @@ export default function App() {
   const startGame = useCallback(async (g: ActiveGame) => {
     await saveActiveGame(g);
     setActives((a) => ({ ...a, [g.game]: g }));
-    setRoute({ name: 'game' });
+    setRoute({ name: 'game', game: g.game });
   }, []);
 
-  /** New Sudoku game; one in progress is recorded as Gave up first (SPEC §3.5). */
+  /** A new game of one kind; one in progress is recorded as Gave up first (SPEC §3.5). */
   const startNew = useCallback(
-    async (difficulty: Difficulty, mode: Mode) => {
+    async (game: GameId, difficulty: Difficulty, mode: Mode) => {
       if (busy) return;
       setBusy(true);
       try {
-        const current = await loadActiveGame('sudoku');
+        const current = await loadActiveGame(game);
         if (current) await finishActiveGame(current, 'gaveUp');
-        void chooseLast('sudoku', { difficulty, mode });
-        await startGame(await createGame(difficulty, mode));
+        void chooseLast(game, { difficulty, mode });
+        await startGame(game === 'stars' ? await createStarsGame(difficulty, mode) : await createGame(difficulty, mode));
       } finally {
         setBusy(false);
       }
@@ -138,26 +141,20 @@ export default function App() {
   if (installFirst) return <InstallFirst />;
   if (!settings) return null;
 
-  const sudoku = actives.sudoku;
-
-  if (route.name === 'game' && sudoku) {
-    return (
-      <Game
-        key={sudoku.gameId}
-        initial={sudoku}
-        settings={settings}
-        onExit={async () => {
-          const a = await loadActiveGame('sudoku');
-          setActives((x) => ({ ...x, sudoku: a }));
-          setSpaceTab('play');
-          setRoute({ name: 'tabs' });
-        }}
-        onFinished={(record, snapshot) => {
-          setActives((x) => ({ ...x, sudoku: undefined }));
-          setRoute({ name: 'result', record, snapshot });
-        }}
-      />
-    );
+  if (route.name === 'game') {
+    const g = actives[route.game];
+    const onExit = async () => {
+      const a = await loadActiveGame(route.game);
+      setActives((x) => ({ ...x, [route.game]: a }));
+      setSpaceTab('play');
+      setRoute({ name: 'tabs' });
+    };
+    const onFinished = (record: GameRecord, snapshot: ActiveGame) => {
+      setActives((x) => ({ ...x, [record.game]: undefined }));
+      setRoute({ name: 'result', record, snapshot });
+    };
+    if (g?.game === 'sudoku') return <Game key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
+    if (g?.game === 'stars') return <StarsGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
   }
 
   if (route.name === 'result') {
@@ -166,8 +163,8 @@ export default function App() {
       <ResultScreen
         record={record}
         snapshot={route.snapshot}
-        onNewGame={() => void startNew(record.difficulty, record.mode)}
-        onTryAgain={() => void startGame(retryGame(record))}
+        onNewGame={() => void startNew(record.game, record.difficulty, record.mode)}
+        onTryAgain={() => void startGame(record.game === 'stars' ? retryStarsGame(record) : retryGame(record))}
         onHome={() => openSpace(record.game)}
         onStats={() => {
           setSpace(null);
@@ -179,28 +176,38 @@ export default function App() {
     );
   }
 
-  if (space === 'sudoku') {
-    const last = settings.last.sudoku;
+  if (space === 'sudoku' || space === 'stars') {
+    const game = space;
+    const last = settings.last[game];
     return (
       <>
         {spaceTab === 'play' && (
           <PlayHome
-            active={sudoku}
+            game={game}
+            active={actives[game]}
             difficulty={last.difficulty}
             mode={last.mode}
-            onChoose={(p) => void chooseLast('sudoku', p)}
-            onContinue={() => setRoute({ name: 'game' })}
-            onStart={(d, m) => void startNew(d, m)}
-            onLearn={(d) => {
-              setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
-              setSpaceTab('learn');
-            }}
+            onChoose={(p) => void chooseLast(game, p)}
+            onContinue={() => setRoute({ name: 'game', game })}
+            onStart={(d, m) => void startNew(game, d, m)}
+            onLearn={
+              game === 'sudoku'
+                ? (d) => {
+                    setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
+                    setSpaceTab('learn');
+                  }
+                : undefined
+            }
             onBack={leaveSpace}
           />
         )}
         {spaceTab === 'learn' && (
           <Suspense fallback={<div className="screen" />}>
-            <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+            {game === 'sudoku' ? (
+              <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+            ) : (
+              <StarsLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+            )}
           </Suspense>
         )}
         <TabBar

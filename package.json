@@ -7,8 +7,10 @@
     "dev": "vite",
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsx scripts/check-lessons.ts && vite build",
     "check-lessons": "tsx scripts/check-lessons.ts",
+    "check-stars": "tsx scripts/check-stars.ts",
     "preview": "vite preview",
     "generate": "tsx scripts/generate-puzzles.ts",
+    "generate-stars": "tsx scripts/generate-stars.ts",
     "icons": "tsx scripts/make-icons.ts"
   },
   "dependencies": {

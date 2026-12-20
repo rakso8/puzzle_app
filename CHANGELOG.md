@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20 — Stage 6: Stars
+
+- **Stars is playable** (SPEC §4): one ★ in every row, column and coloured region, and stars never touch. Four levels: **Easy 7×7, Medium 8×8, Hard 9×9, Expert 10×10**, in Paper and Standard.
+- **Marking:** tap cycles empty → ✕ → ★ → empty; drag a finger to put ✕ on every empty cell it passes; **Auto-✕** (Settings → Stars, on by default) crosses out what a new star rules out and takes those ✕ back when the star goes. The last cell touched has a thin ring and **Erase** empties it. **Undo** takes back a whole drag, or a star with its Auto-✕, in one step. **Hints** place one correct star (grey, with the orange dot).
+- **Standard:** a star in a wrong cell turns red and counts as a mistake (no Auto-✕ around it); 3 mistakes and the game is lost. **Paper:** no feedback; a full but wrong board says "Not solved yet". Result screens as for Sudoku; **Gave up** shows the solution with found stars in ink, missed ones faded and wrong ones as red outlines.
+- **Puzzle bank:** 1,500 puzzles per level in `src/puzzles/stars/`, each with exactly one solution and graded by the hardest technique it needs (Last free cell · One row or column, Touching all · Two by two · Bigger groups, What if; SPEC §4.2). Made by the new `npm run generate-stars`. At game start each puzzle is rotated/mirrored and gets new region tints, with neighbouring regions avoiding tints that look alike. No repeats per level until the bank is used up. Precached for offline play.
+- **Board look B:** ten stronger region tints with grey region borders (SPEC §14.11). The Stars picture on the start screen uses the same tints, and its card is now playable with "Continue · Level · time".
+- **Stars Play home** (four levels with grid sizes and level dots, Paper/Standard), **Stars Learn** (The rules, stepped through on a board; How this app works; "Lessons coming later"), **Settings → Stars → Auto-✕**.
+- **Statistics:** Stars games are recorded with `game: 'stars'` and appear in the Overview and on their own page (four level tabs), in orange.
+- **PC:** big board on the left, marking help, Undo · Erase · Hint and the keyboard line on the right. Keyboard: arrows move the ring, X ✕, S or Enter ★, Shift + arrows ✕ as you go, Backspace erase, Ctrl+Z undo, H hint, Space pause.
+- **Data:** no new tables or database version. Stars games and the Stars game in progress use the fields that have existed since Stage 5 (encodings in SPEC §9). Backup import now checks that Stars games have a valid region map and solution.
+- `npm run check-stars` checks the Stars rules and a sample of the bank.
+
 ## 2026-12-20 — Stage 6 mockups (Stars)
 
 - Added `design/stage6-mockups.html`: the Stars board, marking cells (tap cycling, drag for ✕, Auto-✕), Standard mode's red star, hints, Paper's "Not solved yet", the result screens, the Stars Play home and New game (four levels with grid sizes), the start-screen card once Stars is playable, the Stars Learn tab (Basics + "Lessons coming later"), the Settings Stars group (Auto-✕), Stars in Statistics, and the PC layout with the keyboard.

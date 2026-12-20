@@ -111,7 +111,7 @@ export async function loadActiveGames(): Promise<Partial<Record<GameId, ActiveGa
 }
 
 export async function saveActiveGame(game: ActiveGame): Promise<void> {
-  await db.activeGame.put({ ...game, id: game.game, updatedAt: now() });
+  await db.activeGame.put({ ...game, id: game.game, updatedAt: now() } as ActiveGame);
 }
 
 /** Ends a game in progress: records it in `games` and clears that game's `activeGame`, in one transaction. */

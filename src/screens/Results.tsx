@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modeStats, type ModeStats } from '../data/repo';
 import { isGiven, isHinted, valueAt } from '../game/logic';
-import { DIFFICULTY_NAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type GameRecord } from '../game/types';
+import { GAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type GameRecord, type StarsActive, type SudokuActive } from '../game/types';
+import { markAt, puzzleOf } from '../stars/logic';
+import { solutionCells } from '../stars/grid';
+import { StarsBoard, type CellLook } from '../ui/StarsBoard';
 import { Board, type CellView } from '../ui/Board';
 import { Icon } from '../ui/Icon';
 import { formatTime } from '../ui/common';
@@ -27,12 +30,13 @@ function StatsLink({ onClick }: { onClick: () => void }) {
   );
 }
 
-const titleOf = (r: GameRecord) => `${DIFFICULTY_NAMES[r.difficulty]} · ${MODE_NAMES[r.mode]}`;
+const titleOf = (r: GameRecord) => `${GAMES[r.game].levels[r.difficulty]} · ${MODE_NAMES[r.mode]}`;
 
 export function ResultScreen(props: Props) {
   if (props.record.result === 'won') return <WonScreen {...props} />;
   if (props.record.result === 'lost') return <LostScreen {...props} />;
-  return <GaveUpScreen {...props} />;
+  if (props.snapshot.game === 'stars') return <StarsGaveUpScreen {...props} snapshot={props.snapshot} />;
+  return <GaveUpScreen {...props} snapshot={props.snapshot as SudokuActive} />;
 }
 
 function WonScreen({ record, onNewGame, onHome, onStats }: Props) {
@@ -144,7 +148,7 @@ function LostScreen({ record, onNewGame, onHome, onTryAgain, onStats }: Props) {
   );
 }
 
-function GaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props) {
+function GaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props & { snapshot: SudokuActive }) {
   const cells: CellView[] = useMemo(
     () =>
       Array.from({ length: 81 }, (_, i) => {
@@ -189,6 +193,75 @@ function GaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props) {
             </span>
           )}
           {wrongCount === 0 && emptyCount === 0 && <span>Everything you entered was right.</span>}
+        </div>
+        <StatsLink onClick={onStats} />
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="btn2 press" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Stars: the solution, with the stars I'd found in ink, the ones I'd missed faded, and my wrong stars as red outlines on a red tint (SPEC §14.11). */
+function StarsGaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props & { snapshot: StarsActive }) {
+  const puzzle = puzzleOf(snapshot);
+  const { look, wrong, found, missed } = useMemo(() => {
+    const sol = new Set(solutionCells(record.solution));
+    const look: CellLook[] = [];
+    const wrong: number[] = [];
+    let found = 0,
+      missed = 0;
+    for (let i = 0; i < snapshot.size * snapshot.size; i++) {
+      const star = markAt(snapshot, i) === 2;
+      if (sol.has(i)) {
+        look.push(star ? 'star' : 'missed');
+        if (star) found++;
+        else missed++;
+      } else if (star) {
+        look.push('wrongStar');
+        wrong.push(i);
+      } else look.push(null);
+    }
+    return { look, wrong, found, missed };
+  }, [record, snapshot]);
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        <h1 className="win-h" style={{ marginTop: 22 }}>
+          Solution
+        </h1>
+        <div className="win-sub">
+          {titleOf(record)} · Gave up · {formatTime(record.durationMs)}
+        </div>
+        <div className="board-box reveal-board">
+          <StarsBoard puzzle={puzzle} tints={record.givens} look={look} redCells={wrong} label="Solution" />
+        </div>
+        <div className="legend">
+          {found > 0 && (
+            <span>
+              <i className="lg-star" />
+              Stars you found ({found})
+            </span>
+          )}
+          {missed > 0 && (
+            <span>
+              <i className="lg-star missed" />
+              Missed ({missed})
+            </span>
+          )}
+          {wrong.length > 0 && (
+            <span>
+              <i className="lg-star wrong" />
+              Wrong stars ({wrong.length})
+            </span>
+          )}
         </div>
         <StatsLink onClick={onStats} />
         <div className="spacer" />

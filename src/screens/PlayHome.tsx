@@ -1,11 +1,14 @@
-// Sudoku's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (difficulty and mode).
+// A game's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (level and mode).
+// Sudoku and Stars share it; Stars shows each level's grid size and has no Learn link yet (Stage 8).
 
 import { useState } from 'react';
-import { DIFFICULTY_NAMES, MODE_NAMES, type ActiveGame, type Difficulty, type LastChoice, type Mode } from '../game/types';
+import { GAMES, MODE_NAMES, type ActiveGame, type Difficulty, type GameId, type LastChoice, type Mode } from '../game/types';
+import { STARS_SIZE } from '../puzzles/stars/bank';
 import { Icon } from '../ui/Icon';
 import { BackBar, LevelDots, Segmented, Sheet, formatTime } from '../ui/common';
 
 interface Props {
+  game: GameId;
   active: ActiveGame | undefined;
   difficulty: Difficulty;
   mode: Mode;
@@ -13,20 +16,38 @@ interface Props {
   onContinue: () => void;
   /** Starts a new game; if one is active it is recorded as Gave up first. */
   onStart: (difficulty: Difficulty, mode: Mode) => void;
-  /** Opens Learn at this level's techniques (SPEC §5.4). */
-  onLearn: (difficulty: Difficulty) => void;
+  /** Opens Learn at this level's techniques (SPEC §7.4); games without lessons yet leave it out. */
+  onLearn?: (difficulty: Difficulty) => void;
   /** "‹ Puzzles": back to the Games start screen. */
   onBack: () => void;
 }
 
-const MODE_NOTES: Record<Mode, string> = {
-  paper: 'Paper: no help, just like on paper. Only clashes with the starting numbers are shown.',
-  standard: 'Standard: wrong numbers turn red right away. Three mistakes and the game is lost.',
+const MODE_NOTES: Record<GameId, Record<Mode, string>> = {
+  sudoku: {
+    paper: 'Paper: no help, just like on paper. Only clashes with the starting numbers are shown.',
+    standard: 'Standard: wrong numbers turn red right away. Three mistakes and the game is lost.',
+  },
+  stars: {
+    paper: 'Paper: no help, just like on paper.',
+    standard: 'Standard: a star in a wrong cell turns red right away. Three mistakes and the game is lost.',
+  },
+  duo: {
+    paper: 'Paper: no help, just like on paper.',
+    standard: 'Standard: wrong symbols turn red right away. Three mistakes and the game is lost.',
+  },
 };
 
-export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onStart, onLearn, onBack }: Props) {
+/** "34 of 81 cells filled" / "3 of 8 stars placed". */
+function progress(a: ActiveGame): string {
+  if (a.game === 'stars') return `${[...a.marks].filter((c) => c === '2').length} of ${a.size} stars placed`;
+  return `${[...a.values].filter((c) => c !== '0').length} of 81 cells filled`;
+}
+
+export function PlayHome({ game, active, difficulty, mode, onChoose, onContinue, onStart, onLearn, onBack }: Props) {
   const [confirm, setConfirm] = useState(false);
-  const filled = active ? [...active.values].filter((c) => c !== '0').length : 0;
+  const info = GAMES[game];
+  const NAMES = info.levels;
+  const levels = Array.from({ length: NAMES.length - 1 }, (_, k) => (k + 1) as Difficulty);
 
   const start = () => (active ? setConfirm(true) : onStart(difficulty, mode));
 
@@ -34,16 +55,16 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
     <div className="screen scroll tabbed">
       <div className="col">
         <BackBar label="Puzzles" onBack={onBack} />
-        <h1 className="lt space-t">Sudoku</h1>
+        <h1 className="lt space-t">{info.name}</h1>
         {active && (
           <button className="cont press" onClick={onContinue}>
             <div className="cont-txt">
               <div className="eyebrow">Continue</div>
               <div className="cont-title">
-                {DIFFICULTY_NAMES[active.difficulty]} · {MODE_NAMES[active.mode]}
+                {NAMES[active.difficulty]} · {MODE_NAMES[active.mode]}
               </div>
               <div className="cont-sub">
-                {formatTime(active.elapsedMs)} · {filled} of 81 cells filled
+                {formatTime(active.elapsedMs)} · {progress(active)}
               </div>
             </div>
             <div className="cont-go">
@@ -53,7 +74,7 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
         )}
         <h2 className="sec-h">New game</h2>
         <div className="dlist" role="radiogroup" aria-label="Difficulty">
-          {([1, 2, 3, 4, 5, 6] as Difficulty[]).map((d) => (
+          {levels.map((d) => (
             <button
               key={d}
               className={`row ${d === difficulty ? 'on' : ''}`}
@@ -61,16 +82,25 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
               aria-checked={d === difficulty}
               onClick={() => onChoose({ difficulty: d })}
             >
-              <span className="row-t">{DIFFICULTY_NAMES[d]}</span>
-              <LevelDots level={d} />
+              <span className="row-t">{NAMES[d]}</span>
+              {game === 'stars' && (
+                <span className="row-sz">
+                  {STARS_SIZE[d]}×{STARS_SIZE[d]}
+                </span>
+              )}
+              <LevelDots level={d} of={levels.length} />
               <span className="row-chk">{d === difficulty && <Icon name="check" size={19} stroke={2.2} />}</span>
             </button>
           ))}
         </div>
-        <button className="need press" onClick={() => onLearn(difficulty)}>
-          What you need for <b>{DIFFICULTY_NAMES[difficulty]}</b>
-          <Icon name="chevR" size={15} stroke={2.2} />
-        </button>
+        {onLearn ? (
+          <button className="need press" onClick={() => onLearn(difficulty)}>
+            What you need for <b>{NAMES[difficulty]}</b>
+            <Icon name="chevR" size={15} stroke={2.2} />
+          </button>
+        ) : (
+          <div style={{ height: 8 }} />
+        )}
         <div style={{ height: 12 }} />
         <Segmented
           options={[
@@ -80,10 +110,10 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
           value={mode}
           onChange={(m) => onChoose({ mode: m })}
         />
-        <div className="seg-note">{MODE_NOTES[mode]}</div>
+        <div className="seg-note">{MODE_NOTES[game][mode]}</div>
         <div className="spacer" style={{ minHeight: 16 }} />
         <button className="btn press" onClick={start}>
-          Start {DIFFICULTY_NAMES[difficulty]} game
+          Start {NAMES[difficulty]} game
         </button>
       </div>
 
@@ -92,7 +122,7 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
           <>
             <h2>Start a new game?</h2>
             <p>
-              Your {active ? `${DIFFICULTY_NAMES[active.difficulty]} · ${MODE_NAMES[active.mode]}` : ''} game in progress will
+              Your {active ? `${NAMES[active.difficulty]} · ${MODE_NAMES[active.mode]}` : ''} game in progress will
               count as Gave up.
             </p>
             <div className="result-btns">

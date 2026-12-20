@@ -19,16 +19,16 @@ import {
   undo,
   valueAt,
 } from '../game/logic';
-import { DIFFICULTY_NAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type GameRecord, type Result, type Settings } from '../game/types';
+import { DIFFICULTY_NAMES, MAX_MISTAKES, MODE_NAMES, type SudokuActive, type GameRecord, type Result, type Settings } from '../game/types';
 import { Board, type CellView } from '../ui/Board';
 import { Icon } from '../ui/Icon';
 import { Sheet, formatTime, press, useWide } from '../ui/common';
 
 interface Props {
-  initial: ActiveGame;
+  initial: SudokuActive;
   settings: Settings;
   onExit: () => void;
-  onFinished: (record: GameRecord, snapshot: ActiveGame) => void;
+  onFinished: (record: GameRecord, snapshot: SudokuActive) => void;
 }
 
 type SheetKind = null | 'giveUp' | 'notSolved';
@@ -50,7 +50,7 @@ export function Game({ initial, settings, onExit, onFinished }: Props) {
   const getElapsed = () => clock.current.base + (clock.current.since !== null ? performance.now() - clock.current.since : 0);
 
   /** Save to the database, in order, after every move (SPEC §3.5). */
-  const persist = useCallback((g: ActiveGame) => {
+  const persist = useCallback((g: SudokuActive) => {
     if (ending.current) return;
     const snapshot = { ...g, elapsedMs: getElapsed() };
     saving.current = saving.current.then(() => saveActiveGame(snapshot)).catch((e) => console.error('save failed', e));
@@ -80,7 +80,7 @@ export function Game({ initial, settings, onExit, onFinished }: Props) {
   );
 
   const commit = useCallback(
-    (next: ActiveGame) => {
+    (next: SudokuActive) => {
       gameRef.current = next;
       setGame(next);
       persist(next);
