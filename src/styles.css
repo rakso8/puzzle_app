@@ -1714,3 +1714,555 @@ html.theme-anim * {
 .mp-count.z {
   color: var(--text3);
 }
+
+/* ------------------------------------------------------------------ learn (Stage 4, SPEC §5.4) */
+
+html[data-theme='light'] {
+  --l-house: #ebe4d6;
+  --l-alt: #e2dccf;
+  --l-line: rgba(20, 19, 17, 0.42);
+}
+html[data-theme='dark'] {
+  --l-house: #302d29;
+  --l-alt: #3d3a34;
+  --l-line: rgba(242, 238, 230, 0.45);
+}
+
+/* New game: "What you need for <level> →" */
+.need {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin: 2px 12px 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text2);
+  border-radius: 99px;
+}
+.need b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Learn home */
+.l-intro {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text2);
+  padding: 0 20px 4px;
+}
+.lrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px 11px 16px;
+  width: 100%;
+  text-align: left;
+  min-height: 56px;
+}
+.lrow-t {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lrow .t1 {
+  font-size: 17px;
+}
+.lrow .t2 {
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.chevr {
+  color: var(--text3);
+}
+.b-ic {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--chip);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  flex: none;
+}
+.lv-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 20px 20px 8px;
+  scroll-margin-top: 8px;
+  transition: background-color 0.4s ease;
+  border-radius: 12px;
+}
+.lv-h small {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text2);
+}
+.lv-h.flash {
+  background: var(--nb-bg);
+}
+
+/* Lesson pages */
+.l-nav {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+}
+.l-ttl {
+  padding: 6px 20px 0;
+}
+.l-ttl h1 {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.lvline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.prose {
+  padding: 12px 20px 0;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.prose p + p {
+  margin-top: 10px;
+}
+.prose b,
+.b-sec b,
+.stepbox b,
+.fb b {
+  font-weight: 600;
+}
+.look {
+  margin: 14px 16px 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.look .k {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text2);
+  margin-bottom: 3px;
+}
+.b-sec {
+  padding: 0 20px;
+}
+.b-sec h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 20px 0 6px;
+}
+.b-sec p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.b-sec p + p {
+  margin-top: 8px;
+}
+
+/* Lesson board: the game's board, sized for reading */
+.l-board {
+  --board: min(calc(100vw - 24px), 520px);
+  margin: 0 auto;
+}
+.lx-board {
+  padding: 0 12px;
+  display: flex;
+  justify-content: center;
+}
+.cell.l-house {
+  background: var(--l-house);
+}
+.cell.l-alt {
+  background: var(--l-alt);
+}
+.cell.l-key {
+  background: var(--same);
+}
+.cell.l-ring {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cell.l-num .n {
+  color: var(--accent);
+}
+.cell.l-ans .n {
+  color: var(--accent);
+  font-weight: 600;
+}
+.cell.l-bad {
+  background: var(--clash-bg);
+}
+.cell.l-cross::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.75px), var(--text3) calc(50% - 0.75px), var(--text3) calc(50% + 0.75px), transparent calc(50% + 0.75px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.75px), var(--text3) calc(50% - 0.75px), var(--text3) calc(50% + 0.75px), transparent calc(50% + 0.75px));
+}
+.notes .l-x,
+.notes .l-gone {
+  position: relative;
+}
+.notes .l-x {
+  color: var(--wrong);
+  font-weight: 800;
+}
+.notes .l-x::after,
+.notes .l-gone::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--wrong);
+  transform: rotate(-35deg);
+}
+.notes .l-gone {
+  color: var(--text3);
+}
+.notes .l-gone::after {
+  background: var(--text3);
+  height: 1.2px;
+}
+.notes .l-badn,
+.cell.sel .notes .l-badn {
+  color: var(--wrong);
+  font-weight: 800;
+  opacity: 1;
+}
+.l-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.l-lines line {
+  stroke: var(--l-line);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Step card + Back / Next */
+.stepbox {
+  margin: 12px 16px 0;
+  min-height: 96px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.st-stack {
+  display: grid;
+}
+.st-stack > div {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.st-stack > div.on {
+  visibility: visible;
+}
+.stepbox .sn {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.stepctl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px 0;
+}
+.sb-btn {
+  height: 46px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 0 18px;
+}
+.sb-btn.back {
+  background: var(--chip);
+}
+.sb-btn.back:disabled {
+  opacity: 0.35;
+}
+.sb-btn.next {
+  background: var(--text);
+  color: var(--bg);
+  padding: 0 20px 0 22px;
+  min-width: 112px;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text3);
+  opacity: 0.6;
+  transition: background-color 0.2s ease;
+}
+.dots i.on {
+  background: var(--text);
+  opacity: 1;
+}
+
+/* Your turn */
+.prac {
+  margin-top: 14px;
+}
+.prac .sec-h {
+  display: flex;
+  align-items: center;
+}
+.seg.sm {
+  margin: 0 0 0 auto;
+  width: 120px;
+  flex: none;
+}
+.seg.sm button {
+  padding: 5px 0;
+  font-size: 13px;
+}
+.fb {
+  margin: 0 16px 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.4;
+  min-height: 64px;
+}
+.fb .fi {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: -1px;
+}
+.fb.ask .fi {
+  background: var(--chip);
+  color: var(--text2);
+  font-weight: 700;
+  font-size: 14px;
+}
+.fb.good .fi {
+  background: var(--text);
+  color: var(--accent);
+}
+.fb.bad .fi {
+  background: var(--lost-bg);
+  color: var(--lost-fg);
+}
+.fb.done {
+  background: var(--nb-bg);
+}
+.fb.done .fi {
+  background: var(--accent);
+  color: #fff;
+}
+.fb .cnt {
+  display: block;
+  font-size: 13px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+.ppad {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+  padding: 12px 12px 0;
+  max-width: 544px;
+  margin: 0 auto;
+}
+.ppad button {
+  height: 52px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: var(--key-shadow);
+  font-size: 24px;
+  font-weight: 300;
+  min-width: 0;
+}
+.ppad button:disabled {
+  opacity: 0.25;
+}
+.pad-l {
+  font-size: 12px;
+  color: var(--text2);
+  text-align: center;
+  padding: 8px 0 0;
+}
+.pbtns {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+.pbtns .btn,
+.pbtns .btn2 {
+  margin: 0;
+  flex: 1;
+  width: auto;
+  height: 46px;
+  font-size: 16px;
+  gap: 4px;
+}
+.nextles {
+  margin: 28px 16px 0;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  width: calc(100% - 32px);
+}
+.nextles .k {
+  font-size: 12px;
+  color: var(--text2);
+}
+.nextles .t {
+  font-size: 17px;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+/* Wide PC: text on the left, a large board on the right */
+@media (min-width: 900px) and (min-height: 560px) {
+  .l-home {
+    max-width: 1000px;
+    padding: 0 24px;
+  }
+  .l-home .lt,
+  .l-home .l-intro,
+  .l-home .sec-h,
+  .l-home .sec-f {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .l-home .card {
+    margin: 0;
+  }
+  .l-levels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+  .l-level .lv-h {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .l-page {
+    max-width: 1120px;
+    padding: 0 32px;
+  }
+  .l-page.l-text {
+    max-width: 720px;
+  }
+  .l-page .l-nav {
+    padding-left: 0;
+  }
+  .lx {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head board'
+      'side board';
+    grid-template-rows: auto 1fr;
+    column-gap: 44px;
+    align-items: start;
+  }
+  .lx-head {
+    grid-area: head;
+  }
+  .lx-board {
+    grid-area: board;
+    padding: 6px 0 0;
+    position: sticky;
+    top: 12px;
+  }
+  .lx-side {
+    grid-area: side;
+  }
+  .l-board {
+    --board: min(560px, calc(100dvh - 130px), calc(100vw - 540px));
+  }
+  .lx .l-ttl,
+  .lx .prose,
+  .lx .sec-h,
+  .l-text .l-ttl,
+  .l-text .b-sec {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .lx .look,
+  .lx .stepbox,
+  .lx .fb,
+  .lx .stepctl,
+  .lx .pbtns,
+  .nextles {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .lx .stepctl,
+  .lx .pbtns,
+  .lx .ppad {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .nextles {
+    width: 100%;
+    max-width: 520px;
+  }
+  .prac {
+    margin-top: 40px;
+  }
+}

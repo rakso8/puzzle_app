@@ -1,22 +1,4 @@
-// Learn (placeholder until Stage 4), Install first.
-// Settings lives in Settings.tsx, Statistics in Statistics.tsx.
-
-export function LearnScreen() {
-  return (
-    <div className="screen scroll tabbed">
-      <div className="col">
-        <h1 className="lt">Learn</h1>
-        <div className="card" style={{ padding: '18px 18px 20px' }}>
-          <div style={{ fontSize: 17, fontWeight: 600 }}>Coming later</div>
-          <div className="gm-s" style={{ fontSize: 15, lineHeight: 1.45, marginTop: 6 }}>
-            The rules of Sudoku and every solving technique the app uses, from hidden singles to XY-Chains, each with a step-by-step
-            example and two practice positions.
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+// Install first. Learn lives in Learn.tsx, Settings in Settings.tsx, Statistics in Statistics.tsx.
 
 export function InstallFirst() {
   return (

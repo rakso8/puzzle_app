@@ -65,10 +65,26 @@ export interface Elimination {
   cell: number;
   mask: number; // candidates removed from this cell
 }
+/**
+ * What makes a step work, for the Learn tab's explanations (the solver itself ignores it).
+ * cells: the pattern's cells (pair cells, wing cells with the pivot first, a chain in order, ...);
+ * digits: the digits it is about; houses: the houses it lives in (fish: the base lines);
+ * cover: fish only, the cover lines; colors: simple coloring only, the two colour groups.
+ */
+export interface Pattern {
+  cells: number[];
+  digits: number[];
+  houses: number[];
+  cover?: number[];
+  colors?: [number[], number[]];
+  rule?: 'wrap' | 'trap';
+}
+
 export interface Step {
   tech: Tech;
   place?: Placement;
   elims?: Elimination[];
+  pattern?: Pattern;
 }
 
 /** A position being solved: placed values plus pencil-mark candidates. */
@@ -133,39 +149,46 @@ export function allSingles(s: SolveState): (Placement & { tech: Tech })[] {
 // Boxes first: that's where people spot hidden singles most easily.
 const houseOrder = [18, 19, 20, 21, 22, 23, 24, 25, 26, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 
-function lastFreeCell(s: SolveState): Step | null {
-  for (const h of HOUSES) {
+// Every technique is a generator that yields each step it can find, easiest-to-spot first.
+// The solver only ever takes the first one; the Learn tab's checks look at all of them.
+
+function* lastFreeCell(s: SolveState): Generator<Step> {
+  for (let h = 0; h < 27; h++) {
     let empty = -1;
     let n = 0;
-    for (const c of h) if (!s.values[c]) (n++, (empty = c));
-    if (n === 1 && s.cand[empty]) return { tech: 'lastFreeCell', place: { cell: empty, digit: onlyDigit(s.cand[empty]) } };
+    for (const c of HOUSES[h]) if (!s.values[c]) (n++, (empty = c));
+    if (n === 1 && s.cand[empty]) {
+      const digit = onlyDigit(s.cand[empty]);
+      yield { tech: 'lastFreeCell', place: { cell: empty, digit }, pattern: { cells: [empty], digits: [digit], houses: [h] } };
+    }
   }
-  return null;
 }
 
-function hiddenSingle(s: SolveState): Step | null {
+function* hiddenSingle(s: SolveState): Generator<Step> {
   for (const h of houseOrder) {
     for (let d = 1; d <= 9; d++) {
       const b = bit(d);
       let pos = -1;
       let n = 0;
       for (const c of HOUSES[h]) if (s.cand[c] & b) (n++, (pos = c));
-      if (n === 1) return { tech: 'hiddenSingle', place: { cell: pos, digit: d } };
+      if (n === 1) yield { tech: 'hiddenSingle', place: { cell: pos, digit: d }, pattern: { cells: [pos], digits: [d], houses: [h] } };
     }
   }
-  return null;
 }
 
-function nakedSingle(s: SolveState): Step | null {
+function* nakedSingle(s: SolveState): Generator<Step> {
   for (let i = 0; i < 81; i++)
-    if (!s.values[i] && POP[s.cand[i]] === 1) return { tech: 'nakedSingle', place: { cell: i, digit: onlyDigit(s.cand[i]) } };
-  return null;
+    if (!s.values[i] && POP[s.cand[i]] === 1) {
+      const digit = onlyDigit(s.cand[i]);
+      yield { tech: 'nakedSingle', place: { cell: i, digit }, pattern: { cells: [i], digits: [digit], houses: [] } };
+    }
 }
 
 // ---------------------------------------------------------------- subsets
 
-function nakedSubset(s: SolveState, n: number, tech: Tech): Step | null {
-  for (const h of HOUSES) {
+function* nakedSubset(s: SolveState, n: number, tech: Tech): Generator<Step> {
+  for (let hi = 0; hi < 27; hi++) {
+    const h = HOUSES[hi];
     const cells = h.filter((c) => !s.values[c] && POP[s.cand[c]] >= 2 && POP[s.cand[c]] <= n);
     if (cells.length < n) continue;
     for (const combo of combinations(cells, n)) {
@@ -178,14 +201,14 @@ function nakedSubset(s: SolveState, n: number, tech: Tech): Step | null {
         const m = s.cand[c] & union;
         if (m) elims.push({ cell: c, mask: m });
       }
-      if (elims.length) return { tech, elims };
+      if (elims.length) yield { tech, elims, pattern: { cells: combo, digits: digitsOf(union), houses: [hi] } };
     }
   }
-  return null;
 }
 
-function hiddenSubset(s: SolveState, n: number, tech: Tech): Step | null {
-  for (const h of HOUSES) {
+function* hiddenSubset(s: SolveState, n: number, tech: Tech): Generator<Step> {
+  for (let hi = 0; hi < 27; hi++) {
+    const h = HOUSES[hi];
     // positions (as list) of each digit still open in this house
     const digits: number[] = [];
     const posOf: number[][] = [];
@@ -210,15 +233,14 @@ function hiddenSubset(s: SolveState, n: number, tech: Tech): Step | null {
         const m = s.cand[c] & ~dm;
         if (m) elims.push({ cell: c, mask: m });
       }
-      if (elims.length) return { tech, elims };
+      if (elims.length) yield { tech, elims, pattern: { cells: [...cells], digits: combo, houses: [hi] } };
     }
   }
-  return null;
 }
 
 // ---------------------------------------------------------------- intersections
 
-function pointing(s: SolveState): Step | null {
+function* pointing(s: SolveState): Generator<Step> {
   for (let b = 0; b < 9; b++) {
     const box = HOUSES[18 + b];
     for (let d = 1; d <= 9; d++) {
@@ -228,17 +250,17 @@ function pointing(s: SolveState): Step | null {
       for (const line of [rowOf, colOf]) {
         const l = line(pos[0]);
         if (!pos.every((c) => line(c) === l)) continue;
-        const house = line === rowOf ? HOUSES[l] : HOUSES[9 + l];
+        const hi = line === rowOf ? l : 9 + l;
+        const house = HOUSES[hi];
         const elims: Elimination[] = [];
         for (const c of house) if (boxOf(c) !== b && s.cand[c] & bt) elims.push({ cell: c, mask: bt });
-        if (elims.length) return { tech: 'pointing', elims };
+        if (elims.length) yield { tech: 'pointing', elims, pattern: { cells: pos, digits: [d], houses: [18 + b, hi] } };
       }
     }
   }
-  return null;
 }
 
-function claiming(s: SolveState): Step | null {
+function* claiming(s: SolveState): Generator<Step> {
   for (let h = 0; h < 18; h++) {
     for (let d = 1; d <= 9; d++) {
       const bt = bit(d);
@@ -248,15 +270,14 @@ function claiming(s: SolveState): Step | null {
       if (!pos.every((c) => boxOf(c) === b)) continue;
       const elims: Elimination[] = [];
       for (const c of HOUSES[18 + b]) if (!HOUSES[h].includes(c) && s.cand[c] & bt) elims.push({ cell: c, mask: bt });
-      if (elims.length) return { tech: 'claiming', elims };
+      if (elims.length) yield { tech: 'claiming', elims, pattern: { cells: pos, digits: [d], houses: [h, 18 + b] } };
     }
   }
-  return null;
 }
 
 // ---------------------------------------------------------------- fish
 
-function fish(s: SolveState, n: number, tech: Tech): Step | null {
+function* fish(s: SolveState, n: number, tech: Tech): Generator<Step> {
   for (let d = 1; d <= 9; d++) {
     const bt = bit(d);
     for (const byRow of [true, false]) {
@@ -286,11 +307,19 @@ function fish(s: SolveState, n: number, tech: Tech): Step | null {
             if (s.cand[c] & bt) elims.push({ cell: c, mask: bt });
           }
         }
-        if (elims.length) return { tech, elims };
+        if (elims.length) {
+          const cells: number[] = [];
+          for (const l of base) for (let k = 0; k < 9; k++) {
+            const c = byRow ? l * 9 + k : k * 9 + l;
+            if (s.cand[c] & bt) cells.push(c);
+          }
+          const crossLines: number[] = [];
+          for (let k = 0; k < 9; k++) if (union & (1 << k)) crossLines.push(byRow ? 9 + k : k);
+          yield { tech, elims, pattern: { cells, digits: [d], houses: [...base].map((l) => (byRow ? l : 9 + l)), cover: crossLines } };
+        }
       }
     }
   }
-  return null;
 }
 
 // ---------------------------------------------------------------- wings, coloring, chains
@@ -310,7 +339,7 @@ function elimSeeingBoth(s: SolveState, a: number, b: number, bt: number, exclude
   return elims;
 }
 
-function xyWing(s: SolveState): Step | null {
+function* xyWing(s: SolveState): Generator<Step> {
   const bv = bivalueCells(s);
   for (const p of bv) {
     const pm = s.cand[p];
@@ -325,14 +354,13 @@ function xyWing(s: SolveState): Step | null {
         const z = am & ~pm;
         if (z !== (bm & ~pm) || POP[z] !== 1) continue;
         const elims = elimSeeingBoth(s, a, b, z, [p, a, b]);
-        if (elims.length) return { tech: 'xyWing', elims };
+        if (elims.length) yield { tech: 'xyWing', elims, pattern: { cells: [p, a, b], digits: digitsOf(pm | am | bm), houses: [] } };
       }
     }
   }
-  return null;
 }
 
-function simpleColoring(s: SolveState): Step | null {
+function* simpleColoring(s: SolveState): Generator<Step> {
   for (let d = 1; d <= 9; d++) {
     const bt = bit(d);
     // conjugate pairs: houses where d has exactly two places
@@ -368,7 +396,8 @@ function simpleColoring(s: SolveState): Step | null {
       for (const g of groups) {
         let clash = false;
         for (let i = 0; i < g.length && !clash; i++) for (let j = i + 1; j < g.length; j++) if (sees(g[i], g[j])) { clash = true; break; }
-        if (clash) return { tech: 'simpleColoring', elims: g.map((c) => ({ cell: c, mask: bt })) };
+        if (clash)
+          yield { tech: 'simpleColoring', elims: g.map((c) => ({ cell: c, mask: bt })), pattern: { cells: comp, digits: [d], houses: [], colors: [groups[0], groups[1]], rule: 'wrap' } };
       }
       // Rule 2 (color trap): a cell that sees both colours can't be d.
       const inComp = new Set(comp);
@@ -377,24 +406,24 @@ function simpleColoring(s: SolveState): Step | null {
         if (inComp.has(c) || !(s.cand[c] & bt)) continue;
         if (groups[0].some((x) => sees(x, c)) && groups[1].some((x) => sees(x, c))) elims.push({ cell: c, mask: bt });
       }
-      if (elims.length) return { tech: 'simpleColoring', elims };
+      if (elims.length) yield { tech: 'simpleColoring', elims, pattern: { cells: comp, digits: [d], houses: [], colors: [groups[0], groups[1]], rule: 'trap' } };
     }
   }
-  return null;
 }
 
 /** Longest XY-Chain (in cells) the grader will look for, so chains stay findable by eye. */
 const MAX_CHAIN = 8;
 
-function xyChain(s: SolveState): Step | null {
+function* xyChain(s: SolveState): Generator<Step> {
   const bv = bivalueCells(s);
-  if (bv.length < 3) return null;
+  if (bv.length < 3) return;
   for (const a of bv) {
     for (const z of digitsOf(s.cand[a])) {
       const zb = bit(z);
       // Suppose a is not z: then a is its other digit ("on").
       const startOn = s.cand[a] & ~zb;
       const seen = new Set<number>([a * 16 + onlyDigit(startOn)]);
+      const prev = new Map<number, number>(); // chain link -> the link before it (for the Learn tab)
       const queue: [number, number, number][] = [[a, startOn, 1]];
       while (queue.length) {
         const [c, on, len] = queue.shift()!;
@@ -405,21 +434,25 @@ function xyChain(s: SolveState): Step | null {
           const key = n * 16 + onlyDigit(nOn);
           if (seen.has(key)) continue;
           seen.add(key);
+          prev.set(key, c * 16 + onlyDigit(on));
           if (nOn === zb) {
             const elims = elimSeeingBoth(s, a, n, zb, [a, n]);
-            if (elims.length) return { tech: 'xyChain', elims };
+            if (elims.length) {
+              const cells: number[] = [];
+              for (let k: number | undefined = key; k !== undefined; k = prev.get(k)) cells.unshift(k >> 4);
+              yield { tech: 'xyChain', elims, pattern: { cells, digits: [z], houses: [] } };
+            }
           }
           queue.push([n, nOn, len + 1]);
         }
       }
     }
   }
-  return null;
 }
 
 // ---------------------------------------------------------------- driver
 
-const TECHNIQUES: ((s: SolveState) => Step | null)[] = [
+const TECHNIQUES: ((s: SolveState) => Generator<Step>)[] = [
   lastFreeCell,
   hiddenSingle,
   nakedSingle,
@@ -438,13 +471,38 @@ const TECHNIQUES: ((s: SolveState) => Step | null)[] = [
   xyChain,
 ];
 
+/** Techniques in the order the solver tries them (easiest first). */
+export const TECH_ORDER: Tech[] = [
+  'lastFreeCell',
+  'hiddenSingle',
+  'nakedSingle',
+  'nakedPair',
+  'nakedTriple',
+  'pointing',
+  'claiming',
+  'hiddenPair',
+  'hiddenTriple',
+  'xWing',
+  'swordfish',
+  'nakedQuad',
+  'hiddenQuad',
+  'xyWing',
+  'simpleColoring',
+  'xyChain',
+];
+
 /** The easiest step that makes progress, or null if stuck. */
 export function findStep(s: SolveState): Step | null {
   for (const t of TECHNIQUES) {
-    const step = t(s);
-    if (step) return step;
+    const r = t(s).next();
+    if (!r.done) return r.value;
   }
   return null;
+}
+
+/** Every step one technique can make right now (used by the Learn tab's position checks). */
+export function allSteps(s: SolveState, tech: Tech): Step[] {
+  return [...TECHNIQUES[TECH_ORDER.indexOf(tech)](s)];
 }
 
 export interface Grade {

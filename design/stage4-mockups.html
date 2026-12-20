@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku — Stage 4 mockups (Learn)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:default;text-align:inherit}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:14px 28px 12px}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:920px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px}
+.plabel b{color:#1d1d1f}
+
+/* ---------- tokens: SPEC §12.2 ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--sel:#141311;--sel-fg:#FFFDF8;--user:#5E5A53;--note:#9A9488;--note-hl:#E85F00;--wrong:#E0362C;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--key-shadow:0 1px 0 rgba(60,50,30,.07),0 1px 3px rgba(60,50,30,.04)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--sel:#F2EEE6;--sel-fg:#141311;--user:#ABA597;--note:#807A6F;--note-hl:#FF8A33;--wrong:#FF5A4F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;
+  --board-shadow:none;--key-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:baseline;gap:10px}
+.sec-h small{margin-left:auto;font-size:13px;font-weight:400;color:var(--text2);letter-spacing:0}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+
+/* play home bits */
+.dlist{margin:0 10px}
+.dlist .row{border-radius:14px}
+.dlist .row.on{background:var(--card)}
+.row-t{flex:1}
+.row-chk{width:20px;color:var(--accent)}
+.seg-note{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 24px 0;min-height:44px}
+.need{display:flex;align-items:center;gap:4px;padding:10px 26px 2px;font-size:14px;font-weight:500;color:var(--text2)}
+.need b{color:var(--text);font-weight:600}
+.need-in{font-size:13px;font-weight:500;color:var(--text2);display:flex;align-items:center;gap:2px;margin-top:2px}
+
+/* ---------- Learn overview ---------- */
+.l-intro{font-size:15px;line-height:1.45;color:var(--text2);padding:0 20px 4px}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 16px;width:100%}
+.lrow .t{flex:1;min-width:0}
+.lrow .t1{font-size:17px}
+.lrow .t2{font-size:13px;color:var(--text2);margin-top:2px;line-height:1.3}
+.lrow .chev{color:var(--text3)}
+.b-ic{width:34px;height:34px;border-radius:10px;background:var(--chip);display:grid;place-items:center;color:var(--text);flex:none}
+.lv-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;padding:20px 20px 8px;letter-spacing:-.01em}
+.lv-h small{margin-left:auto;font-size:13px;font-weight:400;color:var(--text2)}
+.lv-h.flash{background:linear-gradient(90deg,transparent,var(--nb-bg) 12%,var(--nb-bg) 88%,transparent)}
+
+/* ---------- lesson page ---------- */
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+.nav .r{margin-left:auto;font-size:15px;color:var(--text2)}
+.ttl{padding:6px 20px 0}
+.ttl h1{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.ttl .lvline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--text2)}
+.prose{padding:12px 20px 0;font-size:16px;line-height:1.5}
+.prose p+p{margin-top:10px}
+.prose b{font-weight:600}
+.look{margin:14px 16px 0;padding:12px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:1.45}
+.look .k{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:3px}
+
+/* board (SPEC §12.4–12.5) + lesson marks */
+.bwrap{padding:0 12px;display:flex;justify-content:center}
+.board{--b:369px;width:var(--b);height:var(--b);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;background:var(--grid-thick);border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);flex:none;position:relative}
+.box{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;background:var(--grid-thin)}
+.cell{background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0;transition:background-color .2s}
+.cell .n{font-size:calc(var(--b)*.068);line-height:1;color:var(--text);font-weight:600}
+.cell.peer{background:var(--peer)}
+.cell.key{background:var(--same)}
+.cell.sel{background:var(--sel)}
+.cell.sel .n{color:var(--sel-fg)}
+.cell.dim .n{color:var(--text3);font-weight:500}
+.cell.dim .notes{opacity:.4}
+.cell.ans .n{color:var(--accent);font-weight:600}
+.cell.bad{background:var(--clash-bg)}
+.notes{position:absolute;inset:2px 3px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:calc(var(--b)*.027);line-height:1;color:var(--note);text-align:center;align-items:center;font-weight:500}
+.notes .hl{color:var(--note-hl);font-weight:800}
+.notes .x{color:var(--wrong);font-weight:800;position:relative}
+.notes .x::after{content:'';position:absolute;left:18%;right:18%;top:50%;height:1.6px;background:var(--wrong);transform:rotate(-35deg);border-radius:1px}
+.notes .gone{color:var(--text3);position:relative}
+.notes .gone::after{content:'';position:absolute;left:18%;right:18%;top:50%;height:1.2px;background:var(--text3);transform:rotate(-35deg)}
+.notes .bad{color:var(--clash-fg);font-weight:800}
+.cell.sel .notes{color:var(--sel-fg);opacity:.75}
+.cell.sel .notes .bad{color:var(--wrong);opacity:1}
+
+/* step text + Back/Next */
+.stepbox{margin:12px 16px 0;min-height:92px;padding:13px 16px;border-radius:16px;background:var(--card);font-size:16px;line-height:1.45}
+.stepbox .sn{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.02em;margin-bottom:3px}
+.stepctl{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.stepctl .b{height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:600;padding:0 18px}
+.stepctl .back{background:var(--chip);color:var(--text)}
+.stepctl .back.off{opacity:.35}
+.stepctl .next{background:var(--text);color:var(--bg);margin-left:auto;padding:0 20px 0 22px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--text3);opacity:.6}
+.dots i.on{background:var(--text);opacity:1}
+
+/* your turn */
+.seg.sm{margin:0;width:120px;flex:none}
+.seg.sm span{padding:5px 0;font-size:13px}
+.fb{margin:0 16px 12px;padding:11px 14px;border-radius:16px;background:var(--card);display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.4;min-height:64px}
+.fb .fi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:-1px}
+.fb.ask .fi{background:var(--chip);color:var(--text2);font-weight:700;font-size:14px}
+.fb.good .fi{background:var(--text);color:var(--accent)}
+.fb.bad .fi{background:var(--lost-bg);color:var(--lost-fg)}
+.fb.done{background:var(--nb-bg)}
+.fb.done .fi{background:var(--accent);color:#fff}
+.fb b{font-weight:600}
+.fb .cnt{display:block;font-size:13px;color:var(--text2);margin-top:2px}
+.ppad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;padding:12px 12px 0}
+.ppad span{height:52px;border-radius:99px;background:var(--card);box-shadow:var(--key-shadow);display:grid;place-items:center;font-size:24px;font-weight:300}
+.ppad span.off{opacity:.25}
+.ppad span.on{background:var(--text);color:var(--bg)}
+.pad-l{font-size:12px;color:var(--text2);text-align:center;padding:10px 0 0}
+.pbtns{display:flex;gap:10px;padding:14px 16px 0}
+.pbtns .btn2,.pbtns .btn{margin:0;flex:1;height:46px;font-size:16px}
+.nextles{margin:26px 16px 0;padding:14px 16px;border-radius:20px;background:var(--card);display:flex;align-items:center;gap:12px}
+.nextles .k{font-size:12px;color:var(--text2)}
+.nextles .t{font-size:17px;font-weight:500}
+
+/* PC wide */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.pc .tabbar{position:absolute;height:56px;padding-top:4px}
+.pc .tab.on::after{top:40px}
+.pc-in{max-width:1120px;margin:0 auto;padding:0 32px}
+.pc-g{display:grid;grid-template-columns:1fr 560px;gap:40px;align-items:start}
+.pc .ttl,.pc .prose{padding-left:0;padding-right:0}
+.pc .look,.pc .stepbox,.pc .fb{margin-left:0;margin-right:0}
+.pc .stepctl{padding-left:0;padding-right:0}
+.pc .nav{padding-left:0}
+.pc .sec-h{padding-left:0}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Sudoku — Stage 4 mockups <small>Learn · direction D · sample content</small></h1></div>
+
+<div class="intro">
+  <p>The new <b>Learn</b> tab on the iPhone in light and dark, plus a glimpse of the PC. The example and practice boards below are <b>real positions</b> taken from the app's own puzzle bank at the moment the solver needed a naked pair, so they look exactly like what you'll meet in a Hard game.</p>
+  <ul>
+    <li><b>Learn tab</b>: Basics (3 short pages), then the 16 techniques grouped by level, in the order the grader uses them.</li>
+    <li><b>A technique page</b>: a short explanation, an <b>example board</b> you step through with Back / Next (one thing lights up at a time), then <b>Your turn</b> with 2 practice positions.</li>
+    <li>Practice works like the game: <b>tap a cell, then a number</b>. For "find the number" techniques you place it; for "remove notes" techniques you take out the note the pattern rules out. The app says right or wrong straight away and can show the answer.</li>
+    <li>Nothing is saved: no progress, no ticks, nothing in the database or the backup. Practice is not a game and never shows up in Statistics.</li>
+  </ul>
+</div>
+
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ icons
+const P = {
+  grid:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  rules:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h17"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  pencil:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const tabbar=(on='Learn')=>`<nav class="tabbar">${[['grid','Play'],['book','Learn'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const dots=l=>`<span class="lvl">${[1,2,3,4,5,6].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')}</span>`;
+
+// ------------------------------------------------------------------ content
+const LEVELS=[
+  ['Easy',[['Last free cell','The only empty cell left in a row, column or box'],['Hidden single','A number that fits in just one cell of a row, column or box']]],
+  ['Medium',[['Naked single','A cell where only one number fits']]],
+  ['Hard',[['Naked pair','Two cells that share the same two numbers'],['Naked triple','Three cells that share three numbers']]],
+  ['Expert',[['Pointing pair / triple','In a box, a number lines up in one row or column'],['Box–line (claiming)','In a row or column, a number stays inside one box'],['Hidden pair','Two numbers that fit only in the same two cells'],['Hidden triple','Three numbers locked into three cells']]],
+  ['Master',[['X-Wing','One number makes a rectangle across two rows'],['Swordfish','The X-Wing idea across three rows'],['Naked quad','Four cells that share four numbers'],['Hidden quad','Four numbers locked into four cells']]],
+  ['Extreme',[['XY-Wing','Three two-number cells that trap a number'],['Simple coloring','Follow one number\'s either-or links in two colours'],['XY-Chain','A chain of two-number cells']]],
+];
+const BASICS=[['rules','The rules','Rows, columns and boxes'],['phone','How this app works','Paper and Standard, notes, hints, giving up'],['pencil','Good habits','Scanning, and when to start notes']];
+
+// Real positions from the puzzle bank (Hard), at the moment the solver needed a naked pair.
+// values: 81 digits (0 = empty); cands: notes per cell.
+const EX={v:'400900082528034000090082000609400230032000000045329000951647823384295671267813954',
+  c:',17,36,,567,16,1357,,,,,,17,,,17,169,679,17,,36,157,,,13457,146,567,,17,,,57,18,,,578,178,,,157,567,168,1457,1469,56789,178,,,,,,17,16,678,,,,,,,,,,,,,,,,,,,,,,,,,,,,,'.split(',')};
+const PR={v:'981475263006090048003000019069080154178954326504006987002000435007500092005240071',
+  c:',,,,,,,,,27,25,,13,,123,57,,,247,245,,68,26,28,57,,,23,,,37,,237,,,,,,,,,,,,,,23,,13,123,,,,,68,19,,1678,16,1789,,,,3468,134,,,136,138,68,,,368,39,,,,389,68,,,'.split(',')};
+const rc=(r,c)=>(r-1)*9+(c-1);
+const ORDER=[];for(let b=0;b<9;b++)for(let k=0;k<9;k++)ORDER.push((Math.floor(b/3)*3+Math.floor(k/3))*9+(b%3)*3+(k%3));
+const rowCells=r=>Array.from({length:9},(_,c)=>rc(r,c+1)), colCells=c=>Array.from({length:9},(_,r)=>rc(r+1,c));
+
+/* o: {peer:[cells], key:[cells], hl:{cell:'17'}, x:{cell:'1'}, gone:{cell:'3'}, bad:{cell:'6'}, sel, dim:bool, size, place:{cell,d}} */
+function board(pos,o={}){
+  const peer=new Set(o.peer||[]), key=new Set(o.key||[]);
+  let s=`<div class="board" style="--b:${o.size||369}px">`;
+  for(let b=0;b<9;b++){s+='<div class="box">';
+    for(let k=0;k<9;k++){const i=ORDER[b*9+k];const v=+pos.v[i];const cl=['cell'];
+      if(i===o.sel)cl.push('sel');else if(key.has(i))cl.push('key');else if(peer.has(i))cl.push('peer');
+      if(o.dim&&!key.has(i)&&!peer.has(i)&&i!==o.sel)cl.push('dim');
+      let inner='';
+      if(o.place&&o.place.cell===i){cl.push('ans');inner=`<span class="n">${o.place.d}</span>`}
+      else if(v) inner=`<span class="n">${v}</span>`;
+      else if(o.notes!==false&&pos.c[i]){inner='<div class="notes">'+[1,2,3,4,5,6,7,8,9].map(n=>{const has=pos.c[i].includes(n);if(!has)return'<span></span>';
+        const q=x=>(x&&x[i]||'').includes(n);const c=q(o.x)?'x':q(o.gone)?'gone':q(o.bad)?'bad':q(o.hl)?'hl':'';return `<span class="${c}">${n}</span>`}).join('')+'</div>'}
+      s+=`<div class="${cl.join(' ')}">${inner}</div>`}
+    s+='</div>'}
+  return s+'</div>';
+}
+
+// ------------------------------------------------------------------ screens
+function learnHome({scroll=0,flash=null}={}){
+  let s=`<h1 class="lt">Learn</h1><div class="l-intro">Start with the basics, then learn the techniques level by level. Each one has an example to step through and two positions to try.</div>
+  <h2 class="sec-h">Basics</h2><div class="card">${BASICS.map(([i,t,d])=>`<div class="lrow"><span class="b-ic">${ic(i,19,1.8)}</span><div class="t"><div class="t1">${t}</div><div class="t2">${d}</div></div><span class="chev">${ic('chevR',18,2)}</span></div>`).join('')}</div>
+  <h2 class="sec-h" style="padding-bottom:0">Techniques</h2><div class="sec-f" style="padding-top:4px">Each level adds the techniques listed under it. A puzzle never needs anything from a higher level.</div>`;
+  LEVELS.forEach(([name,ts],k)=>{
+    s+=`<div class="lv-h ${flash===name?'flash':''}">${name}${dots(k+1)}<small>${ts.length} technique${ts.length>1?'s':''}</small></div><div class="card">${ts.map(([t,d])=>`<div class="lrow"><div class="t"><div class="t1">${t}</div><div class="t2">${d}</div></div><span class="chev">${ic('chevR',18,2)}</span></div>`).join('')}</div>`;
+  });
+  return `<div class="scr"><div style="margin-top:${-scroll}px">${s}<div style="height:110px"></div></div></div>${tabbar()}`;
+}
+
+const NP_TEXT=`<div class="prose"><p>When two cells in the same row, column or box can only be <b>the same two numbers</b>, they form a <b>naked pair</b>.</p>
+<p>One of the two cells gets the first number and the other gets the second. We don't know which way round yet, but together they use up both numbers. So <b>no other cell</b> in that row, column or box can have them: remove them from the other notes there.</p></div>
+<div class="look"><div class="k">Look for</div>Two cells with exactly the same two notes that share a row, column or box.</div>`;
+const R2=rowCells(2), PAIR=[rc(2,4),rc(2,7)];
+const NP_STEPS=[
+  {t:'Look at <b>row 2</b>. Four of its cells are still empty.',o:{peer:R2}},
+  {t:'Two of them can only be <b>1 or 7</b>. Nothing else fits in either cell.',o:{peer:R2,key:PAIR,hl:{[PAIR[0]]:'17',[PAIR[1]]:'17'}}},
+  {t:'One of them will be 1 and the other 7. So no other cell in row 2 can be 1 or 7, and these two notes are wrong.',o:{peer:R2,key:PAIR,hl:{[PAIR[0]]:'17',[PAIR[1]]:'17',[rc(2,8)]:'1',[rc(2,9)]:'7'}}},
+  {t:'So <b>1</b> comes out of this cell and <b>7</b> out of that one. That\'s the naked pair.',o:{peer:R2,key:PAIR,hl:{[PAIR[0]]:'17',[PAIR[1]]:'17'},x:{[rc(2,8)]:'1',[rc(2,9)]:'7'}}},
+];
+function stepArea(k,{pc=false}={}){
+  const st=NP_STEPS[k];
+  return `<div class="stepbox"><div class="sn">STEP ${k+1} OF ${NP_STEPS.length}</div>${st.t}</div>
+  <div class="stepctl"><span class="b back ${k===0?'off':''}">${ic('chev',18,2.2)}Back</span><span class="dots">${NP_STEPS.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</span><span class="b next">${k===NP_STEPS.length-1?'Start over':'Next'}${k===NP_STEPS.length-1?'':ic('chevR',18,2.2)}</span></div>`;
+}
+function lessonTop(){return `<div class="nav">${ic('chev',24,2)}Learn</div>
+  <div class="ttl"><h1>Naked pair</h1><div class="lvline">${dots(3)}Hard</div></div>`}
+
+function techniquePage(k,{scroll=0}={}){
+  const s=`${lessonTop()}${NP_TEXT}<h2 class="sec-h">Example</h2><div class="bwrap">${board(EX,NP_STEPS[k].o)}</div>${stepArea(k)}`;
+  return `<div class="scr"><div style="margin-top:${-scroll}px">${s}<div style="height:120px"></div></div></div>${tabbar()}`;
+}
+
+// practice states
+const PPAIR=[rc(2,4),rc(6,4)], C4=colCells(4);
+const PRACTICE={
+  ask:{fb:['ask','?','Find a naked pair and use it. It lets you remove <b>2 notes</b>.<span class="cnt">Tap a cell, then the number to remove.</span>'],o:{},pad:null},
+  bad:{fb:['bad',ic('x',15,2.6),'<b>Not this one.</b> 6 could still go in this cell. Look for two cells with the same two notes.<span class="cnt">0 of 2 found</span>'],o:{sel:rc(7,5),bad:{[rc(7,5)]:'6'}},pad:{cands:'16',on:6}},
+  good:{fb:['good',ic('check',15,2.8),'<b>Right!</b> 3 can\'t go in this cell.<span class="cnt">1 of 2 found</span>'],o:{sel:rc(4,4),gone:{[rc(4,4)]:'3'}},pad:{cands:'7'}},
+  done:{fb:['done',ic('check',15,2.8),'<b>Both found. Well done!</b> These two cells can only be 1 or 3, so column 4 has no room for 1 or 3 anywhere else.'],o:{peer:C4,key:PPAIR,hl:{[PPAIR[0]]:'13',[PPAIR[1]]:'13'},gone:{[rc(4,4)]:'3',[rc(7,4)]:'1'}},pad:null,done:true},
+  show:{fb:['ask','?','<b>The answer:</b> these two cells in column 4 can only be 1 or 3. So 3 comes out here and 1 out there.'],o:{peer:C4,key:PPAIR,hl:{[PPAIR[0]]:'13',[PPAIR[1]]:'13'},x:{[rc(4,4)]:'3',[rc(7,4)]:'1'}},pad:null,shown:true},
+};
+function practiceArea(state,n=1){
+  const p=PRACTICE[state];
+  const pad=p.pad?`<div class="ppad">${[1,2,3,4,5,6,7,8,9].map(d=>`<span class="${p.pad.on===d?'on':p.pad.cands.includes(d)?'':'off'}">${d}</span>`).join('')}</div><div class="pad-l">Tap a number to remove that note</div>`
+    :`<div class="ppad">${[1,2,3,4,5,6,7,8,9].map(d=>`<span class="off">${d}</span>`).join('')}</div><div class="pad-l">${p.done||p.shown?'&nbsp;':'Tap a cell first'}</div>`;
+  const btns=p.done?`<div class="pbtns"><span class="btn2">Try again</span><span class="btn">Practice 2 ${ic('chevR',17,2.2)}</span></div>`
+    :p.shown?`<div class="pbtns"><span class="btn2">Try again</span><span class="btn">Practice 2 ${ic('chevR',17,2.2)}</span></div>`
+    :`<div class="pbtns"><span class="btn2">${ic('eye',18,1.9)}Show answer</span></div>`;
+  return `<h2 class="sec-h">Your turn<span class="seg sm" style="margin-left:auto"><span class="${n===1?'on':''}">1</span><span class="${n===2?'on':''}">2</span></span></h2>
+  <div class="fb ${p.fb[0]}"><span class="fi">${p.fb[1]}</span><span>${p.fb[2]}</span></div>
+  <div class="bwrap">${board(PR,p.o)}</div>${pad}${btns}`;
+}
+function practicePage(state){
+  return `<div class="scr"><div style="margin-top:0">${lessonTop().replace('<div class="ttl">','<div class="ttl" style="display:none">')}${practiceArea(state)}<div style="height:120px"></div></div></div>${tabbar()}`;
+}
+function practiceEnd(){
+  return `<div class="scr"><div style="margin-top:-250px">${practiceArea('done',2).replace('Practice 2 '+ic('chevR',17,2.2),'Next: Naked triple '+ic('chevR',17,2.2)).replace('<span class="">2</span>','<span class="on">2</span>').replace('<span class="on">1</span>','<span class="">1</span>')}
+    <div style="height:120px"></div></div></div>${tabbar()}`;
+}
+
+// basics
+const RULES_POS={v:EX.v,c:EX.c};
+function rulesPage(){
+  const box5=[];for(let r=4;r<=6;r++)for(let c=4;c<=6;c++)box5.push(rc(r,c));
+  return `<div class="scr"><div class="nav">${ic('chev',24,2)}Learn</div><div class="ttl"><h1>The rules</h1></div>
+  <div class="prose"><p>Fill every empty cell with a number from 1 to 9 so that each <b>row</b>, each <b>column</b> and each <b>3×3 box</b> has every number exactly once.</p></div>
+  <div style="height:14px"></div><div class="bwrap">${board(RULES_POS,{key:box5,notes:false,dim:true})}</div>
+  <div class="stepbox"><div class="sn">STEP 3 OF 4</div>This is a <b>box</b>. The thick lines split the board into nine of them. It already has 4, 3, 2 and 9, so the empty cells need 1, 5, 6, 7 and 8.</div>
+  <div class="stepctl"><span class="b back">${ic('chev',18,2.2)}Back</span><span class="dots"><i></i><i></i><i class="on"></i><i></i></span><span class="b next">Next${ic('chevR',18,2.2)}</span></div>
+  </div>${tabbar()}`;
+}
+function appPage(){
+  const sec=(h,p)=>`<h2 class="sec-h" style="font-size:18px;padding-top:20px;padding-bottom:6px">${h}</h2><div class="prose" style="padding-top:0">${p}</div>`;
+  return `<div class="scr"><div class="nav">${ic('chev',24,2)}Learn</div><div class="ttl"><h1>How this app works</h1></div>
+  ${sec('Paper and Standard','<p><b>Paper</b> is like solving on paper: no help. Only a clash with a starting number is shown. <b>Standard</b> turns a wrong number red straight away; three mistakes and the game is lost.</p>')}
+  ${sec('Entering numbers','<p>Tap a cell, then a number. Tap the same number again to take it out. <b>Undo</b> steps back one move at a time.</p>')}
+  ${sec('Notes','<p>Turn on <b>Notes</b> to pencil in the numbers a cell could still be. When you place a number, the app takes that number out of the notes in its row, column and box (you can switch this off in Settings).</p>')}
+  ${sec('Hints','<p>A hint fills in one correct cell, the easiest one to work out. Hinted numbers have a small orange dot. Use as many as you like; they are counted for each game.</p>')}
+  ${sec('Giving up','<p>From the <b>•••</b> menu you can give up at any time. The full solution is shown, with your wrong numbers marked.</p>')}
+  </div>${tabbar()}`;
+}
+
+// play home with the link
+function playHome(variant){
+  const NAMES=['Easy','Medium','Hard','Expert','Master','Extreme'];
+  const sel=4;
+  const rows=NAMES.map((n,k)=>{const on=k+1===sel;
+    const inner=variant==='A'&&on?`<span class="row-t" style="padding:9px 0"><span style="display:block">${n}</span><span class="need-in">What you need for this level${ic('chevR',14,2.2)}</span></span>`:`<span class="row-t">${n}</span>`;
+    return `<div class="row ${on?'on':''}">${inner}${dots(k+1)}<span class="row-chk">${on?ic('check',19,2.2):''}</span></div>`}).join('');
+  const need=variant==='B'?`<div class="need">What you need for <b>&nbsp;Expert&nbsp;</b>${ic('chevR',15,2.2)}</div>`:'';
+  return `<div class="scr"><h1 class="lt">Play</h1><h2 class="sec-h" style="padding-top:8px">New game</h2><div class="dlist">${rows}</div>${need}
+  <div style="height:16px"></div><div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+  <div class="seg-note">Paper: no help, just like on paper. Only clashes with the starting numbers are shown.</div>
+  <div style="position:absolute;left:0;right:0;bottom:107px"><div class="btn">Start Expert game</div></div></div>${tabbar('Play')}`;
+}
+
+// PC
+function pcPage(theme){
+  return `<div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Sudoku</span></div>
+  <div style="height:710px;overflow:hidden"><div class="pc-in">
+    <div class="nav" style="margin-top:8px">${ic('chev',24,2)}Learn<span class="r">Hard · 1 of 2</span></div>
+    <div class="pc-g" style="margin-top:8px">
+      <div><div class="ttl"><h1>Naked pair</h1><div class="lvline">${dots(3)}Hard</div></div>${NP_TEXT.replace(/class="look"/,'class="look" style="margin-left:0;margin-right:0"')}
+        <h2 class="sec-h" style="padding-top:28px">Example</h2>${stepArea(1)}
+        <div style="font-size:13px;color:var(--text2);padding-top:14px">Keys: ← → step back and forward</div></div>
+      <div style="padding-top:20px">${board(EX,{...NP_STEPS[1].o,size:560})}</div>
+    </div></div></div>
+  <nav class="tabbar">${[['grid','Play'],['book','Learn'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l==='Learn'?'on':''}">${ic(i,22,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+}
+
+// ------------------------------------------------------------------ gallery
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const gal=document.getElementById('gal');
+function section(h,n,items){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="phones">${items.join('')}</div></section>`)}
+
+section('1 · The Learn tab',
+  `<b>Basics</b> first (three short pages), then the <b>techniques by level</b>. Each level lists only the techniques it adds, with a one-line description, in the same order the grader tries them. Tap a row to open its page. No ticks or progress: nothing about Learn is saved.`,
+  [col(phone('light',learnHome()),'light · top'),col(phone('dark',learnHome({scroll:520})),'dark · scrolled to the harder levels')]);
+
+section('2 · Basics pages',
+  `<b>The rules</b> uses the same Back / Next board as the technique pages: a row, then a column, then a box, then "the starting numbers never change, and there is exactly one solution". <b>How this app works</b> is plain text: Paper vs Standard, entering numbers, notes, hints, giving up. The third page, <b>Good habits</b> (not shown), covers scanning box by box, counting what's missing, and when to start writing notes (when the easy numbers run out, usually from Hard up).`,
+  [col(phone('light',rulesPage()),'The rules · step 3 of 4 (light)'),col(phone('dark',appPage()),'How this app works (dark)')]);
+
+section('3 · A technique page: the explanation and the example',
+  `Naked pair (Hard). At the top: what it is and why it works, in a few sentences, plus a one-line <b>Look for</b>. Below it the <b>example board</b>, drawn with the game's own board, with every note filled in as you'd have them at this point. <b>Back / Next</b> light up one thing at a time: the row (warm grey), the two key cells (soft orange) and their numbers (orange), and finally the notes that come out (red, crossed). The last step's Next becomes <b>Start over</b>.`,
+  [col(phone('light',techniquePage(0)),'top of the page · step 1'),col(phone('light',techniquePage(1,{scroll:398})),'step 2: the pair'),col(phone('light',techniquePage(3,{scroll:398})),'step 4: what comes out'),col(phone('dark',techniquePage(2,{scroll:398})),'dark · step 3')]);
+
+section('4 · Your turn',
+  `Two practice positions per technique (switch with <b>1 / 2</b>). It works like the game: <b>tap a cell, then a number</b>. Here the number pad only offers that cell's notes; tapping one removes it. For "find the number" techniques (Easy and Medium) you place the number instead. The prompt says how many notes there are to find. A wrong tap explains why it's wrong and changes nothing; a right one crosses the note out and counts it. <b>Show answer</b> lights up the pattern and the notes that go. Nothing is recorded.`,
+  [col(phone('light',practicePage('ask')),'the question'),col(phone('light',practicePage('bad')),'a wrong tap'),col(phone('dark',practicePage('good')),'a right one (dark)'),col(phone('light',practicePage('done')),'all found'),col(phone('dark',practicePage('show')),'Show answer (dark)'),col(phone('light',practiceEnd()),'after practice 2: on to the next technique')]);
+
+section('5 · "What you need for this level" on the New game screen',
+  `<b>B (recommended)</b>: one line right under the level list that follows your chosen level ("What you need for <b>Expert</b> →"). The list doesn't jump when you change level. <b>A</b>: the link sits inside the chosen row, which makes that row taller. Either way the link opens Learn at that level's section, which flashes softly so you see where you landed.`,
+  [col(phone('light',playHome('B')),'<b>B · line under the list</b> (recommended)'),col(phone('light',playHome('A')),'A · inside the chosen row'),col(phone('dark',learnHome({scroll:520,flash:'Expert'})),'after tapping it: Learn at Expert (dark)')]);
+
+section('6 · On the PC (wide window)',
+  `From about 900 px wide the text sits on the left and a large board on the right, so you read and look at the same time. The arrow keys step through the example; Your turn below it uses the same two columns, with the keyboard digits for numbers.`,
+  [col(`<div class="pc" data-theme="light">${pcPage('light')}</div>`,'PC · light'),col(`<div class="pc" data-theme="dark">${pcPage('dark')}</div>`,'PC · dark')]);
+</script>
+</body>
+</html>

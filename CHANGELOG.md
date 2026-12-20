@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-20 — Stage 4: Learn
+
+- The **Learn** tab is complete (SPEC §5):
+  - **Basics:** *The rules* (stepped through on a board: row, column, box), *How this app works* (Paper and Standard, entering numbers, notes, hints, pausing and giving up) and *Good habits* (scanning, when to start notes, keeping notes tidy).
+  - **16 technique lessons**, grouped by level, one for every technique the puzzle grader uses (Easy: Last free cell, Hidden single · Medium: Naked single · Hard: Naked pair, Naked triple · Expert: Pointing, Box–line, Hidden pair, Hidden triple · Master: X-Wing, Swordfish, Naked quad, Hidden quad · Extreme: XY-Wing, Simple coloring, XY-Chain).
+  - Each lesson: a short explanation, a **Look for** line, a **step-by-step example** on the game's own board (Back / Next light up one thing at a time; ← → on the PC), and **Your turn** with 2 practice positions: tap a cell, then a number (Easy/Medium: place it; Hard and up: remove the note the pattern rules out). Right / wrong straight away, **Show answer**, then on to the next technique.
+  - **New game** screen: a "What you need for *level* →" line under the levels opens Learn at that level, which flashes softly.
+  - PC wide layout: text on the left, a big board on the right.
+- Every example and practice board is a **real position from the puzzle bank**, taken at the moment the solver needed that technique. A new check (`npm run check-lessons`, also run on every build) re-checks all 48 with the solver: the technique applies, no easier one does, it can be used in exactly one way, and the answer the app expects is exactly what it gives. If any lesson were wrong, the build (and so the deploy) would stop.
+- The solver's techniques can now list every way they apply and say which cells make the pattern (used by the lessons). Checked on all 9,000 bank puzzles: the solver takes exactly the same steps as before, so grading and hints are unchanged.
+- Nothing about Learn is saved: no database change (still Dexie version 1), nothing in backups, practice is not a game and never shows in Statistics. Learn loads only when first opened (its own file, precached for offline).
+- Added `design/stage4-mockups.html` (link option B chosen) and `scripts/find-lesson-positions.ts` (the tool used to pick the positions). `SPEC.md` §5.4 and §12.6 record the Learn decisions.
+
 ## 2026-12-20 — Security: build-tool update
 
 - **Security:** the build tools' helper `glob` (inside the offline/PWA tool) is pinned to a newer, fixed version via `overrides` in `package.json`. This clears GitHub's Dependabot alerts. Build tools only: the finished app files are identical, so nothing changes on the phone and no data is touched.

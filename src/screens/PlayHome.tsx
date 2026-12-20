@@ -13,6 +13,8 @@ interface Props {
   onContinue: () => void;
   /** Starts a new game; if one is active it is recorded as Gave up first. */
   onStart: (difficulty: Difficulty, mode: Mode) => void;
+  /** Opens Learn at this level's techniques (SPEC §5.4). */
+  onLearn: (difficulty: Difficulty) => void;
 }
 
 const MODE_NOTES: Record<Mode, string> = {
@@ -20,7 +22,7 @@ const MODE_NOTES: Record<Mode, string> = {
   standard: 'Standard: wrong numbers turn red right away. Three mistakes and the game is lost.',
 };
 
-export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onStart }: Props) {
+export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onStart, onLearn }: Props) {
   const [confirm, setConfirm] = useState(false);
   const filled = active ? [...active.values].filter((c) => c !== '0').length : 0;
 
@@ -62,7 +64,11 @@ export function PlayHome({ active, difficulty, mode, onChoose, onContinue, onSta
             </button>
           ))}
         </div>
-        <div style={{ height: 16 }} />
+        <button className="need press" onClick={() => onLearn(difficulty)}>
+          What you need for <b>{DIFFICULTY_NAMES[difficulty]}</b>
+          <Icon name="chevR" size={15} stroke={2.2} />
+        </button>
+        <div style={{ height: 12 }} />
         <Segmented
           options={[
             { value: 'paper', label: 'Paper' },

@@ -176,6 +176,18 @@ A tab for learning the rules and techniques, so I can get better.
 - The **New game** screen has a small **"What you need for this level →"** link per difficulty, opening that level's techniques in Learn.
 - Works offline like the rest of the app.
 
+### 5.4 Decided at the Stage 4 mockups
+
+From `design/stage4-mockups.html` (approved 2026-12-20, link option B):
+- **Learn tab:** a short intro line, **Basics** (three pages: *The rules*, *How this app works*, *Good habits*), then **Techniques** with one small header per level (name + level dots + "n techniques") and a card listing only the techniques that level adds, each with a one-line description, in the grader's order. Pages open inside the Learn tab ("‹ Learn" back); the tab bar stays.
+- **The rules** page steps through a board like a lesson (row, column, box, then "the starting numbers never change; one solution"). *How this app works* and *Good habits* are plain text.
+- **Technique page:** title + level dots, a few sentences of explanation, a **Look for** line, then **Example**: the board, a step card ("Step n of m" + text) and **Back / dots / Next** (the last Next becomes **Start over**). Highlights: houses in a warm grey (a little stronger than `peer`: `#EBE4D6` / `#302D29`), key cells in `same` soft orange, key notes in `note-hl` orange, notes that come out in red and crossed, a placed answer number in orange. Extreme lessons also use a second colour (`#E2DCCF` / `#3D3A34`) and thin connecting lines. The walk-through text and highlights are built from what the solver found in that position, so they always match it.
+- **Positions** are real solver states from the puzzle bank (values + notes as the solver has them at that moment) taken when the solver needed exactly that technique. Easy/Medium boards show **no notes** (candidates come from the numbers only); Hard and up show every note.
+- **Your turn:** two practice positions (a **1 / 2** switch). Like the game: **tap a cell, then a number**. Easy/Medium: place the number. Hard and up: the pad offers only that cell's notes and tapping one removes it; the prompt says how many notes there are to find ("1 of 2 found"). A wrong tap explains why and changes nothing; a right one crosses the note out. **Show answer** lights up the pattern and what goes. When done: **Try again** and **Practice 2 →** / **Next: <technique> →**.
+- **New game link (option B):** one line under the level list, "What you need for **<level>** →", following the chosen level. It opens Learn scrolled to that level's section, which flashes softly.
+- **PC wide:** explanation and step card on the left, a large board on the right; ← → step through the example; digits work in practice.
+- An automated check (`npm run check-lessons`, also run by `npm run build`) re-runs every example and practice position through the solver: the technique applies, no easier technique does, and the expected answer is exactly what the technique gives.
+
 ---
 
 ## 6. Screens
@@ -416,6 +428,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Import choice sheet:** the file (name, export date, number of games), then two big option cards: **Merge** with an orange "RECOMMENDED" tag, and **Replace all**; Cancel link. **Merge preview** is a full screen ("‹ Settings" back) with the file, a Games card (New / Updated / Removed / Unchanged, counts in thin numbers, zero in light grey), a Settings card, and Merge (primary) + Cancel.
 - **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
 - **Statistics (Stage 3, `design/stage3-mockups.html`):** two segmented controls (levels at 13 px, then modes), a `card` with the eight numbers in a 2-column grid (label 13 px `text2`, value 26 px weight 300, small `text2` line under Best/Average time), the chart `card` ("Solve times" + legend; grid lines `sep`, labels 11 px `text2`, dots `text2`, average line `text` 2.25 px, best dot `accent`, best label `new-best` fg), then "History" with 13 px day labels above `card` groups. **PC wide:** both filters on one line, numbers 4 × 2, a taller chart on the left and the history in a 400 px column on the right.
+- **Learn (Stage 4, `design/stage4-mockups.html`):** see §5.4. Lesson rows = 17 px title + 13 px `text2` line + grey chevron in `card` groups; level headers 17 px 600 with level dots. Step card and feedback box = `card`, 16 px corners. Feedback icons: neutral `chip` "?", right = ink circle with orange check, wrong = `lost` tint ✕, all found = `new-best` tint with an orange check. Practice pad = 9 pill keys (52 px), keys a cell can't use faded.
 - **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
 - **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.
 - **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; the Share icon in step 1 gets a soft pulsing ring. Adding `?install` to the address shows this screen anywhere (for testing).

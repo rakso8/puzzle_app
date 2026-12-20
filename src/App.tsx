@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { finishActiveGame, loadActiveGame, loadSettings, saveActiveGame, saveSettings } from './data/repo';
 import { createGame, retryGame } from './game/newGame';
 import type { ActiveGame, Difficulty, GameRecord, Mode, Settings } from './game/types';
@@ -7,8 +7,12 @@ import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
 import { SettingsScreen } from './screens/Settings';
 import { StatsScreen } from './screens/Statistics';
-import { InstallFirst, LearnScreen } from './screens/TabScreens';
+import { InstallFirst } from './screens/TabScreens';
+import type { LearnRoute } from './learn/route';
 import { TabBar, type Tab } from './ui/common';
+
+// The Learn tab's content is loaded only when it is first opened (SPEC §5).
+const LearnScreen = lazy(() => import('./screens/Learn'));
 
 type Route = { name: 'tabs' } | { name: 'game' } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
 
@@ -57,6 +61,7 @@ export default function App() {
   const [active, setActive] = useState<ActiveGame | undefined>(undefined);
   const [route, setRoute] = useState<Route>({ name: 'tabs' });
   const [tab, setTab] = useState<Tab>('play');
+  const [learnRoute, setLearnRoute] = useState<LearnRoute>({ page: 'home' });
   const [busy, setBusy] = useState(false);
 
   useTheme(settings?.theme);
@@ -145,9 +150,17 @@ export default function App() {
           onChoose={(p) => void changeSettings(p)}
           onContinue={() => setRoute({ name: 'game' })}
           onStart={(d, m) => void startNew(d, m)}
+          onLearn={(d) => {
+            setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
+            setTab('learn');
+          }}
         />
       )}
-      {tab === 'learn' && <LearnScreen />}
+      {tab === 'learn' && (
+        <Suspense fallback={<div className="screen" />}>
+          <LearnScreen route={learnRoute} onRoute={setLearnRoute} />
+        </Suspense>
+      )}
       {tab === 'stats' && <StatsScreen lastDifficulty={settings.lastDifficulty} onPlay={() => setTab('play')} />}
       {tab === 'settings' && (
         <SettingsScreen
@@ -161,7 +174,14 @@ export default function App() {
           }
         />
       )}
-      <TabBar tab={tab} onTab={setTab} />
+      <TabBar
+        tab={tab}
+        onTab={(t) => {
+          // Tapping Learn again while on a lesson goes back to the Learn list (like iOS).
+          if (t === 'learn' && tab === 'learn') setLearnRoute({ page: 'home' });
+          setTab(t);
+        }}
+      />
     </>
   );
 }

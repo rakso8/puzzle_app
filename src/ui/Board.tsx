@@ -1,7 +1,7 @@
 // The Sudoku board (SPEC §12.4–12.5). Drawn as 9 boxes of 9 cells so the thick box lines
 // and thin cell lines come from gaps over two background colours.
 
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { sees } from '../engine';
 
 export interface CellView {
@@ -21,13 +21,17 @@ interface Props {
   highlightSame?: boolean;
   onSelect?: (i: number) => void;
   label?: string;
+  /** Learn tab: extra classes for a cell / for one of its notes, and an overlay (lines) drawn on top. */
+  cellClass?: (i: number) => string | undefined;
+  noteClass?: (i: number, d: number) => string | undefined;
+  overlay?: ReactNode;
 }
 
 const ORDER: number[] = [];
 for (let b = 0; b < 9; b++)
   for (let k = 0; k < 9; k++) ORDER.push((Math.floor(b / 3) * 3 + Math.floor(k / 3)) * 9 + (b % 3) * 3 + (k % 3));
 
-function BoardImpl({ cells, selected, clashes, highlightSame = true, onSelect, label }: Props) {
+function BoardImpl({ cells, selected, clashes, highlightSame = true, onSelect, label, cellClass, noteClass, overlay }: Props) {
   const selValue = selected !== null ? cells[selected].value : 0;
   const boxes = [];
   for (let b = 0; b < 9; b++) {
@@ -46,6 +50,8 @@ function BoardImpl({ cells, selected, clashes, highlightSame = true, onSelect, l
       }
       if (c.wrong) cls.push('wrong');
       if (clashes?.has(i) && i !== selected) cls.push('clash');
+      const extra = cellClass?.(i);
+      if (extra) cls.push(extra);
       inner.push(
         <div
           key={i}
@@ -67,7 +73,7 @@ function BoardImpl({ cells, selected, clashes, highlightSame = true, onSelect, l
           ) : c.notes ? (
             <div className="notes">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
-                <span key={n} className={n === selValue && c.notes & (1 << (n - 1)) ? 'hl' : ''}>
+                <span key={n} className={c.notes & (1 << (n - 1)) ? [n === selValue ? 'hl' : '', noteClass?.(i, n) ?? ''].join(' ').trim() : ''}>
                   {c.notes & (1 << (n - 1)) ? n : ''}
                 </span>
               ))}
@@ -85,6 +91,7 @@ function BoardImpl({ cells, selected, clashes, highlightSame = true, onSelect, l
   return (
     <div className="board" role="grid" aria-label={label ?? 'Sudoku board'}>
       {boxes}
+      {overlay}
     </div>
   );
 }
