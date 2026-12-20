@@ -1,21 +1,28 @@
-# Sudoku — SPEC
+# Puzzles — SPEC
 
 > This file is the source of truth. When a decision changes, update it here first.
+>
+> **History:** the app started as a Sudoku-only app (`sudoku_app`, Stages 1–4, all done and live at `/sudoku_app/`). On 2026-12-20 it was redesigned as **Puzzles**: three games — **Sudoku**, **Stars** and **Duo** — in one app, at a new address with a fresh database (Stage 5 onward). Sudoku itself stays exactly as built.
 
 ## 1. Goals
 
-- A personal, **ad-free Sudoku** app for my iPhone (and Windows PC), installed as a PWA.
-- **Six difficulties** whose labels can be trusted, graded by the solving techniques a puzzle needs.
-- Two ways to play: **Paper** (no help, like on paper; the default) and **Standard** (mistakes shown, 3 and you lose).
-- A **Statistics** tab so I can see how I'm doing and whether I'm getting faster.
-- A **Learn** tab that teaches the rules and every solving technique the app uses, with step-by-step examples and practice, so I can get better.
+- A personal, **ad-free puzzle** app for my iPhone (and Windows PC), installed as a PWA, with three games:
+  - **Sudoku** (§3) — six difficulties.
+  - **Stars** (§4) — a Star Battle-style puzzle: one star per row, column and region; stars never touch. Four difficulties.
+  - **Duo** (§5) — a Binairo-style puzzle: two symbols, balanced rows and columns, = and × clues. Four difficulties.
+- Difficulty labels that can be trusted, graded by the solving techniques a puzzle needs.
+- Two ways to play every game: **Paper** (no help, like on paper; the default) and **Standard** (mistakes shown, 3 and you lose).
+- A shared **Statistics** page (§6): an overview comparing the games, and detailed numbers per game, so I can see how I'm doing and whether I'm getting faster.
+- A **Learn** tab in every game (§7) that teaches the rules and every solving technique the app uses, with step-by-step examples and practice, so I can get better.
 - Works fully **offline**. **My data never leaves the device.**
+- Stars and Duo are **our own versions of classic puzzle types** (Star Battle, Binairo/Takuzu) with our own names, look and puzzles — not copies of LinkedIn's Queens and Tango (no names, art or levels from them; Duo's symbols are not a sun and a moon).
 
 ### Non-goals
 
 - No accounts, server, ads, push notifications, sound or vibration.
-- No daily challenge or smart "explaining" hints in the first version (possible later, see Stage 5).
-- No backup reminder banner (see §9).
+- No daily challenge or smart "explaining" hints for now (possible later, see Stage 9). Play is unlimited from a puzzle bank.
+- No backup reminder banner (see §11).
+- No two-stars-per-region version of Stars (for now).
 
 ---
 
@@ -23,7 +30,8 @@
 
 - **PWA**, installed on iPhone via Safari → Share → Add to Home Screen ("Open as Web App" on). Runs full-screen and offline.
 - **Stack:** React + TypeScript + Vite, Dexie (IndexedDB) behind a small repository module, vite-plugin-pwa, Chart.js for charts.
-- **Hosting:** public GitHub repo `sudoku_app` + GitHub Pages, deployed by a GitHub Actions workflow on every push to `main`. Pages source: "GitHub Actions". Vite `base` = `/sudoku_app/`. The host only serves app files.
+- **Hosting:** public GitHub repo **`puzzle_app`** (renamed from `sudoku_app` at the start of Stage 5) + GitHub Pages, deployed by a GitHub Actions workflow on every push to `main`. Pages source: "GitHub Actions". Vite `base` = **`/puzzle_app/`** → `https://rakso8.github.io/puzzle_app/`. The host only serves app files. The old address `/sudoku_app/` stops working at the rename (GitHub doesn't forward Pages addresses); the old home-screen icon is deleted and the app reinstalled from the new address. Local folder: `puzzle_app` (renamed after the Puzzles SPEC commit).
+- **App name:** **"Puzzles"** (home screen, manifest `name`/`short_name`, inside the app).
 - **Data safety:** `.gitignore` blocks `*.xlsx`, `*.csv`, `*.backup.json`, `backups/` from day one. Personal files stay outside the repo folder; the repo holds only code (and the generated puzzle bank, which is not personal).
 - **Single user**, no accounts, no server, no push notifications.
 - **iOS rules:**
@@ -32,10 +40,13 @@
 - **Two devices from the start:** `updatedAt` on every record, deleted markers instead of hard deletes, versioned backup format, **merge import** (newest wins per record, with a preview) and **replace all**.
 - **Windows PC:** same app, installed from Edge/Chrome (tab and installed app share storage there), with a responsive wide layout and keyboard input.
 - **Database upgrades:** only Dexie version upgrades that keep existing data. Never clear or recreate the database once the app is in use.
+  - **One-time exception (decided 2026-12-20):** Puzzles starts with a **fresh database** (`puzzles`, §9) designed for three games, and a fresh backup format. Nothing from the Sudoku-only app is kept (only two games had been played) and old Sudoku backups are not read. The rule above applies again from Puzzles' first install onward.
 
 ---
 
-## 3. The game
+## 3. Sudoku
+
+> Sudoku works exactly as built in Stages 1–4; inside Puzzles it lives in its own game space (§8). Everything in this section is Sudoku-specific unless it says otherwise. Stars and Duo reuse the shared parts (modes, lifecycle, result screens), see §4.6.
 
 ### 3.1 Difficulties
 
@@ -51,7 +62,7 @@ Six levels, each defined by the **hardest technique** needed to solve the puzzle
 | 6 | Extreme | XY-Wing, Simple coloring, XY-Chain |
 
 - Every puzzle has **exactly one solution**.
-- The grader uses **only these techniques**, and every one has a Learn page (§5). So no puzzle ever needs a trick the app doesn't teach.
+- The grader uses **only these techniques**, and every one has a Learn page (§7). So no puzzle ever needs a trick the app doesn't teach.
 - This is the starting list. If it starts to feel stale or too easy, techniques can be added later (new Learn page + regenerated bank).
 
 ### 3.2 Puzzle source: graded bank + shuffling
@@ -95,7 +106,7 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 
 ### 3.5 Game lifecycle
 
-- **One game at a time**, saved after every move. Closing or leaving the app never loses it; it stays active.
+- **One game at a time per game type**, saved after every move. Closing or leaving the app never loses it; it stays active. (In Puzzles each game keeps its own game in progress, so an unfinished Sudoku and an unfinished Stars game can exist at the same time.)
 - Every game ends in exactly one of three results:
   - **Won** — solved.
   - **Lost** — 3 mistakes in Standard mode.
@@ -109,11 +120,142 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 - **"New best time!"** badge when I beat my best for that difficulty + mode.
 - **Average time** for that difficulty + mode.
 - Current streak (for that difficulty + mode).
-- Buttons: **New game** (same difficulty + mode) and **Home**.
+- Buttons: **New game** (same difficulty + mode) and **Home** (the game's Play screen).
+- A small **"See statistics →"** link that opens the Statistics page (§6) on this game (added in Stage 5, since game spaces no longer have their own Statistics tab).
 
 ---
 
-## 4. Statistics
+## 4. Stars
+
+A **Star Battle-style** puzzle (one star per region version). Our own name and look; not LinkedIn's Queens.
+
+### 4.1 Rules
+
+- An n×n grid split into **n coloured regions**.
+- Place **one star** in every **row**, every **column** and every **region**.
+- **Stars may not touch**, not even diagonally.
+- Every puzzle has **exactly one solution**.
+
+### 4.2 Difficulties and grid sizes
+
+Four levels, each graded by the **hardest technique** the solver needs (same approach as Sudoku §3.1); the grid grows with the level:
+
+| # | Level | Grid |
+|---|---|---|
+| 1 | Easy | 7×7 |
+| 2 | Medium | 8×8 |
+| 3 | Hard | 9×9 |
+| 4 | Expert | 10×10 |
+
+**Draft technique list** (the final list and its split over the four levels are fixed when the grader is built in Stage 6, then written here; every technique gets a lesson in Stage 8):
+- **Last free cell** — a row, column or region with only one cell left that can hold a star.
+- **Neighbours** — a star rules out the 8 cells around it (plus its row, column and region).
+- **Region stuck in one row/column** — if all of a region's free cells are in one row (or column), the rest of that row is ruled out.
+- **Two regions sharing two rows/columns** — two regions that fit entirely in two rows claim both rows' stars.
+- **Bigger groups** — N regions confined to N rows (or columns), and the reverse.
+- **"What if" elimination** — a cell is ruled out if a star there would leave some row, column or region with no free cell.
+
+### 4.3 Puzzle bank
+
+- A generator script makes and grades **1,500 puzzles per level** (unique solution, graded), committed to the repo and shipped in the app, like Sudoku (§3.2, §10).
+- At game start a puzzle is **reshuffled**: rotated/mirrored (8 ways) and **recoloured** (region colours permuted).
+- **No repeats** per level until every base puzzle has been played (same rule as Sudoku).
+
+### 4.4 Marking cells
+
+- **Tap** a cell to cycle **empty → ✕ → ★ → empty**. ✕ means "no star here" (like pencil marks).
+- **Drag** a finger across cells to put **✕ on many cells at once** (dragging only adds ✕ on empty cells; it never removes stars).
+- **Auto-✕** (setting, **on** by default): placing a star puts ✕ on every cell that can no longer hold a star — the rest of its row, column and region and the 8 touching cells. It only follows the rules from *my* star, so in Paper mode it reveals nothing about whether the star is right. Removing the star takes back the ✕ marks it added (✕ I placed myself stay).
+- Keyboard on PC: decided at the Stage 6 mockups.
+
+### 4.5 Modes
+
+- **Paper** (default) and **Standard**, as in Sudoku (§3.3).
+- **Paper:** no feedback. Stars has nothing printed on the board, so there is **no clash marking at all**. A full board (n stars placed) that is wrong → "Not solved yet — something is wrong somewhere" with **Keep going** / **Give up**. Mistakes are not tracked.
+- **Standard:** a star in a wrong cell (compared with the solution) turns **red** and counts as a mistake; **3 mistakes → Lost**. ✕ marks are never mistakes (they're my notes). Undo doesn't remove a mistake; correct stars lock.
+
+### 4.6 Shared with Sudoku (Stars and Duo)
+
+- **Undo** and **Erase**.
+- **Hints:** unlimited, counted; a hint places one correct star (Stars) or one correct symbol (Duo), working from the printed clues plus my *correct* placements. In Paper mode hints only go into **empty** cells. Hinted cells look different and are locked.
+- **Timer** and **Pause** (hides the board), **Give up** (shows the solution with my wrong cells marked), lifecycle and results **Won / Lost / Gave up** exactly as §3.5; starting a new game mid-game = **Gave up** (with confirm).
+- **Win / Lost / Gave up screens** as §3.6 (best time, average, streak for that game + level + mode; "See statistics →").
+- **One game in progress per game type**, saved after every move.
+- **New game** screen per game: level list + Paper/Standard (Paper preselected, last choice remembered) + "What you need for this level →" link (once that game's lessons exist, Stage 8).
+
+---
+
+## 5. Duo
+
+A **Binairo-style** (Takuzu) puzzle. Our own name and look; not LinkedIn's Tango.
+
+### 5.1 Rules
+
+- An n×n grid (n even). Fill every cell with one of **two symbols**.
+- **No three of the same symbol in a row**, across or down.
+- Every row and every column has **equally many of each symbol**.
+- Some cell edges carry a clue: **=** (the two cells hold the same symbol) or **×** (different symbols).
+- There is **no** "no two identical rows/columns" rule.
+- Every puzzle has **exactly one solution** (given symbols + clues).
+
+### 5.2 Difficulties and grid sizes
+
+Four levels, graded by the hardest technique needed:
+
+| # | Level | Grid |
+|---|---|---|
+| 1 | Easy | 6×6 |
+| 2 | Medium | 6×6 (harder deductions) |
+| 3 | Hard | 8×8 |
+| 4 | Expert | 10×10 |
+
+10×10 is the comfortable maximum for tapping on an iPhone.
+
+**Draft technique list** (final list fixed in Stage 7, lessons in Stage 8):
+- **Pairs** — two of the same side by side → the opposite symbol on both ends.
+- **Gaps** — same _ same → the opposite symbol in the middle.
+- **= and × clues** — follow a clue from a known cell.
+- **Counting** — a row/column that already has all of one symbol → the rest is the other symbol.
+- **Advanced counting** — a placement that would force three in a row (or break the balance) later is ruled out.
+
+### 5.3 Puzzle bank
+
+- **1,500 puzzles per level**, generated and graded like the others, shipped in the app.
+- At game start a puzzle is **reshuffled**: rotated/mirrored and the two **symbols swapped** at random.
+- **No repeats** per level until every base puzzle has been played.
+
+### 5.4 Filling cells
+
+- **Tap** a cell to cycle **empty → symbol 1 → symbol 2 → empty**. Printed (given) symbols can't be changed.
+- The two symbols are **simple, clearly different shapes in design D's colours (ink and orange)** — **not a sun and a moon**. The exact shapes are picked at the Stage 7 mockups.
+- Keyboard on PC: decided at the Stage 7 mockups.
+
+### 5.5 Modes
+
+- **Paper** (default) and **Standard**, as in Sudoku (§3.3).
+- **Paper:** no feedback, except a placement that breaks a rule **against what's printed on the board** is marked — e.g. it makes three in a row with printed symbols, or contradicts an = / × clue next to a printed symbol (the printed symbol or clue lights up). Clashes between only my own symbols show nothing. Full but wrong board → "Not solved yet" with Keep going / Give up.
+- **Standard:** a wrong symbol (compared with the solution) turns **red**, counts as a mistake; **3 mistakes → Lost**.
+- Everything else as §4.6.
+
+---
+
+## 6. Statistics
+
+### 6.0 The Statistics page in Puzzles (from Stage 5)
+
+Statistics is a **top-level page** (tab bar: Games · **Statistics** · Settings, §8). The game spaces have **no** Statistics tab.
+
+1. **Game picker** at the top: **Overview** · Sudoku · Stars · Duo. Opens on **Overview**; "See statistics →" on a result screen opens it on that game.
+2. **Overview** (compares the games):
+   - **Totals:** games played and **time spent playing**, all games together.
+   - **One row per game:** games played, win rate, total time played, best streak.
+   - **One chart:** **games played per week, split by game** (three bars side by side per week), so I can see what I've been playing most.
+   - Each game has one fixed colour wherever games are compared: **ink, orange and a soft middle grey** (no new bright colours; exact assignment at the Stage 5 mockups).
+   - No combined numbers across games for times (times from different games aren't comparable).
+3. **Choosing a game** shows the per-game view described below (filters, eight numbers, solve-time chart, history), for that game only. Level filter tabs follow the game (Sudoku 6 levels, Stars/Duo 4).
+4. Stars and Duo show up in the Overview automatically once they exist (Stages 6–7).
+
+The definitions and the per-game view below were written for Sudoku in Stage 3 and apply **to every game**. "Mistakes" only exist in Standard mode in all games.
 
 Definitions (always within the current filter):
 
@@ -143,11 +285,13 @@ Definitions (always within the current filter):
 
 ---
 
-## 5. Learn
+## 7. Learn
 
 A tab for learning the rules and techniques, so I can get better.
 
-### 5.1 Contents
+**In Puzzles every game has its own Learn tab** (game space tab bar: Play · Learn, §8), in the same lesson format: Basics (rules + how this game works in the app), then techniques by level, each with a step-by-step example board and 2 practice positions, checked automatically against that game's solver. Sudoku's lessons (below) are done. **Stars and Duo lessons come in Stage 8**, using the technique lists fixed when their graders are built (§4.2, §5.2). Until then their Learn tab shows the rules only (Basics) and a "Lessons coming later" line. The sections below describe Sudoku's Learn tab.
+
+### 7.1 Contents
 
 **Basics**
 - The rules of Sudoku.
@@ -162,13 +306,13 @@ A tab for learning the rules and techniques, so I can get better.
 - Master: X-Wing, Swordfish, Naked quad, Hidden quad
 - Extreme: XY-Wing, Simple coloring, XY-Chain
 
-### 5.2 A technique page
+### 7.2 A technique page
 
 1. **Plain explanation**: what to look for and why it works, in short beginner-friendly English.
 2. **Step-by-step example board**: drawn with the app's own board component (follows light/dark). Tapping **Next / Back** highlights one thing at a time ("look at this row… these two cells can only be 3 or 7… so 3 and 7 can be removed here").
 3. **Your turn**: **2 practice positions**. A prompt such as "Find the cell where the hidden single is"; I tap the cell (or the candidate to remove). The app says right or wrong and can **show the answer**.
 
-### 5.3 Rules
+### 7.3 Rules
 
 - Example and practice positions are **hand-picked** (found with help of the solver, then checked by hand) and ship as part of the app's code.
 - Practice is **separate from games**: not recorded, not in statistics, no effect on the no-repeat puzzle selection.
@@ -176,7 +320,7 @@ A tab for learning the rules and techniques, so I can get better.
 - The **New game** screen has a small **"What you need for this level →"** link per difficulty, opening that level's techniques in Learn.
 - Works offline like the rest of the app.
 
-### 5.4 Decided at the Stage 4 mockups
+### 7.4 Decided at the Stage 4 mockups
 
 From `design/stage4-mockups.html` (approved 2026-12-20, link option B):
 - **Learn tab:** a short intro line, **Basics** (three pages: *The rules*, *How this app works*, *Good habits*), then **Techniques** with one small header per level (name + level dots + "n techniques") and a card listing only the techniques that level adds, each with a one-line description, in the grader's order. Pages open inside the Learn tab ("‹ Learn" back); the tab bar stays.
@@ -190,32 +334,48 @@ From `design/stage4-mockups.html` (approved 2026-12-20, link option B):
 
 ---
 
-## 6. Screens
+## 8. Screens
 
-Bottom tab bar: **Play · Learn · Statistics · Settings**.
+### 8.1 Structure (Puzzles, from Stage 5)
 
-1. **Play (home)** — "Continue" card when a game is active (difficulty, mode, time so far); **New game**: pick difficulty (6) and mode (Paper/Standard, last choice preselected), with a "What you need for this level →" link per difficulty (added in Stage 4).
-2. **Game** — board, timer/pause, mistakes counter (Standard only), hints count, controls (Undo, Erase, Notes, Hint), number pad 1–9 with counts, menu (Give up).
-3. **Win / Lost / Gave up** — results as in §3.5–3.6.
-4. **Learn** — Basics and techniques by level; technique pages with step-by-step example and "Your turn" practice. See §5.
-5. **Statistics** — see §4.
-6. **Settings**
-   - Highlight same numbers (on/off, default on)
-   - Auto-remove notes (on/off, default on)
-   - Show timer (on/off, default on)
-   - Theme: follow phone / light / dark (default follow phone)
-   - Backup: **Export**, **Import** (Merge or Replace all), date of last backup (added in Stage 2)
-   - **Delete all games** (added in Stage 2): see §9
-7. **Install first** — shown instead of the app in a normal Safari tab on iPhone/iPad, with step-by-step install instructions.
-8. **Import preview** — what a merge would do (new / updated / unchanged games, settings) before confirming.
+Two levels, like a building: the lobby has its own signs, each room has its own.
 
-**Wide layout (Windows PC, ~900 px and wider):** board on the left, number pad and controls on the right.
+- **Top level** — bottom tab bar **Games · Statistics · Settings**.
+  - **Games** (the start screen): three big cards — **Sudoku, Stars, Duo** — each with the game's name, a small icon, and **"Continue · Level · 4:12"** when that game has a game in progress. Nothing more on the cards.
+  - **Statistics**: the shared page (§6.0).
+  - **Settings**: shared (§8.3).
+- **Game space** — tapping a card opens that game's own space with a bottom tab bar **Play · Learn** and a **"‹ Puzzles"** back button at the top.
+  - **Play**: the game's home (Continue card + New game) → the game screen → result screens.
+  - **Learn**: that game's lessons (§7).
 
-**Keyboard (PC):** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues.
+### 8.2 Screens inside a game space (Sudoku as built; Stars and Duo follow the same pattern)
+
+1. **Play (home)** — "Continue" card when a game is active (difficulty, mode, time so far); **New game**: pick difficulty and mode (Paper/Standard, last choice preselected), with a "What you need for this level →" link (Sudoku: since Stage 4; Stars/Duo: Stage 8).
+2. **Game** — board, timer/pause, mistakes counter (Standard only), hints count, controls (Sudoku: Undo, Erase, Notes, Hint; Stars/Duo: Undo, Erase, Hint), input (Sudoku: number pad 1–9 with counts; Stars/Duo: tapping cells, §4.4/§5.4), menu (Give up).
+3. **Win / Lost / Gave up** — results as in §3.5–3.6 (with "See statistics →").
+4. **Learn** — Basics and techniques by level; technique pages with step-by-step example and "Your turn" practice. See §7.
+
+### 8.3 Shared screens
+
+1. **Statistics** — see §6.
+2. **Settings**
+   - **General:** Theme (follow phone / light / dark, default follow phone), Show timer (on/off, default on; applies to all games)
+   - **Sudoku:** Highlight same numbers (default on), Auto-remove notes (default on)
+   - **Stars:** Auto-✕ (default on)
+   - **Backup:** **Export**, **Import** (Merge or Replace all), date of last backup — **one file holds all three games** (§11)
+   - **Delete games:** the confirmation asks **which game to delete: Sudoku, Stars, Duo or all** (§11)
+3. **Install first** — shown instead of the app in a normal Safari tab on iPhone/iPad ("Install Puzzles"), with step-by-step install instructions.
+4. **Import preview** — what a merge would do (new / updated / removed / unchanged games, settings) before confirming.
+
+**Wide layout (Windows PC, ~900 px and wider):** board on the left, input and controls on the right (per game); the top level uses the width for cards side by side.
+
+**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. Stars and Duo keyboards are decided at their mockups (arrow keys + Ctrl+Z + Space at least).
 
 ---
 
-## 7. Data model (Dexie, database `sudoku`)
+## 9. Data model (Dexie, database `puzzles`)
+
+**From Stage 5:** a **fresh database named `puzzles`**, version 1, designed for three games (one-time exception, §2). The Sudoku-only app's database (`sudoku`) is not read or migrated; on the PC (same web origin) it is simply left alone. The tables below are the Sudoku-only design with the changes for three games marked **[Puzzles]**; the exact encoding of Stars and Duo puzzles/states is fixed in Stages 6–7, but the tables and fields that hold them exist from Stage 5 so those stages add code, not schema.
 
 All access goes through one repository module (`src/data/repo.ts`); the rest of the app never touches Dexie directly.
 
@@ -224,11 +384,13 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string (UUID) | primary key |
-| `difficulty` | 1–6 | |
+| `game` | `'sudoku' \| 'stars' \| 'duo'` | **[Puzzles]** which game |
+| `difficulty` | 1–6 (Sudoku) / 1–4 (Stars, Duo) | |
 | `mode` | `'paper' \| 'standard'` | |
-| `basePuzzleId` | string | which bank puzzle it came from (for no-repeats) |
-| `givens` | string (81 chars, `0` = empty) | the shuffled puzzle as played |
-| `solution` | string (81 chars) | |
+| `basePuzzleId` | string | which bank puzzle it came from (for no-repeats); **[Puzzles]** prefixed with the game, e.g. `"sudoku-4-123"`, `"stars-2-17"` |
+| `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo) |
+| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map; Duo: given symbols + edge clues (encodings fixed in Stages 6–7) |
+| `solution` | string | Sudoku: 81 chars. Stars: star positions; Duo: full grid |
 | `result` | `'won' \| 'lost' \| 'gaveUp'` | |
 | `startedAt` | ISO date-time | |
 | `finishedAt` | ISO date-time | |
@@ -239,15 +401,15 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | `updatedAt` | ISO date-time | for merge |
 | `deleted` | boolean | deleted marker (no delete UI planned yet) |
 
-Indexes: `id, difficulty, mode, result, finishedAt, basePuzzleId, updatedAt`.
+Indexes: `id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, updatedAt`.
 
 ### `activeGame` — the game in progress (device-only, **not** in backup)
 
-Single record `id = 'current'`: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
+**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; Stars: stars + ✕ marks + which ✕ came from auto-✕; Duo: placed symbols). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
 
 ### `settings` (in backup)
 
-Single record `id = 'settings'`: highlightSameNumbers, autoRemoveNotes, showTimer, theme, lastDifficulty, lastMode, updatedAt.
+Single record `id = 'settings'`: theme, showTimer, **Sudoku:** highlightSameNumbers, autoRemoveNotes; **[Puzzles] Stars:** autoX; **last choices per game:** lastDifficulty and lastMode for each of sudoku / stars / duo; updatedAt.
 
 ### `meta` — device-only
 
@@ -255,21 +417,31 @@ Key/value: `lastBackupAt`, etc.
 
 ### Upgrade rule
 
-Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that keep existing data. Never delete or recreate the database.
+Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that keep existing data. Never delete or recreate the database. (Applies to `puzzles` from its first install; the move from `sudoku` to `puzzles` was the one-time exception in §2.)
 
 ---
 
-## 8. Puzzle bank format
+## 10. Puzzle bank format
 
-- `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
+- **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/`, one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats for Stars and Duo are fixed there and written here. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
+- Sudoku: `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
 - Generated by `scripts/generate-puzzles.ts`, which also verifies uniqueness and grades each puzzle with the technique solver. The same solver/grader code is reused in the app for hints.
 - Each level's file is loaded only when needed and precached by the service worker for offline use.
 
 ---
 
-## 9. Backup & import
+## 11. Backup & import
 
-- **Export:** builds a JSON file `sudoku-YYYY-MM-DD.backup.json` and opens the **share sheet** (Web Share API) → save to iCloud Drive. On desktop it falls back to a normal download. Records `lastBackupAt`.
+**[Puzzles] changes (from Stage 5):**
+- **One backup file holds all three games** (every game record carries its `game` field) plus the shared settings. File name `puzzles-YYYY-MM-DD.backup.json`, `"app": "puzzles"`, `"formatVersion": 1` (a fresh format; the rules below about newer/older versions apply from here).
+- **Old Sudoku-app backups (`"app": "sudoku"`) are not read** — they get "Can't read this file" (decided 2026-12-20; nothing needed to be kept).
+- Each device keeps its own games in progress (one per game); none are in the backup.
+- **Delete all games → "Delete games":** the confirmation asks **which game: Sudoku, Stars, Duo or all**. Only that game's finished games get deleted markers and only that game's game in progress is cleared; the no-repeat selection for that game starts fresh. Settings are kept.
+- Merge, Replace all, the preview and the error messages work as below, across all games at once.
+
+The rest of this section was written for the Sudoku-only app and still applies:
+
+- **Export:** builds a JSON file (Sudoku-only app: `sudoku-YYYY-MM-DD.backup.json`; Puzzles: see above) and opens the **share sheet** (Web Share API) → save to iCloud Drive. On desktop it falls back to a normal download. Records `lastBackupAt`.
 - **Format (versioned):**
   ```json
   {
@@ -283,7 +455,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
   Contains **finished games (including deleted markers) and settings**. The active game is **not** included; each device keeps its own.
 - **Import → Merge:** per record, the one with the newest `updatedAt` wins. A preview shows counts before confirming: **new** (in the file, not on this device), **updated** (the file's copy is newer), **removed** (deleted on the other device, i.e. the file's newer copy is a deleted marker) and **unchanged** (same, or this device's copy is newer), plus whether the file's settings or this device's are kept. If nothing would change, the preview says so and only offers Done. (The "removed" count was added at the Stage 2 mockups.)
 - **Import → Replace all:** replaces all games and settings with the file's (asks for confirmation, with an "Export a backup first" button, like Delete all games). The active game is untouched. Games on this device that are not in the file are **not hard-deleted**: they get `deleted: true` and a new `updatedAt`, so a later merge of an older backup can't bring them back. (Decided at the Stage 2 mockups.)
-- **Before anything is imported** the file is checked (it must be a Sudoku backup with valid games). An unreadable file gets "Can't read this file"; a newer `formatVersion` gets "This backup is too new" (update the app first). In both cases nothing changes.
+- **Before anything is imported** the file is checked (it must be a backup of this app — Puzzles from Stage 5 — with valid games). An unreadable file gets "Can't read this file"; a newer `formatVersion` gets "This backup is too new" (update the app first). In both cases nothing changes.
 - Older `formatVersion` files are upgraded on import; newer unknown versions are refused with a clear message.
 - **Delete all games** (Settings, Stage 2): a reset on this device. Asks for confirmation, with an "Export a backup first" button next to it. Every finished game gets `deleted: true` and a new `updatedAt` (deleted markers, not hard deletes, so a later merge import of an old backup doesn't bring them back; the new `updatedAt` is always later than the game's own, even if another device's clock ran fast — same for Replace all); any game in progress is cleared. Settings are kept. Statistics then start from zero. The no-repeat puzzle selection ignores deleted games, so the whole bank becomes fresh again.
 - **Export on iPhone** uses the share sheet; `lastBackupAt` is recorded only when the share finishes (cancelling records nothing), then a short "Backup saved" note shows. **On the PC** (no touch screen) Export downloads the file straight to Downloads.
@@ -291,7 +463,9 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 ---
 
-## 10. Delivery stages
+## 12. Delivery stages
+
+Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until the Stage 5 rename). Stages 5–9 turn it into Puzzles. Every stage starts with mockups, then the build.
 
 ### Stage 1 — Play
 - Project setup (Vite, React, TS, Dexie, PWA, `.gitignore`, GitHub Actions → Pages, `CHANGELOG.md`).
@@ -299,57 +473,82 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 - Game screen with both modes and all controls in §3.4; auto-save; pause; lifecycle and result screens.
 - Play home, Install-first screen.
 - Settings tab with the game toggles only: highlight same numbers, auto-remove notes, show timer, theme.
-- The **full database layout from §7** (so Stage 2 adds code, not schema changes). Every finished game recorded; simple finished-games list in the Statistics tab.
+- The **full database layout from §9** (so Stage 2 adds code, not schema changes). Every finished game recorded; simple finished-games list in the Statistics tab.
 - Wide layout + keyboard/numpad on PC.
 - No backup yet: games played in Stage 1 have no backup until Stage 2 ships (accepted; losing some statistics isn't a big deal).
 - **Done when:** verified in the browser pane, `npm run build` passes, deployed, installed on the iPhone.
 
 ### Stage 2 — Settings & backup
-- Backup section in Settings per §9: Export via share sheet (download fallback on PC), last backup date.
+- Backup section in Settings per §11: Export via share sheet (download fallback on PC), last backup date.
 - Import: Merge (newest wins per record) with the Import preview screen, and Replace all with confirmation; format version checks.
-- **Delete all games** in Settings per §9 (deleted markers + clears the active game, with confirmation and a backup-first button).
+- **Delete all games** in Settings per §11 (deleted markers + clears the active game, with confirmation and a backup-first button).
 - Test the round trip: export on one device, merge/replace on another (iPhone ↔ PC), including a merge after Delete all games.
 
 ### Stage 3 — Statistics
-- Full Statistics tab per §4 (filters, number cards, chart, history list). Uses games recorded since Stage 1.
+- Full Statistics tab per §6 (filters, number cards, chart, history list). Uses games recorded since Stage 1.
 
 ### Stage 4 — Learn
-- Learn tab per §5: Basics, ~18 technique pages with step-by-step example boards and 2 practice positions each, "What you need for this level →" links on New game.
+- Learn tab per §7: Basics, ~18 technique pages with step-by-step example boards and 2 practice positions each, "What you need for this level →" links on New game.
 - Mockups for the lesson pages first, then the build.
 
-### Stage 5 — Later ideas (not promised)
-- Smart hints that explain the technique ("only one spot for 7 in row 4"), linking to the matching Learn page.
-- Daily puzzle.
+### Stage 5 — Puzzles shell
+- Mockups first: start screen (Games cards), game space navigation (Play · Learn, "‹ Puzzles"), the Statistics page with game picker + Overview, the reorganised Settings (incl. the "which game" delete sheet), new app icon and Install-first screen.
+- **Rename the repo** `sudoku_app` → `puzzle_app` (a one-time GitHub setting: ask first) **in the same step** as changing Vite `base` to `/puzzle_app/`, the manifest/app name to "Puzzles" and the deploy; check the new address works.
+- The **fresh `puzzles` database** (§9) with every table and field for three games, and the new backup format (§11) incl. "Delete games" per game.
+- Top level (Games · Statistics · Settings) and game spaces (Play · Learn); **Sudoku moved into its space, otherwise unchanged** (Play, game, results, Learn).
+- Statistics page with game picker and **Overview** (§6.0) — at first only Sudoku; result screens get "See statistics →".
+- Stars and Duo cards can show "Coming soon" until their stages.
+- **Done when:** verified in the browser pane, `npm run build` passes, deployed at the new address, **old icon deleted and Puzzles installed on the iPhone** (walk me through it), and on the PC.
+
+### Stage 6 — Stars
+- Mockups first (board with region tints + thick borders, ✕ and ★, drag-marking, auto-✕, Standard red star, Paper "Not solved yet", result screens, PC layout + keyboard).
+- Generator + technique grader (final technique list → §4.2), 1,500 puzzles per level, reshuffling, no repeats.
+- Play: both modes, marking, auto-✕, undo/erase/hints/timer/pause/give up, results; recorded games; appears in Statistics (overview + per-game view).
+- Learn tab: rules (Basics) + "Lessons coming later".
+
+### Stage 7 — Duo
+- Mockups first (the two symbols — not sun/moon —, = and × clues, Paper clash with printed symbols/clues, Standard red, PC layout + keyboard).
+- Generator + technique grader (final list → §5.2), 1,500 puzzles per level, reshuffling (incl. symbol swap), no repeats.
+- Play, results, statistics and Learn Basics as for Stars.
+
+### Stage 8 — Lessons for Stars and Duo
+- Mockups first; then Learn per §7 for both games: technique pages with step-by-step example boards and 2 practice positions each, checked automatically against each game's solver; "What you need for this level →" links on their New game screens.
+
+### Stage 9 — Later ideas (not promised)
+- Smart hints that explain the technique ("only one spot for 7 in row 4"), linking to the matching Learn page — for all three games.
+- Daily puzzle (for any of the games).
+- Two-stars-per-region Stars.
 - Anything else that comes up.
 
 ---
 
-## 11. Process & working rules
+## 13. Process & working rules
 
 - One chat per step: grill → `SPEC.md`; mockups (`design/mockups.html`, 2–3 directions, iPhone size, light + dark, sample data) → **Visual design** section; build stage; later stages = mockups first, then build.
 - `SPEC.md` is the source of truth; update it when decisions change.
 - Ask before committing. **Every commit is pushed right away** (decided 2026-12-18). **Pushing deploys straight to the phone**, so only commit app changes after `npm run build` passes and the change is verified in the browser pane.
 - Exceptions that still need a stop and a question:
   - **Data-layer changes:** before pushing, ask for a fresh backup export on the iPhone first.
-  - **One-time GitHub settings** (e.g. enabling Pages): ask once.
+  - **One-time GitHub settings** (e.g. enabling Pages, **renaming the repo** in Stage 5): ask once.
+  - (Stage 5's move to the fresh `puzzles` database needs no backup first — nothing is kept, decided 2026-12-20. From Puzzles' first install the backup-first rule applies again.)
 - Commits use the GitHub account `rakso8` and its private email, never the LiU address (set in this repo's local git config).
 - A `CHANGELOG.md` entry with every commit.
 - Explain technical things plainly, with analogies; give a clear recommendation when asked.
 
 ---
 
-## 12. Visual design
+## 14. Visual design
 
 Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the reference for every screen in light and dark). In short: **graphite style** (ink black on paper, one orange accent, thin numbers, solid selected cell) + **a classic fine-line board on a rounded card** + **a warm paper background**. Calm, minimal, Apple-like.
 
-### 12.1 Principles
+### 14.1 Principles
 
 - **Ink and paper, one accent.** Almost everything is warm black, warm greys and off-white. **Orange** is rare and always means something: same-number highlight, notes matching the selected number, hint dot, Notes-on badge, switches, "New best time!", the Continue button, the active-tab dot.
 - **Red only for problems:** clashes (Paper) and wrong numbers (Standard).
 - Follows the phone's light/dark setting by default (Settings can force one). Dark mode is warm near-black, not pure black.
 - System font only; no web fonts (works offline, looks native).
 
-### 12.2 Colour tokens
+### 14.2 Colour tokens
 
 | Token | Light | Dark | Used for |
 |---|---|---|---|
@@ -360,7 +559,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 | `text2` | `#857F73` | `#9C968A` | secondary text, labels |
 | `text3` | `#BDB6A8` | `#5F5A52` | counts on number keys, empty level dots |
 | `sep` | `#E6E0D3` | `#34312C` | hairlines |
-| `accent` (orange) | `#FF6A00` | `#FF8A33` | see 12.1 |
+| `accent` (orange) | `#FF6A00` | `#FF8A33` | see 14.1 |
 | `grid-thick` | `#A9A396` | `#6A655C` | 3×3 box lines |
 | `grid-thin` | `#E8E3D8` | `#34312C` | cell lines |
 | `peer` | `#F3EEE4` | `#2A2824` | selected cell's row, column, box |
@@ -377,7 +576,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 | `new-best` bg / fg | `#FFEBDA` / `#C24C00` | `#3E2612` / `#FFA05C` | "New best time!" badge |
 | `lost` bg / fg | `#F8DCD6` / `#B82A21` | `#4B2520` / `#FF7B6E` | "Lost" pill (Won pill = ink, inverted) |
 
-### 12.3 Typography
+### 14.3 Typography
 
 - **Font:** system UI (SF Pro on iPhone/Mac; Segoe UI on Windows). Digits always **lining + tabular** (`font-variant-numeric: lining-nums tabular-nums`) so times and counts don't jump.
 - Large screen titles: **32 px, weight 600, tracking −0.025em**.
@@ -388,14 +587,14 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - Timer: 22 px, weight 300, no background. Win-screen time: 64 px, weight 300, tracking −0.03em.
 - Number keys: 27 px, weight 300; remaining count 10.5 px in `text3` below.
 
-### 12.4 Board
+### 14.4 Board
 
 - Full width minus **12 px** each side (≈369 px on a 393 px iPhone), square.
 - A **rounded card (14 px corners)** with a soft shadow in light mode (`0 1px 2px` + `0 4px 14px −6px`, warm-tinted), no shadow in dark.
 - **2 px** box lines (`grid-thick`), **1 px** cell lines (`grid-thin`), no extra outer border (the card edge is the border).
 - **PC wide layout (≥ ~900 px):** board ≈620 px on the left; on the right the title + timer, a **3×3 number pad** (keys 88 px tall), the controls, and a one-line keyboard hint.
 
-### 12.5 Cell states (priority top → bottom when several apply)
+### 14.5 Cell states (priority top → bottom when several apply)
 
 | State | Look |
 |---|---|
@@ -409,7 +608,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 | Hinted | `hint` grey number + 5 px orange dot in the top-right corner; locked |
 | Notes | small `note` digits; the selected number's digit in `note-hl` orange, bold |
 
-### 12.6 Components
+### 14.6 Components
 
 - **Order under the board (iPhone):** number pad first, right under the board, then the controls (changed 2026-12-18 after use on the phone, so the thumb travels less between a cell and its number). The board is centred in the space between the top bar and the number pad.
 - **Number pad (iPhone):** one row of 9 **pill keys** (66 px tall, 5 px gaps, `card` fill, hairline shadow in light). When all nine of a number are placed, its key disappears but **its slot stays empty** so the other keys don't move.
@@ -428,21 +627,21 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Import choice sheet:** the file (name, export date, number of games), then two big option cards: **Merge** with an orange "RECOMMENDED" tag, and **Replace all**; Cancel link. **Merge preview** is a full screen ("‹ Settings" back) with the file, a Games card (New / Updated / Removed / Unchanged, counts in thin numbers, zero in light grey), a Settings card, and Merge (primary) + Cancel.
 - **Result pills (Statistics):** Won = ink pill; Lost = red tint; Gave up = `chip`.
 - **Statistics (Stage 3, `design/stage3-mockups.html`):** two segmented controls (levels at 13 px, then modes), a `card` with the eight numbers in a 2-column grid (label 13 px `text2`, value 26 px weight 300, small `text2` line under Best/Average time), the chart `card` ("Solve times" + legend; grid lines `sep`, labels 11 px `text2`, dots `text2`, average line `text` 2.25 px, best dot `accent`, best label `new-best` fg), then "History" with 13 px day labels above `card` groups. **PC wide:** both filters on one line, numbers 4 × 2, a taller chart on the left and the history in a 400 px column on the right.
-- **Learn (Stage 4, `design/stage4-mockups.html`):** see §5.4. Lesson rows = 17 px title + 13 px `text2` line + grey chevron in `card` groups; level headers 17 px 600 with level dots. Step card and feedback box = `card`, 16 px corners. Feedback icons: neutral `chip` "?", right = ink circle with orange check, wrong = `lost` tint ✕, all found = `new-best` tint with an orange check. Practice pad = 9 pill keys (52 px), keys a cell can't use faded.
+- **Learn (Stage 4, `design/stage4-mockups.html`):** see §7.4. Lesson rows = 17 px title + 13 px `text2` line + grey chevron in `card` groups; level headers 17 px 600 with level dots. Step card and feedback box = `card`, 16 px corners. Feedback icons: neutral `chip` "?", right = ink circle with orange check, wrong = `lost` tint ✕, all found = `new-best` tint with an orange check. Practice pad = 9 pill keys (52 px), keys a cell can't use faded.
 - **Win screen:** ink check circle, "Solved", "Difficulty · Mode", big time, orange "★ New best time!" pill + "Previous best", a 2×2 card (Average time, Win streak, Hints used, Mistakes — Standard only), then New game (primary) and Home (secondary).
 - **Tab bar:** translucent `bar` material with a hairline top edge, content scrolls under it; icons 25 px + 10 px labels; active tab = ink with a small orange dot below.
-- **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku", four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; the Share icon in step 1 gets a soft pulsing ring. Adding `?install` to the address shows this screen anywhere (for testing).
+- **Install first:** app icon (ink square, 3×3 grid, orange centre cell), "Install Sudoku" (Puzzles: see 14.9), four numbered steps (Share → Add to Home Screen → keep "Open as Web App" on → open from Home Screen), a short "why"; the Share icon in step 1 gets a soft pulsing ring. Adding `?install` to the address shows this screen anywhere (for testing).
 - **Lost screen** (not in the mockups): red-tint round ✕, "Game over", "Difficulty · Mode", a short line, a card with Time and Hints used, then Try again (primary), New game (secondary) and a plain Home link. The solution is **not** shown, so Try again stays fair.
 - **Gave up screen** (not in the mockups): "Solution", "Difficulty · Mode · Gave up · time", the solved board: my wrong numbers replaced by the right ones on a red tint, cells I hadn't filled in light grey, a one-line legend, then New game and Home.
 
-### 12.7 Spacing & shape
+### 14.7 Spacing & shape
 
 - Screen side margin 16 px for cards/buttons, 12 px for board and pad, 20 px for titles.
 - Corner radii: board 14, list rows 14, cards 20, Continue card 24, buttons/keys/segments fully round.
 - Touch targets ≥ 44 px (cells are ≈40 px but sit edge-to-edge, which is fine for a grid).
 - Respect safe areas (status bar/Dynamic Island on top, home indicator at the bottom).
 
-### 12.8 Motion & feedback
+### 14.8 Motion & feedback
 
 - **Instant response:** cell selection, highlights and number entry change on **press-down**, with no animation delay. Buttons/keys shrink slightly while pressed (scale 0.97, ~100 ms).
 - Other movement uses **springs with no bounce** (critically damped, response ≈0.3–0.4 s), interruptible. No bounce anywhere (no flick gestures in this app).
@@ -451,3 +650,12 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - Theme changes are eased, never an abrupt flash.
 - **Reduced motion:** only short cross-fades. **Reduced transparency:** solid tab bar. **Increased contrast:** darker grid lines and borders.
 - No sound or vibration (see Non-goals).
+
+### 14.9 Puzzles additions (from Stage 5; details at each stage's mockups)
+
+- **Same design D for all three games**: ink and paper, one orange accent, the same components, type and motion. Stars and Duo boards use the same rounded board card, grid lines and cell states where they apply (selected, hinted, wrong in Standard, clash in Paper).
+- **Start screen (Games):** three big cards (game name, small icon, "Continue · Level · time" when a game is in progress); calm, nothing more. Top-level tab bar Games · Statistics · Settings; game spaces get Play · Learn and a "‹ Puzzles" back button.
+- **Game colours where games are compared** (Statistics overview chart and rows): **ink, orange and a soft middle grey** — one per game, always the same; no new bright colours. Assignment fixed at the Stage 5 mockups.
+- **Stars regions:** up to 10 **soft, quiet region tints** that work in light and dark, plus **thick borders between regions** so regions can be told apart without relying on colour. Orange keeps its usual meaning (never a region colour). ★ in ink; ✕ as a light grey mark.
+- **Duo symbols:** two simple, clearly different shapes in ink and orange — **not a sun and a moon**; = and × clues as small marks on the cell edges. Picked at the Stage 7 mockups.
+- **App icon and Install first:** a new "Puzzles" icon in the same style (ink square, orange detail), "Install Puzzles". Designed at the Stage 5 mockups.

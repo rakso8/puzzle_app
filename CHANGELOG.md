@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Spec: Sudoku becomes Puzzles
+
+- `SPEC.md` reworked for **Puzzles**: one app with three games — **Sudoku** (unchanged), **Stars** (Star Battle-style: one star per row, column and region, no touching; 7×7–10×10) and **Duo** (Binairo-style: two symbols, balanced rows/columns, = and × clues; 6×6–10×10). Our own names and look, not copies of LinkedIn's Queens/Tango.
+- New structure: top level **Games · Statistics · Settings**; each game has its own space with **Play · Learn**. Statistics is one shared page with an **Overview** comparing the games plus a per-game view.
+- New address and name: the repo becomes `puzzle_app` (`/puzzle_app/`) in Stage 5, app name "Puzzles", fresh `puzzles` database and backup format (one-time exception; nothing kept from the Sudoku-only app). Reinstall on the iPhone.
+- New stage plan: 5 Puzzles shell, 6 Stars, 7 Duo, 8 lessons for Stars and Duo, 9 later ideas. Sections renumbered (Stars §4, Duo §5; Statistics §6 … Visual design §14).
+
 ## 2026-12-20 — Stage 4: Learn
 
 - The **Learn** tab is complete (SPEC §5):
