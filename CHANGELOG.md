@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20 — Security: build-tool update
+
+- **Security:** the build tools' helper `glob` (inside the offline/PWA tool) is pinned to a newer, fixed version via `overrides` in `package.json`. This clears GitHub's Dependabot alerts. Build tools only: the finished app files are identical, so nothing changes on the phone and no data is touched.
+
 ## 2026-12-18 — Stage 3: Statistics
 
 - The **Statistics** tab is complete (SPEC §4):
