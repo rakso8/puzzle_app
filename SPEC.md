@@ -166,7 +166,8 @@ Four levels, each graded by the **hardest technique** the solver needs (same app
 - **Tap** a cell to cycle **empty → ✕ → ★ → empty**. ✕ means "no star here" (like pencil marks).
 - **Drag** a finger across cells to put **✕ on many cells at once** (dragging only adds ✕ on empty cells; it never removes stars).
 - **Auto-✕** (setting, **on** by default): placing a star puts ✕ on every cell that can no longer hold a star — the rest of its row, column and region and the 8 touching cells. It only follows the rules from *my* star, so in Paper mode it reveals nothing about whether the star is right. Removing the star takes back the ✕ marks it added (✕ I placed myself stay).
-- Keyboard on PC: decided at the Stage 6 mockups.
+- **Erase** empties the cell touched last (it has a thin ring; decided at the Stage 6 mockups, §14.11).
+- Keyboard on PC: arrow keys move the ring, **X** toggles ✕, **S** or **Enter** toggles ★, **Shift + arrows** puts ✕ on each empty cell the ring passes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **H** hint, **Space** pauses. Mouse: click = tap, drag = drag (§14.11).
 
 ### 4.5 Modes
 
@@ -369,7 +370,7 @@ Two levels, like a building: the lobby has its own signs, each room has its own.
 
 **Wide layout (Windows PC, ~900 px and wider):** board on the left, input and controls on the right (per game); the top level uses the width for cards side by side.
 
-**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. Stars and Duo keyboards are decided at their mockups (arrow keys + Ctrl+Z + Space at least).
+**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. **Stars** (Stage 6 mockups): see §4.4. Duo's keyboard is decided at its mockups (arrow keys + Ctrl+Z + Space at least).
 
 ---
 
@@ -672,3 +673,28 @@ From `design/stage5-mockups.html` (approved 2026-12-20: start screen **C**, colo
 - **Delete games sheet:** red-tint bin icon, "Delete games", one line of explanation, a `card` list **Sudoku / Stars / Duo / All games** with each one's number of finished games (rows with no games greyed and not selectable; the chosen row in `peer` with an orange check), then "Export a backup first", a red button that names what happens ("Delete 24 Sudoku games" / "Delete all 24 games") and Cancel.
 - **App icon (C · the games):** ink square with four rounded dark tiles (`#2D2B27`): a paper-coloured **7**, a paper **★**, a paper Duo symbol (placeholder circle until Stage 7, then the real symbol) and one **orange** tile. Same drawing for the favicon, the home-screen icons and Install first.
 - **PC wide:** the three game cards side by side; Statistics Overview with totals and rows on the left and the chart on the right.
+
+### 14.11 Decided at the Stage 6 mockups
+
+From `design/stage6-mockups.html` (approved 2026-12-20: board **B**, Erase **A**; everything else as proposed):
+- **Board (B · stronger tints, grey borders):** each region gets one of 10 tints, never orange; at game start the tints are dealt to the regions in a random order (the recolouring of §4.3). Region borders **2 px in `grid-thick`** (like Sudoku's box lines), cell lines a faint 1 px. Same rounded board card as Sudoku (14 px corners, shadow in light).
+
+  | Tint | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Light | `#E9D8B8` | `#CDE0C8` | `#DDCDE8` | `#EFCFC4` | `#C8D9EA` | `#E4E0B2` | `#C2E0DA` | `#EECAD6` | `#D8D3C7` | `#CFCDEE` |
+  | Dark | `#4C4030` | `#34473A` | `#463A52` | `#503A33` | `#31445A` | `#4A4730` | `#2E4A46` | `#4E3341` | `#3E3B35` | `#3B3A5A` |
+
+- **Marks:** ★ in ink, about two thirds of the cell. ✕ as a thin grey cross (`xmark`: `#A39D90` light / `#7A746A` dark). ✕ added by Auto-✕ look exactly like my own.
+- **Ring + Erase (A):** the cell touched (or moved to with the keyboard) last gets a thin ink ring (2.5 px, rounded); **Erase** empties it. The ring is the keyboard cursor on the PC.
+- **Under the board (iPhone):** a quiet one-line reminder "Tap: ✕ → ★ → empty · Drag: ✕", then **Undo · Erase · Hint** as the usual 52 px circles. No number pad.
+- **Marking:** tap reacts on touch-down. Dragging puts ✕ on every empty cell it passes and never changes a star or a ✕. Undo takes back a whole drag, or a star together with the ✕ its Auto-✕ added, in one step. A star placed by a hint gets Auto-✕ too.
+- **Standard:** a wrong star is red, counts as a mistake, stays until tapped away and gets **no Auto-✕**. Correct stars lock. ✕ are never mistakes.
+- **Hint:** one correct star in an empty cell, in `hint` grey with the small orange corner dot; locked.
+- **Paper:** no feedback; when n stars are placed and the board is wrong, the "Not solved yet" sheet (Keep going / Give up).
+- **Result screens** as Sudoku's. **Gave up** shows the solution: stars I'd found in ink, stars I'd missed faded, a star I'd put in a wrong cell as a red outline on a `lost` tint, with a one-line legend.
+- **Play home:** Continue card, then **New game**: Easy 7×7 · Medium 8×8 · Hard 9×9 · Expert 10×10, each row with its grid size in grey and **four** level dots; Paper / Standard; "Start <level> game". No "What you need for this level" link until Stage 8.
+- **Start screen:** the Stars card becomes playable: its picture at full strength, name in ink, "Continue · Level · time" when a Stars game is in progress. The picture keeps its drawing from §14.10, using the chosen tints.
+- **Learn:** an intro line, **Basics** with two pages, *The rules* (stepped through on a small board: row, column, region, no touching, one solution) and *How this app works* (plain text: marking, Auto-✕, Paper and Standard, hints, pausing and giving up), then **Techniques** with a dashed "Lessons coming later" box.
+- **Settings:** a **Stars** group with **Auto-✕** (default on) and the footnote "Placing a star puts ✕ on every cell that can no longer hold a star. Removing the star takes those ✕ away again."
+- **Statistics:** Stars appears in the Overview (rows, weekly chart, legend) in orange once it has a finished game; its own page has four level tabs.
+- **PC wide:** the board (≈620 px) on the left; on the right "‹ Play" and the menu, the title and timer, hints/mistakes, a small card on marking with the mouse (click once ✕, twice ★, three times clear; drag for ✕), Undo · Erase · Hint, and the keyboard line (§4.4).

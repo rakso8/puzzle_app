@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzles — Stage 6 mockups (Stars)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:14px 28px 12px}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:940px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px;line-height:1.4}
+.plabel b{color:#1d1d1f}
+.detail{background:#fff;border-radius:18px;padding:18px 20px;font-size:13px;color:#3a3a3c;line-height:1.45;max-width:420px}
+.detail h4{font-size:14px;color:#1d1d1f;margin-bottom:8px}
+
+/* ---------- tokens: SPEC §14.2 + Stars additions ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--wrong:#E0362C;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--toggle-off:#E3DDD0;--g3:#B5AEA1;--hint:#9A9488;
+  --xmark:#A39D90;--region-line:#3B3833;--cell-line:rgba(60,50,30,.10);
+  /* A · quiet tints */
+  --r1:#EFE6D6;--r2:#E1EADF;--r3:#E9E1EE;--r4:#F4E2D8;--r5:#DEE6EE;--r6:#ECEAD3;--r7:#DAE9E6;--r8:#F2DFE5;--r9:#E5E2DA;--r10:#E3E2F2;
+  /* B · stronger tints */
+  --s1:#E9D8B8;--s2:#CDE0C8;--s3:#DDCDE8;--s4:#EFCFC4;--s5:#C8D9EA;--s6:#E4E0B2;--s7:#C2E0DA;--s8:#EECAD6;--s9:#D8D3C7;--s10:#CFCDEE;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--card-shadow:0 1px 2px rgba(60,50,30,.05),0 6px 18px -10px rgba(60,50,30,.18)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--wrong:#FF5A4F;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--toggle-off:#3A3732;--g3:#7D776D;--hint:#807A6F;
+  --xmark:#7A746A;--region-line:#CFC9BE;--cell-line:rgba(255,255,255,.07);
+  --r1:#3B3429;--r2:#2D372D;--r3:#362E3A;--r4:#3E2F27;--r5:#2B3340;--r6:#37362A;--r7:#293735;--r8:#3C2C32;--r9:#302E2A;--r10:#2F2E40;
+  --s1:#4C4030;--s2:#34473A;--s3:#463A52;--s4:#503A33;--s5:#31445A;--s6:#4A4730;--s7:#2E4A46;--s8:#4E3341;--s9:#3E3B35;--s10:#3B3A5A;
+  --board-shadow:none;--card-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:baseline;gap:10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.row .v{margin-left:auto;color:var(--text2)}
+.row.act{font-weight:500}
+.row.act .ic{margin-left:auto;color:var(--text2)}
+.row.red{color:var(--wrong);font-weight:500}
+.row.red .ic{margin-left:auto}
+.btn,.btn2,.btnr{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.btnr{background:var(--wrong);color:#fff}
+.link{text-align:center;font-size:15px;color:var(--text2);padding:14px 0 0;width:100%;display:flex;justify-content:center;align-items:center;gap:2px}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.seg span.off{color:var(--text3)}
+.seg.sm span{font-size:13px;padding:6px 0}
+.sw{width:51px;height:31px;border-radius:99px;background:var(--accent);position:relative;margin-left:auto;flex:none}
+.sw::after{content:'';position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:100px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+.badge-soon{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
+
+/* game screen */
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 8px}
+.tb-back{display:flex;align-items:center;gap:2px;font-size:17px;min-width:90px}
+.tb-title{font-size:16px;font-weight:600}
+.tb-more{min-width:90px;display:flex;justify-content:flex-end}
+.tb-more span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.info{display:flex;align-items:center;justify-content:space-between;padding:4px 22px 0;height:50px}
+.inf{width:90px;font-size:12px;color:var(--text2)}
+.inf.r{text-align:right}
+.inf-v{font-size:17px;font-weight:600;color:var(--text);margin-top:1px}
+.inf-v.mis{color:var(--wrong)}
+.timer{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 12px;font-size:22px;font-weight:300;letter-spacing:-.01em}
+.timer .ic{color:var(--text2)}
+.barea{position:absolute;left:0;right:0;top:148px;bottom:150px;display:flex;align-items:center;justify-content:center}
+.sboard{border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);display:block;flex:none}
+.lower{position:absolute;left:0;right:0;bottom:44px}
+.ctrls{display:flex;justify-content:space-around;padding:0 48px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:11.5px;font-weight:500;color:var(--text2);position:relative}
+.ctl .ib{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--text)}
+.ctl.dis{opacity:.4}
+.mhint{text-align:center;font-size:12.5px;color:var(--text2);padding:0 0 14px;display:flex;justify-content:center;align-items:center;gap:6px}
+.mhint svg{display:inline-block}
+
+/* sheet */
+.dim-ov{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:30px 30px 0 0;z-index:31;padding:10px 0 40px}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--text3);margin:0 auto 18px;opacity:.6}
+.sheet h2{text-align:center;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sheet p{text-align:center;font-size:15px;line-height:1.45;color:var(--text2);padding:6px 28px 18px}
+
+/* results */
+.res{text-align:center;padding:52px 0 0}
+.win-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--text);color:var(--bg)}
+.win-ic.lost{background:var(--lost-bg);color:var(--lost-fg)}
+.win-h{font-size:34px;font-weight:600;letter-spacing:-.025em}
+.win-sub{font-size:15px;color:var(--text2);margin-top:4px}
+.win-time{font-size:64px;font-weight:300;letter-spacing:-.03em;margin-top:18px;line-height:1}
+.nb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--nb-bg);color:var(--nb-fg);font-size:14px;font-weight:650}
+.prev{font-size:13px;color:var(--text2);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:30px !important}
+.st{padding:14px 16px;text-align:left}
+.st-k{font-size:13px;color:var(--text2)}
+.st-v{font-size:26px;font-weight:300;margin-top:3px}
+.lost-msg{font-size:15px;line-height:1.45;color:var(--text2);margin:14px 28px 0}
+.legend{display:flex;justify-content:center;gap:14px;font-size:12.5px;color:var(--text2);margin-top:12px;flex-wrap:wrap;padding:0 16px;align-items:center}
+.legend span{display:flex;align-items:center;gap:5px}
+
+/* play home */
+.cont{margin:6px 16px 0;padding:18px;border-radius:24px;background:var(--text);color:var(--bg);display:flex;align-items:center;gap:14px}
+.cont .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.cont .t1{font-size:20px;font-weight:600;margin-top:4px}
+.cont .t2{font-size:14px;opacity:.65;margin-top:2px}
+.playbtn{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.dlist{margin:0 10px}
+.dlist .row{border-radius:14px}
+.dlist .row.on{background:var(--card)}
+.row-t{flex:1}
+.row-sz{font-size:15px;color:var(--text2);margin-right:4px}
+.row-chk{width:20px;color:var(--accent)}
+
+/* games start */
+.acard{margin:0 16px 12px;background:var(--card);border-radius:22px;box-shadow:var(--card-shadow);display:flex;gap:16px;padding:14px;align-items:center}
+.acard .art{flex:none;border-radius:12px;overflow:hidden;display:block}
+.acard .t{flex:1}
+.acard .n{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.acard .s{font-size:14px;color:var(--text2);margin-top:6px}
+.acard .s b{color:var(--accent);font-weight:600}
+.acard.soon .art{opacity:.5}
+.acard.soon .n{color:var(--text2)}
+
+/* learn */
+.lrow{display:flex;align-items:center;padding:11px 16px;gap:12px}
+.lrow .a{font-size:17px}
+.lrow .b{font-size:13px;color:var(--text2);margin-top:2px}
+.soonbox{margin:0 16px;padding:18px 18px;border-radius:20px;border:1.5px dashed var(--sep);color:var(--text2);font-size:15px;line-height:1.45;display:flex;gap:14px;align-items:flex-start}
+.soonbox b{color:var(--text);font-weight:600;display:block;margin-bottom:2px}
+.stepcard{margin:14px 16px 0;padding:14px 16px;background:var(--card);border-radius:16px;font-size:15px;line-height:1.45}
+.stepcard .k{font-size:12px;color:var(--text2);font-weight:600;margin-bottom:4px}
+.stepnav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.stepnav .b{height:44px;padding:0 20px;border-radius:99px;background:var(--chip);display:flex;align-items:center;font-weight:600;font-size:15px}
+.stepnav .b.p{background:var(--text);color:var(--bg)}
+.stepnav .d{display:flex;gap:6px}
+.stepnav .d i{width:7px;height:7px;border-radius:50%;background:var(--text3)}
+.stepnav .d i.on{background:var(--text)}
+
+/* statistics */
+.gt{width:100%;border-collapse:collapse;font-size:15px}
+.gt th{font-size:11.5px;font-weight:500;color:var(--text2);text-align:right;padding:12px 10px 6px 0}
+.gt th:first-child{text-align:left;padding-left:16px}
+.gt td{padding:11px 10px 11px 0;text-align:right;font-weight:300;font-size:17px}
+.gt td:first-child{text-align:left;padding-left:16px;font-weight:500;font-size:16px}
+.gt td:last-child,.gt th:last-child{padding-right:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.nums{display:grid;grid-template-columns:1fr 1fr;padding:14px 16px 14px;row-gap:12px}
+.nums .l{font-size:13px;color:var(--text2)}
+.nums .v{font-size:26px;font-weight:300;margin-top:1px}
+.nums .u{font-size:12px;color:var(--text2)}
+
+/* PC */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.wide-body{display:flex;gap:56px;padding:40px 56px;align-items:center;justify-content:center;height:766px}
+.wide-right{width:340px;display:flex;flex-direction:column;gap:22px}
+.wide-head{display:flex;align-items:center;justify-content:space-between}
+.wide-head .tb-title{font-size:24px}
+.wide-info{display:flex;gap:18px;font-size:13px;color:var(--text2)}
+.wide-info b{color:var(--text);font-weight:600}
+.howcard{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.howcard .hr{display:flex;align-items:center;gap:12px}
+.howcard .hr .t{color:var(--text2)}
+.howcard .hr .t b{color:var(--text);font-weight:600}
+.kbd{font-size:12.5px;color:var(--text2);line-height:1.8}
+.kbd kbd{font:600 11px -apple-system,system-ui,'Segoe UI',sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+.pc .ctrls{padding:0;justify-content:flex-start;gap:18px}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Puzzles — Stage 6 mockups <small>Stars · design D · sample data</small></h1></div>
+
+<div class="intro">
+  <p>Stage 6 makes <b>Stars</b> playable: one ★ in every row, column and coloured region, and stars never touch, not even corner to corner. It uses the same look, modes and result screens as Sudoku. The boards here are real puzzles from the new generator (8×8 Medium on the phone, 10×10 Expert on the PC). Sample data: a Medium game in progress, a few Stars games played.</p>
+  <ul>
+    <li><b>Two choices:</b> the <b>board look</b> (1: A or B) and <b>what Erase does</b> (3: A or B). Everything else is one proposal to approve or change.</li>
+    <li>Marking cells is fixed by the SPEC: <b>tap</b> cycles empty → ✕ → ★ → empty, <b>drag</b> puts ✕ on empty cells, <b>Auto-✕</b> (on by default) crosses out what a new star rules out and takes those ✕ back when the star goes.</li>
+  </ul>
+</div>
+<div class="intro" style="padding-top:12px"><p style="padding:10px 14px;background:#fff;border-radius:12px"><b>Chosen 2026-12-20:</b> board <b>B</b> (stronger tints, grey region borders) and Erase <b>A</b> (a thin ring on the last cell touched; Erase empties it). Everything else approved as shown. Recorded in SPEC §14.11.</p></div>
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ icons
+const P = {
+  games:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5Z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  erase:'<path d="M20 20H9L4.5 15.5a2 2 0 0 1 0-2.8L13.7 3.5a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L11 20"/><path d="m9 9 6.5 6.5"/>',
+  bulb:'<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5Z"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  clearx:'<path d="M5 5l8 8M13 5l-8 8"/><path d="M14 19h7M17.5 15.5v7" transform="rotate(45 17.5 19)"/>',
+  share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/>',
+  down:'<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/>',
+  bin:'<path d="M4 6.5h16M9.5 6.5V4.5h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const icFill=(n,s)=>ic(n,s,0).replace('fill="none"','fill="currentColor"');
+const STAR='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
+const starSvg=(s,fill='var(--text)')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:block"><path d="${STAR}" fill="${fill}"/></svg>`;
+const xSvg=(s,col='var(--xmark)')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="display:block"><path d="M7 7l10 10M17 7 7 17" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+
+// ------------------------------------------------------------------ sample puzzles (from the prototype generator, unique solutions)
+const L='abcdefghij';
+const P8={n:8,R:['aacbbbbb','caccbbdd','cacccddd','cccccdgd','ccceddgd','hffeedgg','hheegggg','hhhhhggg'],sol:[0,5,2,7,3,1,6,4]};
+const P10={n:10,R:['bbbbbaaaaa','bbdbbbbaca','dddbbbbcca','ddbbbeeeca','ddbbeeeccc','heeeeeffff','hheeeffggg','heejjjjggg','hhhhjjjgig','hjjjjjjjjg'],sol:[5,3,7,1,4,6,9,0,8,2]};
+const P7={n:7,R:['caaaabb','caaaaab','cccddbb','cdddddd','ccddeed','feeeegd','fffgggd'],sol:[2,6,1,3,5,0,4]};
+const COLOR8=[1,5,2,4,3,7,6,8,9,10]; // region a→tint 1, b→5 …  (the recolouring permutation)
+
+const reg=(p,i)=>L.indexOf(p.R[Math.floor(i/p.n)][i%p.n]);
+// cells a star at i rules out: rest of row, column, region + 8 neighbours
+function autoX(p,i){const n=p.n,r=Math.floor(i/n),c=i%n,out=[];for(let j=0;j<n*n;j++){if(j===i)continue;const rr=Math.floor(j/n),cc=j%n;if(rr===r||cc===c||reg(p,j)===reg(p,i)||(Math.abs(rr-r)<=1&&Math.abs(cc-c)<=1))out.push(j);}return out;}
+const at=(p,r,c)=>r*p.n+c;
+
+/* board: marks = {i: 's' star | 'x' cross | 'h' hinted star | 'w' wrong star (Standard) | 'm' missed (gave up) | 'ws' my wrong star (gave up)}
+   o.pal 'r' (A quiet) | 's' (B stronger); o.line 'ink' (A) | 'grey' (B); o.ring = cell index; o.trail = [cells] (drag); o.hl = Set of cells to shade (learn) */
+function sboard(p,marks={},o={}){
+  const n=p.n,S=o.size||369,cs=S/n,pal=o.pal||'r',col=o.colors||COLOR8;
+  const lineCol=o.line==='grey'?'var(--grid-thick)':'var(--region-line)',lw=o.line==='grey'?2:(n>=10?2.2:2.6);
+  let s='';
+  for(let i=0;i<n*n;i++){const r=Math.floor(i/n),c=i%n;s+=`<rect x="${c*cs}" y="${r*cs}" width="${cs}" height="${cs}" fill="var(--${pal}${col[reg(p,i)]})"/>`;}
+  if(o.hl)o.hl.forEach(i=>{const r=Math.floor(i/n),c=i%n;s+=`<rect x="${c*cs}" y="${r*cs}" width="${cs}" height="${cs}" fill="var(--text)" opacity=".10"/>`;});
+  if(o.red)o.red.forEach(i=>{const r=Math.floor(i/n),c=i%n;s+=`<rect x="${c*cs}" y="${r*cs}" width="${cs}" height="${cs}" fill="var(--lost-bg)"/>`;});
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--cell-line)" stroke-width="1"/>`;
+  let th='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c;
+    if(c<n-1&&reg(p,i)!==reg(p,i+1))th+=`M${(c+1)*cs} ${r*cs-lw/2}V${(r+1)*cs+lw/2}`;
+    if(r<n-1&&reg(p,i)!==reg(p,i+n))th+=`M${c*cs-lw/2} ${(r+1)*cs}H${(c+1)*cs+lw/2}`;}
+  s+=`<path d="${th}" stroke="${lineCol}" stroke-width="${lw}" stroke-linecap="butt"/>`;
+  if(o.trail){const pts=o.trail.map(i=>`${(i%n+.5)*cs},${(Math.floor(i/n)+.5)*cs}`).join(' ');s+=`<polyline points="${pts}" fill="none" stroke="var(--text)" stroke-opacity=".12" stroke-width="${cs*.62}" stroke-linecap="round" stroke-linejoin="round"/>`;}
+  const st=cs*.64,off=(cs-st)/2;
+  for(const [k,v] of Object.entries(marks)){const i=+k,x=(i%n)*cs,y=Math.floor(i/n)*cs;
+    const star=(fill,extra='')=>`<path d="${STAR}" transform="translate(${x+off} ${y+off}) scale(${st/24})" fill="${fill}" ${extra}/>`;
+    if(v==='s'||v==='f')s+=star('var(--text)');
+    else if(v==='w')s+=star('var(--wrong)');
+    else if(v==='m')s+=star('var(--text)','opacity=".28"');
+    else if(v==='ws')s+=`<path d="${STAR}" transform="translate(${x+off} ${y+off}) scale(${st/24})" fill="none" stroke="var(--lost-fg)" stroke-width="${1.6*24/st}"/>`;
+    else if(v==='h'){s+=star('var(--hint)');s+=`<circle cx="${x+cs-cs*.16}" cy="${y+cs*.16}" r="${Math.max(2.5,cs*.06)}" fill="var(--accent)"/>`;}
+    else if(v==='x'){const a=cs*.36,b=cs*.64;s+=`<path d="M${x+a} ${y+a}L${x+b} ${y+b}M${x+b} ${y+a}L${x+a} ${y+b}" stroke="var(--xmark)" stroke-width="${n>=10?1.6:1.8}" stroke-linecap="round"/>`;}
+  }
+  if(o.ring!=null){const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  if(o.finger){const i=o.finger,x=(i%n+.5)*cs,y=(Math.floor(i/n)+.5)*cs;s+=`<circle cx="${x}" cy="${y}" r="${cs*.55}" fill="var(--text)" opacity=".16"/><circle cx="${x}" cy="${y}" r="${cs*.3}" fill="var(--text)" opacity=".22"/>`;}
+  return `<svg class="sboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+
+// game states for the 8×8 sample
+function marksFromStars(p,stars,extraX=[]){const m={};const own={};stars.forEach(i=>{m[i]='s';autoX(p,i).forEach(j=>own[j]=1);});Object.keys(own).forEach(j=>{if(!m[j])m[j]='x';});extraX.forEach(j=>{if(!m[j])m[j]='x';});return m;}
+const s8=(r)=>at(P8,r,P8.sol[r]);
+const MID=marksFromStars(P8,[s8(0),s8(5)],[at(P8,3,6),at(P8,3,7),at(P8,4,6)]); // two stars + auto-✕ + three ✕ of my own
+
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const topTabs=(on)=>`<nav class="tabbar">${[['games','Games'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const spaceTabs=(on)=>`<nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const dots=(l,n=4)=>`<span class="lvl">${Array.from({length:n},(_,k)=>`<i class="${k<l?'f':''}"></i>`).join('')}</span>`;
+const gal=document.getElementById('gal');
+function section(h,n,items,cls='phones'){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="${cls}">${items.join('')}</div></section>`)}
+
+function game(o={}){
+  const mode=o.mode||'Paper',std=mode==='Standard';
+  const ctl=(i,l,dis)=>`<div class="ctl ${dis?'dis':''}"><span class="ib">${ic(i)}</span>${l}</div>`;
+  const ctrls=o.erase==='B'?ctl('undo','Undo')+ctl('clearx','Clear ✕')+ctl('bulb','Hint'):ctl('undo','Undo')+ctl('erase','Erase')+ctl('bulb','Hint');
+  return `<div class="scr">
+    <div class="topbar"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><span class="tb-title">${o.level||'Medium'} · ${mode}</span><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+    <div class="info"><div class="inf"><div>Hints</div><div class="inf-v">${o.hints??0}</div></div><div class="timer">${ic('pause',13,2.4)}<span>${o.time||'3:12'}</span></div><div class="inf r">${std?`<div>Mistakes</div><div class="inf-v mis">${o.mis??1}/3</div>`:''}</div></div>
+    <div class="barea">${sboard(o.p||P8,o.marks||MID,o.b||{})}</div>
+    <div class="lower"><div class="mhint">Tap: ${xSvg(13)} → ${starSvg(12)} → empty · Drag: ${xSvg(13)}</div><div class="ctrls">${ctrls}</div></div>
+  </div>${o.sheet||''}`;
+}
+
+// ------------------------------------------------------------------ 1 · Board look
+const A={pal:'r',line:'ink',ring:at(P8,3,7)},B={pal:'s',line:'grey',ring:at(P8,3,7)};
+section('1 · The board (pick A or B)',
+  `An 8×8 Medium game in Paper mode, 3 minutes in: two stars placed, Auto-✕ has crossed out what they rule out, and I've put three ✕ of my own on the right. Regions get a soft tint <b>and</b> a thick border, so they can be told apart even without the colours. ★ is ink; ✕ is a light grey mark (the ✕ that Auto-✕ adds look exactly like mine, to keep the board calm). Under the board: one quiet line reminding how marking works, then <b>Undo · Erase · Hint</b> (no number pad, so the board gets the space).<br><br><b>A · quiet tints, ink borders (recommended):</b> very soft tints, like the Stars picture on the start screen; the dark region borders carry the shape. Calm and paper-like, and the ★ stands out most. <b>B · stronger tints, grey borders:</b> the colours do more of the work and the borders are the same grey as Sudoku's box lines. Easier to see regions at a glance, but busier, and stars stand out a little less.`,
+  [col(phone('light',game({b:A})),'<b>A · quiet tints, ink borders</b> (recommended)'),col(phone('dark',game({b:A})),'A · dark'),col(phone('light',game({b:B})),'B · stronger tints, grey borders'),col(phone('dark',game({b:B})),'B · dark')]);
+
+// palette strip
+function palStrip(pal,theme,label){const sw=Array.from({length:10},(_,k)=>`<div style="width:34px;height:34px;border-radius:8px;background:var(--${pal}${k+1})"></div>`).join('');return `<div data-theme="${theme}" style="background:var(--card);padding:12px;border-radius:14px;display:flex;gap:6px">${sw}</div><div class="plabel" style="margin-top:6px">${label}</div>`;}
+section('',`The 10 region tints for each option (10×10 Expert uses all ten). Never orange, which keeps its meaning. At game start the tints are dealt out to the regions in a random order, so the same puzzle looks fresh each time.`,
+  [`<div>${palStrip('r','light','A · light')}</div>`,`<div>${palStrip('r','dark','A · dark')}</div>`,`<div>${palStrip('s','light','B · light')}</div>`,`<div>${palStrip('s','dark','B · dark')}</div>`]);
+
+// ------------------------------------------------------------------ 2 · Marking
+function cycleStrip(theme){
+  const cell=(inner)=>`<div style="width:56px;height:56px;border-radius:12px;background:var(--r1);display:grid;place-items:center;border:1px solid var(--cell-line)">${inner}</div>`;
+  const arr=`<span style="color:var(--text2);font-size:20px">→</span>`;
+  return `<div data-theme="${theme}" style="background:var(--bg);color:var(--text);padding:20px;border-radius:18px;display:flex;gap:12px;align-items:center">${cell('')}${arr}${cell(xSvg(26))}${arr}${cell(starSvg(36))}${arr}${cell('')}</div>`;
+}
+const DRAG_ROW=[at(P8,7,0),at(P8,7,1),at(P8,7,2),at(P8,7,3),at(P8,7,4)];
+const dragMarks=Object.assign({},MID);DRAG_ROW.slice(0,4).forEach(i=>{if(!dragMarks[i])dragMarks[i]='x';});
+const autoMarks=marksFromStars(P8,[s8(0),s8(5),s8(2)],[at(P8,3,6),at(P8,3,7),at(P8,4,6)]);
+const fresh=autoX(P8,s8(2)).filter(j=>!MID[j]);
+section('2 · Marking cells: tap, drag, Auto-✕',
+  `<b>Tap</b> a cell to cycle empty → ✕ → ★ → empty (it reacts on touch-down, like Sudoku). <b>Drag</b> a finger across cells to put ✕ on every empty cell it passes; dragging never removes anything and never touches a star. <b>Auto-✕</b> (on by default, Settings → Stars): when I place a star, the rest of its row, column and region and the 8 cells around it get ✕. It only follows the rules from <i>my</i> star, so in Paper it gives nothing away. If I remove that star again, the ✕ it added disappear; ✕ I placed myself stay. A star placed by a hint gets Auto-✕ too. Undo takes back a whole drag or a star with its Auto-✕ in one step.`,
+  [`<div class="pcol">${cycleStrip('light')}<div class="plabel">Tap cycles: empty → ✕ → ★ → empty</div>${cycleStrip('dark')}</div>`,
+   col(phone('light',game({marks:dragMarks,b:{...A,ring:null,trail:DRAG_ROW.slice(0,4),finger:DRAG_ROW[3]}})),'Dragging along the bottom row: ✕ appear under the finger'),
+   col(phone('light',game({marks:autoMarks,b:{...A,ring:s8(2),hl:new Set(fresh)}})),'A star in row 3: Auto-✕ crosses out its row, column, region and neighbours (the new ✕ shaded here only to show them)'),
+   col(phone('dark',game({marks:autoMarks,b:{...A,ring:s8(2)}})),'The same in dark')]);
+
+// ------------------------------------------------------------------ 3 · Erase
+section('3 · What Erase does (pick A or B)',
+  `Tapping already gets a cell back to empty, so Erase is a shortcut. <b>A · Erase empties the last cell (recommended):</b> the cell I touched last has a thin ink ring; Erase empties it (one tap instead of two when it holds a ★). It matches Sudoku, and the ring is also the keyboard cursor on the PC. <b>B · "Clear ✕":</b> no ring; the button removes <i>all</i> ✕ marks on the board at once and keeps the stars (undoable). Handy when the board gets cluttered, but it's a big action behind one tap.`,
+  [col(phone('light',game({b:A})),'<b>A · ring + Erase</b> (recommended): Erase would empty the ringed cell'),col(phone('light',game({erase:'B',b:{...A,ring:null}})),'B · no ring, "Clear ✕" removes every ✕')]);
+
+// ------------------------------------------------------------------ 4 · Standard + Paper not solved
+const wrongI=at(P8,2,6);
+const stdMarks=marksFromStars(P8,[s8(0),s8(5)],[]);delete stdMarks[wrongI];stdMarks[wrongI]='w';
+const hintI=s8(7);const stdMarks2=Object.assign({},stdMarks);stdMarks2[hintI]='h';autoX(P8,hintI).forEach(j=>{if(!stdMarks2[j])stdMarks2[j]='x';});
+const fullWrong={};P8.sol.forEach((c,r)=>fullWrong[at(P8,r,c)]='s');delete fullWrong[s8(2)];delete fullWrong[s8(3)];fullWrong[at(P8,2,7)]='s';fullWrong[at(P8,3,2)]='s';
+const notSolved=`<div class="dim-ov"></div><div class="sheet"><div class="grab"></div><h2>Not solved yet</h2><p>Something is wrong somewhere.</p><div class="btn">Keep going</div><div style="height:10px"></div><div class="btn2">Give up</div></div>`;
+section('4 · Standard mode, hints, and "Not solved yet" in Paper',
+  `<b>Standard:</b> a star in a wrong cell turns <b>red</b> straight away and counts as a mistake (Mistakes 1/3); 3 mistakes and the game is lost. A red star stays until I tap it away, and it gets no Auto-✕ (so a wrong star never spreads ✕ around). Correct stars lock. ✕ marks are never mistakes. <b>Hint:</b> places one correct star in an empty cell, in the hint grey with the small orange dot, locked. <b>Paper:</b> no feedback at all (Stars has nothing printed on the board to clash with). When all 8 stars are placed and the board is wrong, the usual sheet: <b>Not solved yet</b>, Keep going or Give up.`,
+  [col(phone('light',game({mode:'Standard',marks:stdMarks,b:{...A,ring:wrongI}})),'Standard: a wrong star is red, Mistakes 1/3'),col(phone('dark',game({mode:'Standard',marks:stdMarks2,hints:1,b:{...A,ring:hintI}})),'A hint placed the bottom-row star (dark)'),col(phone('light',game({marks:fullWrong,time:'6:40',b:{...A,ring:at(P8,3,2)},sheet:notSolved})),'Paper: 8 stars, but two are wrong')]);
+
+// ------------------------------------------------------------------ 5 · Results
+function won(theme){return `<div class="scr"><div class="res"><div class="win-ic">${ic('check',30,2.6)}</div><div class="win-h">Solved</div><div class="win-sub">Medium · Standard</div><div class="win-time">4:37</div>
+  <div class="nb">★ New best time!</div><div class="prev">Previous best 5:02</div>
+  <div class="card stats"><div class="st"><div class="st-k">Average time</div><div class="st-v">5:48</div></div><div class="st"><div class="st-k">Win streak</div><div class="st-v">4</div></div><div class="st"><div class="st-k">Hints used</div><div class="st-v">0</div></div><div class="st"><div class="st-k">Mistakes</div><div class="st-v">1/3</div></div></div>
+  <div style="height:26px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+function lost(){return `<div class="scr"><div class="res" style="padding-top:90px"><div class="win-ic lost">${ic('x',28,2.6)}</div><div class="win-h">Game over</div><div class="win-sub">Hard · Standard</div><div class="lost-msg">Three stars in the wrong place. Try the same puzzle again, or start a new one.</div>
+  <div class="card stats"><div class="st"><div class="st-k">Time</div><div class="st-v">7:15</div></div><div class="st"><div class="st-k">Hints used</div><div class="st-v">1</div></div></div>
+  <div style="height:26px"></div><div class="btn">Try again</div><div style="height:10px"></div><div class="btn2">New game</div><div class="link">Home</div><div class="link" style="padding-top:8px">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+function gaveUp(){const m={};P8.sol.forEach((c,r)=>m[at(P8,r,c)]=r<4?'f':'m');m[s8(5)]='f';const ws=at(P8,6,3);m[ws]='ws';
+  return `<div class="scr"><div class="res" style="padding-top:26px"><div class="win-h" style="font-size:30px">Solution</div><div class="win-sub">Medium · Paper · Gave up · 8:02</div>
+  <div style="display:flex;justify-content:center;margin-top:18px">${sboard(P8,m,{pal:'r',line:'ink',size:345,red:[ws]})}</div>
+  <div class="legend"><span>${starSvg(13)} you found</span><span><span style="opacity:.3">${starSvg(13)}</span> missed</span><span><svg width="14" height="14" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="var(--lost-bg)"/><path d="${STAR}" transform="translate(3 3) scale(.75)" fill="none" stroke="var(--lost-fg)" stroke-width="2.4"/></svg> wrong star</span></div>
+  <div style="height:22px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+section('5 · Result screens',
+  `Exactly like Sudoku's, with the Stars level and mode. <b>Won:</b> time, "New best time!", average, streak, hints and mistakes (Standard only) for Stars + that level + mode. <b>Lost:</b> Try again (same puzzle, fresh start) or New game; the solution isn't shown so Try again stays fair. <b>Gave up:</b> the solution, with the stars I'd found in ink, the ones I'd missed faded, and any star I'd put in a wrong cell as a red outline on a red tint. All three get <b>"See statistics ›"</b>.`,
+  [col(phone('light',won()),'Won (Standard)'),col(phone('dark',won()),'Won · dark'),col(phone('light',lost()),'Lost'),col(phone('light',gaveUp()),'Gave up'),col(phone('dark',gaveUp()),'Gave up · dark')]);
+
+// ------------------------------------------------------------------ 6 · Play home, start screen, Learn, Settings, Statistics
+function starsPlay(){
+  const Lv=[['Easy','7×7'],['Medium','8×8'],['Hard','9×9'],['Expert','10×10']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Stars</div>
+    <div class="cont"><div style="flex:1"><div class="k">CONTINUE</div><div class="t1">Medium · Paper</div><div class="t2">3:12 so far</div></div><div class="playbtn">${icFill('play',20)}</div></div>
+    <div class="sec-h">New game</div>
+    <div class="dlist">${Lv.map(([l,sz],i)=>`<div class="row ${i===1?'on':''}"><span class="row-t">${l}</span><span class="row-sz">${sz}</span>${dots(i+1)}<span class="row-chk">${i===1?ic('check',18,2.4):''}</span></div>`).join('')}</div>
+    <div style="height:18px"></div><div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+    <div style="height:18px"></div><div class="btn">Start Medium game</div>
+  </div>${spaceTabs('Play')}`;
+}
+function artSudoku(){const d='5 3 . . 7 . . . . 6 . . 1 9 5 . . . . 9 8 . . . . 6 .'.split(' ');let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const v=d[r*5+c];s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="var(--card)" stroke="var(--grid-thin)"/>`+(v&&v!=='.'?`<text x="${c*20+10}" y="${r*20+14.5}" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="600">${v}</text>`:'');}
+  s+=`<rect x="40" y="40" width="20" height="20" fill="var(--same)"/><text x="50" y="54.5" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="300">4</text><path d="M60 0v100M0 60h100" stroke="var(--grid-thick)" stroke-width="2"/>`;
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;}
+function artStars(){const R=['11223','11233','14433','44553','44555'];let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="var(--r${R[r][c]})" stroke="var(--grid-thin)" stroke-width=".6"/>`;}
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){if(c<4&&R[r][c]!==R[r][c+1])s+=`<path d="M${c*20+20} ${r*20}v20" stroke="var(--text)" stroke-width="1.8"/>`;if(r<4&&R[r][c]!==R[r+1][c])s+=`<path d="M${c*20} ${r*20+20}h20" stroke="var(--text)" stroke-width="1.8"/>`;}
+  [[0,1],[2,4]].forEach(([r,c])=>s+=`<path d="${STAR}" transform="translate(${c*20+3} ${r*20+3}) scale(.58)" fill="var(--text)"/>`);
+  [[1,0],[1,1],[1,2],[0,0],[0,2]].forEach(([r,c])=>s+=`<path d="M${c*20+7} ${r*20+7}l6 6M${c*20+13} ${r*20+7}l-6 6" stroke="var(--text3)" stroke-width="1.4" stroke-linecap="round"/>`);
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100">${s}</svg>`;}
+function artDuo(){const G=['ab.a','.ba.','b..a','a.b.'];let s='';
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){s+=`<rect x="${c*25}" y="${r*25}" width="25" height="25" fill="var(--card)" stroke="var(--grid-thin)"/>`;const v=G[r][c];
+    if(v==='a')s+=`<circle cx="${c*25+12.5}" cy="${r*25+12.5}" r="6.5" fill="var(--text)"/>`;if(v==='b')s+=`<rect x="${c*25+6.5}" y="${r*25+6.5}" width="12" height="12" rx="2.5" fill="none" stroke="var(--accent)" stroke-width="2.4"/>`;}
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;}
+function gamesHome(){
+  const cards=[['Sudoku',artSudoku(),'<b>Continue</b> · Expert · 12:48',''],['Stars',artStars(),'<b>Continue</b> · Medium · 3:12',''],['Duo',artDuo(),'<span class="badge-soon">Coming soon</span>','soon']];
+  return `<div class="scr"><div class="lt">Puzzles</div>${cards.map(([n,a,s,c])=>`<div class="acard ${c}">${a}<div class="t"><div class="n">${n}</div><div class="s">${s}</div></div></div>`).join('')}</div>${topTabs('Games')}`;
+}
+function starsLearn(){
+  const B=[['The rules','Rows, columns, regions, and no touching'],['How this app works','Marking ✕ and ★, Auto-✕, Paper and Standard, hints']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Learn</div>
+    <div style="font-size:15px;line-height:1.45;color:var(--text2);padding:0 20px 4px">How Stars works. Technique lessons follow in a later update.</div>
+    <div class="sec-h">Basics</div>
+    <div class="card">${B.map(([a,b])=>`<div class="lrow"><div style="flex:1"><div class="a">${a}</div><div class="b">${b}</div></div><span style="color:var(--text3)">${ic('chevR',18,2)}</span></div>`).join('')}</div>
+    <div class="sec-h">Techniques</div>
+    <div class="soonbox"><span style="color:var(--text3);margin-top:2px">${starSvg(22,'currentColor')}</span><div><b>Lessons coming later</b>Step-by-step lessons for every technique the Stars puzzles use, level by level, with practice boards.</div></div>
+  </div>${spaceTabs('Learn')}`;
+}
+function rulesPage(){
+  const p=P7,i=at(p,3,3);const nb=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)nb.push(at(p,3+dr,3+dc));
+  const m={[i]:'s'};nb.forEach(j=>m[j]='x');
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Learn</span></div>
+    <div class="lt" style="padding-top:4px;font-size:28px">The rules</div>
+    <div style="display:flex;justify-content:center">${sboard(p,m,{pal:'r',line:'ink',size:330,hl:new Set(nb),colors:[3,1,5,2,6,4,7,8,9,10]})}</div>
+    <div class="stepcard"><div class="k">Step 4 of 5</div>Stars may never touch, <b>not even corner to corner</b>. So a star rules out all 8 cells around it.</div>
+    <div class="stepnav"><span class="b">Back</span><span class="d"><i></i><i></i><i></i><i class="on"></i><i></i></span><span class="b p">Next</span></div>
+  </div>${spaceTabs('Learn')}`;
+}
+function settings(){
+  const g=(h,rows,f='')=>`<div class="sec-h" style="font-size:17px;padding:22px 20px 8px">${h}</div><div class="card">${rows}</div>${f}`;
+  return `<div class="scr"><div style="margin-top:-6px"><div class="lt">Settings</div>`+
+    g('General',`<div class="row" style="padding-top:8px;padding-bottom:8px">Theme<div class="seg sm" style="margin:0 0 0 auto;width:200px"><span class="on">Phone</span><span>Light</span><span>Dark</span></div></div><div class="row">Show timer<span class="sw"></span></div>`)+
+    g('Sudoku',`<div class="row">Highlight same numbers<span class="sw"></span></div><div class="row">Auto-remove notes<span class="sw"></span></div>`)+
+    g('Stars',`<div class="row">Auto-✕<span class="sw"></span></div>`,`<div class="sec-f">Placing a star puts ✕ on every cell that can no longer hold a star. Removing the star takes those ✕ away again.</div>`)+
+    g('Backup',`<div class="row act">Export backup${ic('share',20)}</div><div class="row act">Import backup${ic('down',20)}</div><div class="row">Last backup<span class="v">Today, 21:40</span></div>`)+
+    `</div></div>${topTabs('Settings')}`;
+}
+section('6 · Stars Play home and New game, the start screen, Learn, Settings',
+  `<b>Play home</b> like Sudoku's: the Continue card, then <b>New game</b> with the four levels, each showing its grid size and four level dots, then Paper / Standard (Paper preselected, last choice remembered). No "What you need for this level" link until the Stars lessons exist (Stage 8). <b>Start screen:</b> the Stars card becomes playable (its picture at full strength, name in ink) and shows "Continue · Level · time" like Sudoku's. <b>Learn:</b> Basics with two pages, <i>The rules</i> (stepped through on a small board like Sudoku's: row, column, region, no touching, one solution) and <i>How this app works</i> (plain text), then a quiet "Lessons coming later" box. <b>Settings</b> gets the Stars group with <b>Auto-✕</b> and a one-line explanation.`,
+  [col(phone('light',starsPlay()),'Stars · Play'),col(phone('dark',starsPlay()),'Play · dark'),col(phone('light',gamesHome()),'Start screen: Stars playable'),col(phone('light',starsLearn()),'Stars · Learn'),col(phone('dark',rulesPage()),'The rules, step 4 (dark)'),col(phone('light',settings()),'Settings with the Stars group')]);
+
+function overview(){
+  const rows=[['var(--text)','Sudoku','24','79%','6 h 12 m','7'],['var(--accent)','Stars','9','89%','52 m','5']];
+  return `<div class="scr"><div class="lt">Statistics</div>
+    <div class="seg sm"><span class="on">Overview</span><span>Sudoku</span><span>Stars</span><span class="off">Duo</span></div>
+    <div style="height:14px"></div>
+    <div class="card"><table class="gt"><tr><th>Game</th><th>Played</th><th>Win rate</th><th>Time</th><th>Best streak</th></tr>
+      ${rows.map(([c,n,p,w,t,b])=>`<tr><td><span class="dot" style="background:${c}"></span>${n}</td><td>${p}</td><td>${w}</td><td style="font-size:15px">${t}</td><td>${b}</td></tr>`).join('')}</table></div>
+    <div style="font-size:13px;color:var(--text2);padding:14px 20px 0">…totals and the Games per week chart as today, with Stars' bars in orange.</div>
+  </div>${topTabs('Statistics')}`;
+}
+function perStars(){
+  return `<div class="scr"><div class="lt">Statistics</div>
+    <div class="seg sm"><span>Overview</span><span>Sudoku</span><span class="on">Stars</span><span class="off">Duo</span></div>
+    <div style="height:10px"></div><div class="seg sm"><span>Easy</span><span class="on">Medium</span><span>Hard</span><span class="off">Expert</span></div>
+    <div style="height:8px"></div><div class="seg sm"><span class="on">All</span><span>Standard</span><span>Paper</span></div>
+    <div style="height:12px"></div>
+    <div class="card"><div class="nums">
+      <div><div class="l">Played</div><div class="v">5</div></div><div><div class="l">Wins</div><div class="v">5</div></div>
+      <div><div class="l">Win rate</div><div class="v">100%</div></div><div><div class="l">Perfect wins</div><div class="v">3</div></div>
+      <div><div class="l">Best time</div><div class="v">4:37</div><div class="u">Today</div></div><div><div class="l">Average time</div><div class="v">5:48</div><div class="u">of 5 wins</div></div>
+      <div><div class="l">Current streak</div><div class="v">4</div></div><div><div class="l">Best streak</div><div class="v">5</div></div></div></div>
+    <div style="font-size:13px;color:var(--text2);padding:14px 20px 0">…then the solve-time chart and history, as for Sudoku.</div>
+  </div>${topTabs('Statistics')}`;
+}
+section('',`<b>Statistics:</b> Stars appears in the Overview row list and the weekly chart in its colour, orange, once it has a finished game, and "Stars" becomes tappable in the picker. Its own page is Sudoku's page with four level tabs (Easy, Medium, Hard, Expert).`,
+  [col(phone('light',overview()),'Overview with Stars'),col(phone('dark',perStars()),'Stars chosen (dark)')]);
+
+// ------------------------------------------------------------------ 7 · PC
+function pcGame(theme){
+  const m=marksFromStars(P10,[at(P10,0,5),at(P10,4,4),at(P10,7,0)],[at(P10,9,7),at(P10,9,8)]);
+  const ctl=(i,l)=>`<div class="ctl"><span class="ib">${ic(i)}</span>${l}</div>`;
+  return `<div class="pc" data-theme="${theme}"><div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+    <div class="wide-body">${sboard(P10,m,{pal:'r',line:'ink',size:620,ring:at(P10,6,8)})}
+      <div class="wide-right">
+        <div class="wide-head"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+        <div class="wide-head"><span class="tb-title">Expert · Paper</span><div class="timer">${ic('pause',13,2.4)}<span>9:26</span></div></div>
+        <div class="wide-info"><span>Hints <b>0</b></span></div>
+        <div class="howcard">
+          <div class="hr">${xSvg(20)}<span class="t"><b>Click</b> once for ✕, twice for ★, three times to clear</span></div>
+          <div class="hr">${xSvg(20)}<span class="t"><b>Drag</b> with the mouse to put ✕ on many cells</span></div>
+        </div>
+        <div class="ctrls">${ctl('undo','Undo')}${ctl('erase','Erase')}${ctl('bulb','Hint')}</div>
+        <div class="kbd">Arrow keys move the ring · <kbd>X</kbd> ✕ · <kbd>S</kbd> or <kbd>Enter</kbd> ★ · <kbd>Shift</kbd>+arrows ✕ as you go · <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>Space</kbd> pause</div>
+      </div></div></div>`;
+}
+section('7 · On the PC (wide window) and the keyboard',
+  `Like Sudoku's wide layout: a big board (≈620 px) on the left; on the right the title and timer, hints/mistakes, a small card on how to mark with the mouse (there's no number pad), Undo · Erase · Hint and the keyboard line. <b>Keyboard:</b> arrow keys move the ring; <b>X</b> toggles ✕ and <b>S</b> or <b>Enter</b> toggles ★ on the ringed cell; <b>Shift + arrows</b> puts ✕ on each empty cell as the ring moves (the keyboard version of dragging); <b>Backspace/Delete</b> erases; <b>Ctrl+Z</b> undoes; <b>H</b> hint; <b>Space</b> pauses. Mouse: click = tap, drag = drag. (Shown with A, quiet tints.)`,
+  [col(pcGame('light'),'PC · Expert 10×10 · light'),col(pcGame('dark'),'PC · dark')]);
+</script>
+</body>
+</html>

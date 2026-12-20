@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Stage 6 mockups (Stars)
+
+- Added `design/stage6-mockups.html`: the Stars board, marking cells (tap cycling, drag for ✕, Auto-✕), Standard mode's red star, hints, Paper's "Not solved yet", the result screens, the Stars Play home and New game (four levels with grid sizes), the start-screen card once Stars is playable, the Stars Learn tab (Basics + "Lessons coming later"), the Settings Stars group (Auto-✕), Stars in Statistics, and the PC layout with the keyboard.
+- Chosen: board **B** (stronger region tints, grey region borders) and Erase **A** (a thin ring on the last cell touched; Erase empties it). Everything else approved as shown. Recorded in `SPEC.md` §14.11; the Stars keyboard is written into §4.4 and §8.3.
+- Design only; the app is unchanged.
+
 ## 2026-12-20 — Stage 5: the Puzzles shell
 
 - **New start screen "Puzzles"** with three game cards (direction C): each shows a small picture of its board and, when a game is in progress, "Continue · Level · time" in orange. Stars and Duo say **Coming soon** and can't be opened yet.
