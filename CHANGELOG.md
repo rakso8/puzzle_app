@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-20 — Stage 5 mockups
+
+- Added `design/stage5-mockups.html`: the Games start screen, Sudoku's own space (Play · Learn, "‹ Puzzles"), the shared Statistics page with game picker and Overview, the reorganised Settings with a "Delete games" sheet that asks which game, the new app icon, Install first and the PC view.
+- Chosen: start screen **C** (each game card shows a small picture of its board), game colours **1** (Sudoku ink, Stars orange, Duo soft grey), app icon **C** (four tiles: a 7, a star, a Duo shape and orange). Recorded in `SPEC.md` §14.10, with the new `g3` grey in §14.2.
+- Design only; the app is unchanged.
+
 ## 2026-12-20 — Stage 5 begins: new address and name
 
 - The GitHub repo is renamed `sudoku_app` → **`puzzle_app`**, and the app now lives at **https://rakso8.github.io/puzzle_app/**. The old address `/sudoku_app/` stops working (GitHub doesn't forward it), so the old Sudoku icon on the iPhone must be deleted and the app installed again from the new address.

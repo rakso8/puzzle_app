@@ -250,7 +250,7 @@ Statistics is a **top-level page** (tab bar: Games · **Statistics** · Settings
    - **Totals:** games played and **time spent playing**, all games together.
    - **One row per game:** games played, win rate, total time played, best streak.
    - **One chart:** **games played per week, split by game** (three bars side by side per week), so I can see what I've been playing most.
-   - Each game has one fixed colour wherever games are compared: **ink, orange and a soft middle grey** (no new bright colours; exact assignment at the Stage 5 mockups).
+   - Each game has one fixed colour wherever games are compared: **Sudoku = ink, Stars = orange, Duo = a soft middle grey** (`g3`, §14.2; decided at the Stage 5 mockups, colours option 1).
    - No combined numbers across games for times (times from different games aren't comparable).
 3. **Choosing a game** shows the per-game view described below (filters, eight numbers, solve-time chart, history), for that game only. Level filter tabs follow the game (Sudoku 6 levels, Stars/Duo 4).
 4. Stars and Duo show up in the Overview automatically once they exist (Stages 6–7).
@@ -341,7 +341,7 @@ From `design/stage4-mockups.html` (approved 2026-12-20, link option B):
 Two levels, like a building: the lobby has its own signs, each room has its own.
 
 - **Top level** — bottom tab bar **Games · Statistics · Settings**.
-  - **Games** (the start screen): three big cards — **Sudoku, Stars, Duo** — each with the game's name, a small icon, and **"Continue · Level · 4:12"** when that game has a game in progress. Nothing more on the cards.
+  - **Games** (the start screen): three big cards — **Sudoku, Stars, Duo** — each with a **small picture of that game's board** (Stage 5 mockups, direction C), the game's name, and **"Continue · Level · 4:12"** when that game has a game in progress. Nothing more on the cards.
   - **Statistics**: the shared page (§6.0).
   - **Settings**: shared (§8.3).
 - **Game space** — tapping a card opens that game's own space with a bottom tab bar **Play · Learn** and a **"‹ Puzzles"** back button at the top.
@@ -507,7 +507,7 @@ Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until t
 - Learn tab: rules (Basics) + "Lessons coming later".
 
 ### Stage 7 — Duo
-- Mockups first (the two symbols — not sun/moon —, = and × clues, Paper clash with printed symbols/clues, Standard red, PC layout + keyboard).
+- Mockups first (the two symbols — not sun/moon —, = and × clues, Paper clash with printed symbols/clues, Standard red, PC layout + keyboard); then redraw Duo's start-screen picture and the Duo tile in the app icon with the chosen symbol (§14.10).
 - Generator + technique grader (final list → §5.2), 1,500 puzzles per level, reshuffling (incl. symbol swap), no repeats.
 - Play, results, statistics and Learn Basics as for Stars.
 
@@ -574,6 +574,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 | `toggle-off` | `#E3DDD0` | `#3A3732` | switch off (on = `accent`) |
 | `bar` | `rgba(246,243,236,.86)` | `rgba(25,24,22,.84)` | translucent tab bar (blur 20px, saturate 180%) |
 | `new-best` bg / fg | `#FFEBDA` / `#C24C00` | `#3E2612` / `#FFA05C` | "New best time!" badge |
+| `g3` | `#B5AEA1` | `#7D776D` | soft middle grey: Duo's colour where games are compared (Stage 5) |
 | `lost` bg / fg | `#F8DCD6` / `#B82A21` | `#4B2520` / `#FF7B6E` | "Lost" pill (Won pill = ink, inverted) |
 
 ### 14.3 Typography
@@ -659,3 +660,15 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Stars regions:** up to 10 **soft, quiet region tints** that work in light and dark, plus **thick borders between regions** so regions can be told apart without relying on colour. Orange keeps its usual meaning (never a region colour). ★ in ink; ✕ as a light grey mark.
 - **Duo symbols:** two simple, clearly different shapes in ink and orange — **not a sun and a moon**; = and × clues as small marks on the cell edges. Picked at the Stage 7 mockups.
 - **App icon and Install first:** a new "Puzzles" icon in the same style (ink square, orange detail), "Install Puzzles". Designed at the Stage 5 mockups.
+
+### 14.10 Decided at the Stage 5 mockups
+
+From `design/stage5-mockups.html` (approved 2026-12-20: start screen **C**, colours **1**, icon **C**; everything else as proposed):
+- **Games start screen (C · board pictures):** title "Puzzles", then one `card` per game (22 px corners, soft shadow in light): a **100 px picture of a small piece of that game's board** on the left (Sudoku: a 5×5 corner with given numbers, one soft-orange cell with a thin number and a box line; Stars: a 5×5 corner with region tints, thick region borders, two ★ and a few ✕; Duo: a 4×4 corner with both symbols and an = and a × clue), and on the right the name (24 px, 600) and below it **"Continue · Level · time"** (Continue in orange) or nothing. Games not built yet: picture at half opacity, grey name, "COMING SOON" (12 px caps, `text3`), not tappable. The pictures are fixed drawings (not the live game). Duo's picture uses placeholder symbols until the Stage 7 mockups pick the real ones; then the picture is redrawn.
+- **Game space:** "‹ Puzzles" back at the top, the big title "Sudoku" on Play, the tab bar **Play · Learn** (two tabs). Everything else in the space as today.
+- **Statistics:** a small segmented **game picker** (Overview · Sudoku · Stars · Duo; games not built yet greyed and not tappable). **Overview:** a totals card (Games played · Time playing, as "6 h 12 m"), a card with one row per game (colour dot + name, Played, Win rate, Time, Best streak), and a **Games per week** chart card: the last 8 weeks, bars side by side per week in the game colours, y axis = games, a legend when more than one game has games. A game shows up in the rows, chart and legend once it has a finished game. Choosing a game shows today's per-game page with the picker above it.
+- **Game colours (option 1):** Sudoku = `text` (ink), Stars = `accent` (orange), Duo = `g3` (grey).
+- **Settings:** groups **General** (Theme, Show timer), **Sudoku** (Highlight same numbers, Auto-remove notes), **Stars** (Auto-✕, from Stage 6), **Backup** (Export, Import, Last backup), **Reset** (red **Delete games…**), then About. A footnote under Backup/Reset: one backup file holds every game and the settings.
+- **Delete games sheet:** red-tint bin icon, "Delete games", one line of explanation, a `card` list **Sudoku / Stars / Duo / All games** with each one's number of finished games (rows with no games greyed and not selectable; the chosen row in `peer` with an orange check), then "Export a backup first", a red button that names what happens ("Delete 24 Sudoku games" / "Delete all 24 games") and Cancel.
+- **App icon (C · the games):** ink square with four rounded dark tiles (`#2D2B27`): a paper-coloured **7**, a paper **★**, a paper Duo symbol (placeholder circle until Stage 7, then the real symbol) and one **orange** tile. Same drawing for the favicon, the home-screen icons and Install first.
+- **PC wide:** the three game cards side by side; Statistics Overview with totals and rows on the left and the chart on the right.
