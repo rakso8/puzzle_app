@@ -11,8 +11,8 @@ export function InstallFirst() {
             ))}
           </div>
         </div>
-        <h1>Install Sudoku</h1>
-        <p>Sudoku runs as an app from your Home Screen. Your games are saved there, so add it before you play.</p>
+        <h1>Install Puzzles</h1>
+        <p>Puzzles runs as an app from your Home Screen. Your games are saved there, so add it before you play.</p>
         <div className="card steps" style={{ padding: '4px 16px' }}>
           <InstallStep n={1}>
             Tap <b>Share</b>{' '}
@@ -28,7 +28,7 @@ export function InstallFirst() {
             Keep <b>Open as Web App</b> on, then tap <b>Add</b>.
           </InstallStep>
           <InstallStep n={4}>
-            Open <b>Sudoku</b> from your Home Screen.
+            Open <b>Puzzles</b> from your Home Screen.
           </InstallStep>
         </div>
         <div className="why">Games played here in Safari would be saved in a different place, so this page doesn't let you play.</div>

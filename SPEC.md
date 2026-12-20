@@ -493,7 +493,7 @@ Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until t
 
 ### Stage 5 — Puzzles shell
 - Mockups first: start screen (Games cards), game space navigation (Play · Learn, "‹ Puzzles"), the Statistics page with game picker + Overview, the reorganised Settings (incl. the "which game" delete sheet), new app icon and Install-first screen.
-- **Rename the repo** `sudoku_app` → `puzzle_app` (a one-time GitHub setting: ask first) **in the same step** as changing Vite `base` to `/puzzle_app/`, the manifest/app name to "Puzzles" and the deploy; check the new address works.
+- **Rename the repo** `sudoku_app` → `puzzle_app` (a one-time GitHub setting: ask first) **in the same step** as changing Vite `base` to `/puzzle_app/`, the manifest/app name to "Puzzles" and the deploy; check the new address works. **Done first, before the mockups (decided 2026-12-20)**: the Sudoku app runs at the new address under the name "Puzzles" until the build; games played there in between are not kept (fresh database, §2).
 - The **fresh `puzzles` database** (§9) with every table and field for three games, and the new backup format (§11) incl. "Delete games" per game.
 - Top level (Games · Statistics · Settings) and game spaces (Play · Learn); **Sudoku moved into its space, otherwise unchanged** (Play, game, results, Learn).
 - Statistics page with game picker and **Overview** (§6.0) — at first only Sudoku; result screens get "See statistics →".

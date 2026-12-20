@@ -1,8 +1,8 @@
-# Sudoku
+# Puzzles
 
-A personal, ad-free Sudoku app (PWA) for iPhone and Windows. Works offline; all data stays on the device.
+A personal, ad-free puzzle app (PWA) for iPhone and Windows. Works offline; all data stays on the device. Sudoku today; Stars and Duo are on the way (see SPEC.md §12).
 
-Live: https://rakso8.github.io/sudoku_app/ (install it from Safari → Share → Add to Home Screen).
+Live: https://rakso8.github.io/puzzle_app/ (install it from Safari → Share → Add to Home Screen).
 
 The design and rules live in [`SPEC.md`](SPEC.md); changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-20 — Stage 5 begins: new address and name
+
+- The GitHub repo is renamed `sudoku_app` → **`puzzle_app`**, and the app now lives at **https://rakso8.github.io/puzzle_app/**. The old address `/sudoku_app/` stops working (GitHub doesn't forward it), so the old Sudoku icon on the iPhone must be deleted and the app installed again from the new address.
+- App name is now **"Puzzles"** (home screen, browser tab, Install first screen). Inside it is still the Sudoku app from Stages 1–4; the Puzzles start screen, new icon, shared Statistics and fresh `puzzles` database follow later in Stage 5.
+- Done before the Stage 5 mockups (decided 2026-12-20) instead of together with the build. Games played at the new address before the Puzzles build will not be kept, because that build starts a fresh database (SPEC §2).
+- No database change.
+
 ## 2026-12-20 — Spec: Sudoku becomes Puzzles
 
 - `SPEC.md` reworked for **Puzzles**: one app with three games — **Sudoku** (unchanged), **Stars** (Star Battle-style: one star per row, column and region, no touching; 7×7–10×10) and **Duo** (Binairo-style: two symbols, balanced rows/columns, = and × clues; 6×6–10×10). Our own names and look, not copies of LinkedIn's Queens/Tango.

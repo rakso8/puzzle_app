@@ -3,9 +3,9 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
-// Served from https://rakso8.github.io/sudoku_app/
+// Served from https://rakso8.github.io/puzzle_app/
 export default defineConfig({
-  base: '/sudoku_app/',
+  base: '/puzzle_app/',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
@@ -14,11 +14,11 @@ export default defineConfig({
       injectRegister: false, // registered in src/main.tsx
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.svg'],
       manifest: {
-        name: 'Sudoku',
-        short_name: 'Sudoku',
-        description: 'Ad-free Sudoku with six graded levels. Works offline; your data stays on this device.',
-        start_url: '/sudoku_app/',
-        scope: '/sudoku_app/',
+        name: 'Puzzles',
+        short_name: 'Puzzles',
+        description: 'Ad-free puzzles. Works offline; your data stays on this device.',
+        start_url: '/puzzle_app/',
+        scope: '/puzzle_app/',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#F6F3EC',
@@ -32,7 +32,7 @@ export default defineConfig({
       workbox: {
         // Precache everything, including the six puzzle-bank chunks, so the app works fully offline.
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: '/sudoku_app/index.html',
+        navigateFallback: '/puzzle_app/index.html',
         cleanupOutdatedCaches: true,
       },
     }),
