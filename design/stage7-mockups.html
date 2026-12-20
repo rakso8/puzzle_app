@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzles — Stage 7 mockups (Duo)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:12px 28px 10px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.symsw{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3a3c}
+.symsw button{font:600 13px -apple-system,system-ui,"Segoe UI",sans-serif;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1d1d1f;cursor:pointer;display:flex;align-items:center;gap:6px}
+.symsw button.on{background:#1d1d1f;color:#fff}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:940px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px;line-height:1.4}
+.plabel b{color:#1d1d1f}
+.optcard{background:#fff;border-radius:20px;padding:18px 20px;width:300px;display:flex;flex-direction:column;gap:14px}
+.optcard h4{font-size:15px;color:#1d1d1f}
+.optcard p{font-size:12.5px;color:#6e6e73;line-height:1.45}
+
+/* ---------- tokens: SPEC §14.2 + Duo additions ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--wrong:#E0362C;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--toggle-off:#E3DDD0;--g3:#B5AEA1;--hint:#9A9488;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;
+  --given-bg:#EEE9DF;--clue:#857F73;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--card-shadow:0 1px 2px rgba(60,50,30,.05),0 6px 18px -10px rgba(60,50,30,.18)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--wrong:#FF5A4F;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--toggle-off:#3A3732;--g3:#7D776D;--hint:#807A6F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;
+  --given-bg:#2E2C28;--clue:#9C968A;
+  --board-shadow:none;--card-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:baseline;gap:10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.link{text-align:center;font-size:15px;color:var(--text2);padding:14px 0 0;width:100%;display:flex;justify-content:center;align-items:center;gap:2px}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.seg span.off{color:var(--text3)}
+.seg.sm span{font-size:13px;padding:6px 0}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:100px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+
+/* game screen */
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 8px}
+.tb-back{display:flex;align-items:center;gap:2px;font-size:17px;min-width:90px}
+.tb-title{font-size:16px;font-weight:600}
+.tb-more{min-width:90px;display:flex;justify-content:flex-end}
+.tb-more span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.info{display:flex;align-items:center;justify-content:space-between;padding:4px 22px 0;height:50px}
+.inf{width:90px;font-size:12px;color:var(--text2)}
+.inf.r{text-align:right}
+.inf-v{font-size:17px;font-weight:600;color:var(--text);margin-top:1px}
+.inf-v.mis{color:var(--wrong)}
+.timer{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 12px;font-size:22px;font-weight:300;letter-spacing:-.01em}
+.timer .ic{color:var(--text2)}
+.barea{position:absolute;left:0;right:0;top:148px;bottom:150px;display:flex;align-items:center;justify-content:center}
+.dboard{border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);display:block;flex:none}
+.lower{position:absolute;left:0;right:0;bottom:44px}
+.ctrls{display:flex;justify-content:space-around;padding:0 48px}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:11.5px;font-weight:500;color:var(--text2);position:relative}
+.ctl .ib{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--text)}
+.mhint{text-align:center;font-size:12.5px;color:var(--text2);padding:0 0 14px;display:flex;justify-content:center;align-items:center;gap:6px}
+
+/* sheet */
+.dim-ov{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:30px 30px 0 0;z-index:31;padding:10px 0 40px}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--text3);margin:0 auto 18px;opacity:.6}
+.sheet h2{text-align:center;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sheet p{text-align:center;font-size:15px;line-height:1.45;color:var(--text2);padding:6px 28px 18px}
+
+/* results */
+.res{text-align:center;padding:52px 0 0}
+.win-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--text);color:var(--bg)}
+.win-ic.lost{background:var(--lost-bg);color:var(--lost-fg)}
+.win-h{font-size:34px;font-weight:600;letter-spacing:-.025em}
+.win-sub{font-size:15px;color:var(--text2);margin-top:4px}
+.win-time{font-size:64px;font-weight:300;letter-spacing:-.03em;margin-top:18px;line-height:1}
+.nb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--nb-bg);color:var(--nb-fg);font-size:14px;font-weight:650}
+.prev{font-size:13px;color:var(--text2);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:30px !important}
+.st{padding:14px 16px;text-align:left}
+.st-k{font-size:13px;color:var(--text2)}
+.st-v{font-size:26px;font-weight:300;margin-top:3px}
+.lost-msg{font-size:15px;line-height:1.45;color:var(--text2);margin:14px 28px 0}
+.legend{display:flex;justify-content:center;gap:14px;font-size:12.5px;color:var(--text2);margin-top:12px;flex-wrap:wrap;padding:0 16px;align-items:center}
+.legend span{display:flex;align-items:center;gap:5px}
+
+/* play home */
+.cont{margin:6px 16px 0;padding:18px;border-radius:24px;background:var(--text);color:var(--bg);display:flex;align-items:center;gap:14px}
+.cont .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.cont .t1{font-size:20px;font-weight:600;margin-top:4px}
+.cont .t2{font-size:14px;opacity:.65;margin-top:2px}
+.playbtn{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.dlist{margin:0 10px}
+.dlist .row{border-radius:14px}
+.dlist .row.on{background:var(--card)}
+.row-t{flex:1}
+.row-sz{font-size:15px;color:var(--text2);margin-right:4px}
+.row-chk{width:20px;color:var(--accent)}
+
+/* games start */
+.acard{margin:0 16px 12px;background:var(--card);border-radius:22px;box-shadow:var(--card-shadow);display:flex;gap:16px;padding:14px;align-items:center}
+.acard .art{flex:none;border-radius:12px;overflow:hidden;display:block}
+.acard .t{flex:1}
+.acard .n{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.acard .s{font-size:14px;color:var(--text2);margin-top:6px}
+.acard .s b{color:var(--accent);font-weight:600}
+
+/* learn */
+.lrow{display:flex;align-items:center;padding:11px 16px;gap:12px}
+.lrow .a{font-size:17px}
+.lrow .b{font-size:13px;color:var(--text2);margin-top:2px}
+.soonbox{margin:0 16px;padding:18px 18px;border-radius:20px;border:1.5px dashed var(--sep);color:var(--text2);font-size:15px;line-height:1.45;display:flex;gap:14px;align-items:flex-start}
+.soonbox b{color:var(--text);font-weight:600;display:block;margin-bottom:2px}
+.stepcard{margin:14px 16px 0;padding:14px 16px;background:var(--card);border-radius:16px;font-size:15px;line-height:1.45}
+.stepcard .k{font-size:12px;color:var(--text2);font-weight:600;margin-bottom:4px}
+.stepnav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.stepnav .b{height:44px;padding:0 20px;border-radius:99px;background:var(--chip);display:flex;align-items:center;font-weight:600;font-size:15px}
+.stepnav .b.p{background:var(--text);color:var(--bg)}
+.stepnav .d{display:flex;gap:6px}
+.stepnav .d i{width:7px;height:7px;border-radius:50%;background:var(--text3)}
+.stepnav .d i.on{background:var(--text)}
+
+/* statistics */
+.gt{width:100%;border-collapse:collapse;font-size:15px}
+.gt th{font-size:11.5px;font-weight:500;color:var(--text2);text-align:right;padding:12px 10px 6px 0}
+.gt th:first-child{text-align:left;padding-left:16px}
+.gt td{padding:11px 10px 11px 0;text-align:right;font-weight:300;font-size:17px}
+.gt td:first-child{text-align:left;padding-left:16px;font-weight:500;font-size:16px}
+.gt td:last-child,.gt th:last-child{padding-right:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* PC */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.wide-body{display:flex;gap:56px;padding:40px 56px;align-items:center;justify-content:center;height:766px}
+.wide-right{width:340px;display:flex;flex-direction:column;gap:22px}
+.wide-head{display:flex;align-items:center;justify-content:space-between}
+.wide-head .tb-title{font-size:24px}
+.wide-info{display:flex;gap:18px;font-size:13px;color:var(--text2)}
+.wide-info b{color:var(--text);font-weight:600}
+.howcard{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.howcard .hr{display:flex;align-items:center;gap:12px}
+.howcard .hr .t{color:var(--text2)}
+.howcard .hr .t b{color:var(--text);font-weight:600}
+.kbd{font-size:12.5px;color:var(--text2);line-height:1.8}
+.kbd kbd{font:600 11px -apple-system,system-ui,'Segoe UI',sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+.pc .ctrls{padding:0;justify-content:flex-start;gap:18px}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Puzzles — Stage 7 mockups <small>Duo · design D · sample data</small></h1>
+  <div class="symsw" id="symsw">Show every screen with symbols:</div></div>
+
+<div class="intro">
+  <p>Stage 7 makes <b>Duo</b> playable: fill every cell with one of two symbols, never three of the same in a row (across or down), every row and column half and half, and the small <b>=</b> and <b>×</b> marks on cell edges say "same" or "different". Same look, modes and result screens as Sudoku and Stars. The boards are real puzzles with exactly one solution (6×6 on the phone, 10×10 on the PC). Sample data: an Easy game in progress, a few Duo games played.</p>
+  <ul>
+    <li><b>Two choices:</b> the <b>two symbols</b> (1: A, B or C — the switch at the top redraws every screen with your pick) and <b>what lights up in Paper</b> (3: A or B). Everything else is one proposal to approve or change.</li>
+    <li>Filling cells is fixed by the SPEC: <b>tap</b> cycles empty → first symbol → second symbol → empty; printed symbols can't be changed. Erase, the ring and the keyboard follow what Stars chose.</li>
+  </ul>
+</div>
+<div class="intro" style="padding-top:12px"><p style="padding:10px 14px;background:#fff;border-radius:12px"><b>Chosen 2026-12-21:</b> symbols <b>B</b> (ink dot and orange triangle) and Paper clash <b>B</b> (a broken clue always lights up, also between two of my own symbols). Everything else approved as shown. Recorded in SPEC §14.12.</p></div>
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ icons
+const P = {
+  games:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5Z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  erase:'<path d="M20 20H9L4.5 15.5a2 2 0 0 1 0-2.8L13.7 3.5a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L11 20"/><path d="m9 9 6.5 6.5"/>',
+  bulb:'<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5Z"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  mouse:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const icFill=(n,s)=>ic(n,s,0).replace('fill="none"','fill="currentColor"');
+const STAR='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
+
+// ------------------------------------------------------------------ the symbol options
+// v = 0 → first symbol (ink), v = 1 → second symbol (orange). s = size of the symbol's box.
+const SYMS={
+  A:{name:'Dot and ring',  short:'● ○'},
+  B:{name:'Dot and triangle', short:'● ▲'},
+  C:{name:'Square and dot', short:'■ ●'},
+};
+let SYM='B';
+function symShape(opt,v,cx,cy,s,col){
+  if(opt==='A'){ if(v===0)return `<circle cx="${cx}" cy="${cy}" r="${s*.42}" fill="${col}"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="${s*.355}" fill="none" stroke="${col}" stroke-width="${s*.14}"/>`; }
+  if(opt==='B'){ if(v===0)return `<circle cx="${cx}" cy="${cy}" r="${s*.42}" fill="${col}"/>`;
+    const h=s*.43,w=s*.43,y0=cy-h*1.0+s*.02,y1=cy+h*.78+s*.02;
+    return `<path d="M${cx} ${y0}L${cx+w} ${y1}L${cx-w} ${y1}Z" fill="${col}" stroke="${col}" stroke-width="${s*.13}" stroke-linejoin="round"/>`; }
+  // C
+  if(v===0){const a=s*.72;return `<rect x="${cx-a/2}" y="${cy-a/2}" width="${a}" height="${a}" rx="${s*.14}" fill="${col}"/>`;}
+  return `<circle cx="${cx}" cy="${cy}" r="${s*.42}" fill="${col}"/>`;
+}
+const symCol=v=>v===0?'var(--text)':'var(--accent)';
+const symSvg=(v,s=18,opt=SYM,col)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" style="display:inline-block;vertical-align:-2px">${symShape(opt,v,s/2,s/2,s*.92,col||symCol(v))}</svg>`;
+
+// ------------------------------------------------------------------ sample puzzles (prototype generator, unique solutions)
+// givens: '.' empty, '0' first symbol, '1' second. clues: [a,b,'='|'x'] between neighbouring cells a,b.
+const pc=(arr)=>arr.map(s=>{const m=s.match(/^(\d+)([=x])(\d+)$/);return [+m[1],+m[3],m[2]];});
+const P6={n:6,sol:'001101011001100110110100001011110010',givens:'.....1.1..0...........0...1..1...0..',
+  clues:pc(['26x32','21x27','7=8','22x28','6x12','11x17','0=1','15=16'])};
+const P10={n:10,sol:'1010011010010100110100101101011100110010110100110000110010110010110011110110010000100110111101100100',
+  givens:'1..00.................1................0....0.1..0..1....0..0.10.......1.1..........0.....11.1......',
+  clues:pc(['66=76','55x65','26=36','12x13','26x27','69x79','54x64','41x51','48x58','66=67','57x58','41x42'])};
+const sv=(p,i)=>+p.sol[i];
+const at=(p,r,c)=>r*p.n+c;
+const isGiven=(p,i)=>p.givens[i]!=='.';
+
+/* board.  marks = {i: 'm' mine (correct value) | 'M0'/'M1' mine with an explicit value | 'h' hinted | 'w0'/'w1' wrong (Standard, red)
+                    | 'f' missed (gave up, faded) | 'x' my wrong cell, corrected (gave up)}
+   o: size, ring, clash (Set of printed cells that light up), clashClue (Set of clue indexes that light up), hl (Set of cells shaded), finger */
+function dboard(p,marks={},o={}){
+  const n=p.n,S=o.size||369,cs=S/n,opt=o.sym||SYM,ss=cs*.5;
+  let s=`<rect width="${S}" height="${S}" fill="var(--card)"/>`;
+  for(let i=0;i<n*n;i++){const x=(i%n)*cs,y=Math.floor(i/n)*cs;
+    let fill=null;
+    if(isGiven(p,i))fill='var(--given-bg)';
+    if(o.clash&&o.clash.has(i))fill='var(--clash-bg)';
+    if(marks[i]==='x')fill='var(--lost-bg)';
+    if(fill)s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${fill}"/>`;}
+  if(o.hl)o.hl.forEach(i=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--text)" opacity=".08"/>`;});
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--grid-thin)" stroke-width="1"/>`;
+  // symbols
+  for(let i=0;i<n*n;i++){const cx=(i%n+.5)*cs,cy=(Math.floor(i/n)+.5)*cs,m=marks[i];
+    if(isGiven(p,i)){const v=+p.givens[i];s+=symShape(opt,v,cx,cy,ss,o.clash&&o.clash.has(i)?'var(--clash-fg)':symCol(v));continue;}
+    if(!m)continue;
+    if(m==='m'||m==='x')s+=symShape(opt,sv(p,i),cx,cy,ss,symCol(sv(p,i)));
+    else if(m[0]==='M')s+=symShape(opt,+m[1],cx,cy,ss,symCol(+m[1]));
+    else if(m==='h'){s+=symShape(opt,sv(p,i),cx,cy,ss,symCol(sv(p,i)));s+=`<circle cx="${(i%n+1)*cs-cs*.15}" cy="${Math.floor(i/n)*cs+cs*.15}" r="${Math.max(2.5,cs*.06)}" fill="var(--accent)"/>`;}
+    else if(m[0]==='w')s+=symShape(opt,+m[1],cx,cy,ss,'var(--wrong)');
+    else if(m==='f')s+=`<g opacity=".28">${symShape(opt,sv(p,i),cx,cy,ss,symCol(sv(p,i)))}</g>`;
+  }
+  // clues: a small badge on the shared edge
+  p.clues.forEach(([a,b,t],k)=>{
+    const ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+    const bad=o.clashClue&&o.clashClue.has(k),x=((ca+cb)/2+.5)*cs,y=((ra+rb)/2+.5)*cs,r=Math.max(7.5,cs*.17)*(bad?1.3:1);
+    const fg=bad?'var(--clash-fg)':'var(--clue)',w=Math.max(1.5,r*(bad?.24:.2));
+    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${bad?'var(--clash-bg)':'var(--card)'}"/>`;
+    if(t==='='){const d=r*.5,g=r*.24;s+=`<path d="M${x-d} ${y-g}H${x+d}M${x-d} ${y+g}H${x+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}
+    else{const d=r*.4;s+=`<path d="M${x-d} ${y-d}L${x+d} ${y+d}M${x+d} ${y-d}L${x-d} ${y+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}
+  });
+  if(o.ring!=null){const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="7" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  if(o.finger!=null){const i=o.finger,x=(i%n+.5)*cs,y=(Math.floor(i/n)+.5)*cs;s+=`<circle cx="${x}" cy="${y}" r="${cs*.45}" fill="var(--text)" opacity=".14"/>`;}
+  return `<svg class="dboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+
+// ------------------------------------------------------------------ game states on the 6×6
+const MINE6=[2,3,6,8,9,11,16,20,28,32]; // cells I've filled (all correct)
+const midMarks=()=>{const m={};MINE6.forEach(i=>m[i]='m');return m;};
+
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const topTabs=(on)=>`<nav class="tabbar">${[['games','Games'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const spaceTabs=(on)=>`<nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const dots=(l,n=4)=>`<span class="lvl">${Array.from({length:n},(_,k)=>`<i class="${k<l?'f':''}"></i>`).join('')}</span>`;
+let gal;
+function section(h,n,items,cls='phones'){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="${cls}">${items.join('')}</div></section>`)}
+
+function game(o={}){
+  const mode=o.mode||'Paper',std=mode==='Standard',opt=o.sym||SYM;
+  const ctl=(i,l)=>`<div class="ctl"><span class="ib">${ic(i)}</span>${l}</div>`;
+  return `<div class="scr">
+    <div class="topbar"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><span class="tb-title">${o.level||'Easy'} · ${mode}</span><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+    <div class="info"><div class="inf"><div>Hints</div><div class="inf-v">${o.hints??0}</div></div><div class="timer">${ic('pause',13,2.4)}<span>${o.time||'2:08'}</span></div><div class="inf r">${std?`<div>Mistakes</div><div class="inf-v mis">${o.mis??1}/3</div>`:''}</div></div>
+    <div class="barea">${dboard(o.p||P6,o.marks||midMarks(),{sym:opt,...(o.b||{})})}</div>
+    <div class="lower"><div class="mhint">Tap: ${symSvg(0,14,opt)} → ${symSvg(1,14,opt)} → empty</div><div class="ctrls">${ctl('undo','Undo')}${ctl('erase','Erase')}${ctl('bulb','Hint')}</div></div>
+  </div>${o.sheet||''}`;
+}
+
+// ------------------------------------------------------------------ start-screen picture and app icon (per symbol option)
+function artDuo(opt=SYM){
+  const G=['01.0','.10.','1..0','0.1.'];let s='';
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){s+=`<rect x="${c*25}" y="${r*25}" width="25" height="25" fill="var(--card)" stroke="var(--grid-thin)"/>`;const v=G[r][c];
+    if(v!=='.')s+=symShape(opt,+v,c*25+12.5,r*25+12.5,12.5,symCol(+v));}
+  const badge=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="5.2" fill="var(--card)"/>`+(t==='='?`<path d="M${x-2.6} ${y-1.3}h5.2M${x-2.6} ${y+1.3}h5.2" stroke="var(--clue)" stroke-width="1.3" stroke-linecap="round"/>`:`<path d="M${x-2.1} ${y-2.1}l4.2 4.2M${x+2.1} ${y-2.1}l-4.2 4.2" stroke="var(--clue)" stroke-width="1.3" stroke-linecap="round"/>`);
+  s+=badge(50,37.5,'=')+badge(62.5,75,'x');
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;
+}
+// icon tile: the two symbols side by side in paper on the dark tile (Duo = two)
+function iconDuo(opt,size=120){
+  const PAPER='#FFFDF8',TILE='#2D2B27',INK='#141311',OR='#FF6A00';
+  const sym=(v,cx,cy,s)=>symShape(opt,v,cx,cy,s,PAPER);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;border-radius:${size*.225}px"><rect width="100" height="100" fill="${INK}"/>
+    <rect x="18" y="18" width="30" height="30" rx="7" fill="${TILE}"/><path d="M27.2 27.3H38.8L31.4 41.6" fill="none" stroke="${PAPER}" stroke-width="3.4"/>
+    <rect x="52" y="18" width="30" height="30" rx="7" fill="${TILE}"/><path d="${STAR}" transform="translate(56 21.5) scale(.92)" fill="${PAPER}"/>
+    <rect x="18" y="52" width="30" height="30" rx="7" fill="${TILE}"/>${sym(0,26.6,67,11)}${sym(1,39.4,67,11)}
+    <rect x="52" y="52" width="30" height="30" rx="7" fill="${OR}"/></svg>`;
+}
+
+function render(){
+gal=document.getElementById('gal');gal.innerHTML='';
+document.getElementById('symsw').innerHTML='Show every screen with symbols:'+Object.keys(SYMS).map(k=>`<button class="${k===SYM?'on':''}" onclick="SYM='${k}';render()"><b>${k}</b> ${symSvg(0,14,k,'currentColor')}${symSvg(1,14,k,k===SYM?'#FF8A33':'#FF6A00')}</button>`).join('');
+
+// ------------------------------------------------------------------ 1 · Symbols
+const optCard=k=>`<div class="optcard"><h4>${k} · ${SYMS[k].name}${k==='B'?' <span style="color:#C24C00;font-size:12px">(recommended)</span>':''}</h4>
+  <div style="display:flex;gap:14px;align-items:center" data-theme="light"><div style="background:var(--card);border-radius:12px;padding:10px;display:flex;gap:10px">${symSvg(0,34,k)}${symSvg(1,34,k)}</div>
+  <div data-theme="dark" style="background:var(--card);border-radius:12px;padding:10px;display:flex;gap:10px">${symSvg(0,34,k)}${symSvg(1,34,k)}</div></div>
+  <div style="display:flex;gap:14px;align-items:center"><div data-theme="light" style="background:var(--bg);padding:8px;border-radius:14px">${artDuo(k)}</div>${iconDuo(k,100)}</div>
+  <p>${{A:'The classic look of this kind of puzzle: a filled dot and an empty ring. Very calm. But the ring is lighter than the dot, so the orange half of the board looks weaker, and a small ring and dot are a bit closer to each other on 10×10.',
+        B:'Two filled shapes with very different outlines: round and pointed. Easiest to tell apart at a glance, even on 10×10, in a hint, or in red (shape alone says which one it is). Both have the same visual weight, so the board looks balanced.',
+        C:'Also two filled shapes, but square vs round is a smaller difference than round vs pointed when the shapes are small. A square in a square cell also looks a bit like a filled cell.'}[k]}</p></div>`;
+section('1 · The two symbols (pick A, B or C)',
+  `First symbol in <b>ink</b>, second in <b>orange</b> (design D's two colours). The shapes must differ on their own, so the board still reads for anyone who mixes up colours, and in places where the colour changes: a red wrong symbol in Standard, a lit-up clash in Paper. None of them is a sun or a moon. Under each: the symbols on paper and in dark mode, the Duo picture for the start screen and the app icon (Duo's tile shows <b>both symbols side by side</b> — Duo is about two). <b>B · dot and triangle is my recommendation.</b>`,
+  ['A','B','C'].map(optCard));
+section('',`The same Easy 6×6 game (Paper, 2 minutes in) with each option. Use the switch at the top to see all the other screens with A or C.`,
+  ['A','B','C'].map(k=>col(phone('light',game({sym:k,b:{ring:16}})),`<b>${k} · ${SYMS[k].name}</b>${k==='B'?' (recommended)':''}`)).concat(['A','B','C'].map(k=>col(phone('dark',game({sym:k,b:{ring:16}})),`${k} · dark`))));
+
+// ------------------------------------------------------------------ 2 · Board: clues, printed symbols, tapping, Erase
+function cycleStrip(theme){
+  const cell=(inner,bg='var(--card)')=>`<div style="width:56px;height:56px;border-radius:12px;background:${bg};display:grid;place-items:center;border:1px solid var(--grid-thin)">${inner}</div>`;
+  const arr=`<span style="color:var(--text2);font-size:20px">→</span>`;
+  return `<div data-theme="${theme}" style="background:var(--bg);color:var(--text);padding:20px;border-radius:18px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;gap:12px;align-items:center">${cell('')}${arr}${cell(symSvg(0,30))}${arr}${cell(symSvg(1,30))}${arr}${cell('')}</div>
+    <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--text2)">${cell(symSvg(1,30),'var(--given-bg)')}<span>Printed: shaded cell, can't be changed.<br>Tapping it does nothing.</span></div></div>`;
+}
+function clueZoom(theme){
+  const p={n:3,givens:'0........',clues:pc(['0=1','4x5','4x7'])};
+  return `<div data-theme="${theme}" style="background:var(--bg);padding:16px;border-radius:18px">${dboard(p,{1:'M0',5:'M1'},{size:180,sym:SYM})}</div>`;
+}
+section('2 · The board: clues, printed symbols, tapping, Erase',
+  `The board is a plain grid on the same rounded card as Sudoku (no thick lines: Duo has no boxes or regions). <b>Clues</b> sit on the line between two cells as a small round badge with a grey <b>=</b> (same symbol) or <b>×</b> (different symbols); the badge cuts the grid line so the clue is easy to spot. <b>Printed symbols</b> sit on a softly shaded cell (like a locked cell) and can't be changed; my own symbols are the same shapes on plain paper. <b>Tap</b> cycles empty → ${symSvg(0,12)} → ${symSvg(1,12)} → empty, reacting on touch-down. <b>Ring + Erase</b> as in Stars: the cell I touched last has a thin ink ring and Erase empties it (one tap instead of up to two). No dragging (there's nothing to mark in bulk).`,
+  [`<div class="pcol">${cycleStrip('light')}<div class="plabel">Tap cycles; printed cells are shaded and locked</div>${cycleStrip('dark')}</div>`,
+   `<div class="pcol">${clueZoom('light')}<div class="plabel">Close-up: an = and two × clues</div>${clueZoom('dark')}</div>`,
+   col(phone('light',game({b:{ring:16,finger:16}})),'Tapping a cell: it changes as the finger touches, and gets the ring'),
+   col(phone('dark',game({b:{ring:16}})),'The same in dark')]);
+
+// ------------------------------------------------------------------ 3 · Paper clash marking
+// clue indexes in P6.clues: 0 = 26x32, 6 = 0=1
+const clashA=midMarks();clashA[32]='M1'; // a second symbol under the printed one at 26, across a × clue
+const clashB=midMarks();clashB[0]='M0';clashB[1]='M1'; // two of my own across the 0=1 clue
+const clashRow=midMarks();delete clashRow[3];clashRow[1]='M1';clashRow[13]='M1'; // column 1: mine r0 + printed r1 + mine r2 → three in a row
+section('3 · Paper: what lights up when a rule is broken (pick A or B)',
+  `Paper gives no feedback about right or wrong, only the SPEC's one exception: when my symbol breaks a rule <b>against something printed on the board</b>, the printed thing lights up in the clash red (like a starting number in Sudoku). Two cases are clear: <b>three in a row</b> that includes a printed symbol (the printed one lights up), and a clue broken <b>next to a printed symbol</b> (the clue and the printed symbol light up). The open question is a clue between <b>two of my own</b> symbols. The clue itself is printed, so it's arguably also "against the board".<br><br><b>A · only when a printed symbol is involved</b> (the SPEC's wording): a broken clue between two of my own symbols shows nothing. <b>B · a broken clue always lights up (recommended):</b> a clue is printed just like a starting symbol, so breaking it is a clash with the board. It never tells you whether a symbol is <i>right</i>, only that two neighbours contradict their printed mark, which you could check by eye. Three in a row made only of my own symbols shows nothing in both A and B, and neither does a row with too many of one symbol.`,
+  [col(phone('light',game({marks:clashRow,b:{ring:13,clash:new Set([7])}})),'A and B: three in a row with the printed symbol → it lights up'),
+   col(phone('light',game({marks:clashA,b:{ring:32,clash:new Set([26]),clashClue:new Set([0])}})),'A and B: a × broken next to a printed symbol → the clue and the printed symbol light up'),
+   col(phone('light',game({marks:clashB,b:{ring:1}})),'<b>A:</b> an = broken between two of my own symbols (top left) → nothing'),
+   col(phone('light',game({marks:clashB,b:{ring:1,clashClue:new Set([6])}})),'<b>B</b> (recommended): the same → the = lights up'),
+   col(phone('dark',game({marks:clashA,b:{ring:32,clash:new Set([26]),clashClue:new Set([0])}})),'Clash in dark')]);
+
+// ------------------------------------------------------------------ 4 · Standard, hint, Not solved yet
+const stdMarks=midMarks();stdMarks[13]='w1'; // r2c1 should be first symbol
+const hintMarks=midMarks();hintMarks[13]='w1';hintMarks[24]='h';
+// full but wrong board: flip a rectangle that keeps every row/column balanced
+function findSwap(p){const n=p.n,touch=new Set();p.clues.forEach(([a,b])=>{touch.add(a);touch.add(b);});
+  const ok=(g)=>{for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c;if(c<n-2&&g[i]===g[i+1]&&g[i]===g[i+2])return false;if(r<n-2&&g[i]===g[i+n]&&g[i]===g[i+2*n])return false;}return true;};
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=0;c<n;c++)for(let d=c+1;d<n;d++){const q=[at(p,a,c),at(p,a,d),at(p,b,c),at(p,b,d)];
+    if(q.some(i=>isGiven(p,i)||touch.has(i)))continue;const s=q.map(i=>sv(p,i));if(!(s[0]===s[3]&&s[1]===s[2]&&s[0]!==s[1]))continue;
+    const g=[...p.sol].map(Number);q.forEach(i=>g[i]=1-g[i]);if(ok(g))return q;}return [];}
+const SW=findSwap(P6);const fullWrong={};for(let i=0;i<36;i++)if(!isGiven(P6,i))fullWrong[i]=SW.includes(i)?'M'+(1-sv(P6,i)):'m';
+const notSolved=`<div class="dim-ov"></div><div class="sheet"><div class="grab"></div><h2>Not solved yet</h2><p>Something is wrong somewhere.</p><div class="btn">Keep going</div><div style="height:10px"></div><div class="btn2">Give up</div></div>`;
+section('4 · Standard mode, hints, and "Not solved yet" in Paper',
+  `<b>Standard:</b> a wrong symbol turns <b>red</b> straight away (its shape still says which one it is) and counts as a mistake; 3 mistakes and the game is lost. It stays until I tap it to something else; correct symbols lock. Paper's clash marking isn't used in Standard (red already says more). <b>Hint:</b> fills one correct symbol into an empty cell, with the small orange corner dot, locked. Unlike Sudoku's grey hinted numbers, a hinted symbol <b>keeps its own colour</b>, because in Duo the colour is part of the symbol. <b>Paper:</b> when every cell is filled and the board is wrong, the usual sheet: <b>Not solved yet</b>, Keep going or Give up.`,
+  [col(phone('light',game({mode:'Standard',marks:stdMarks,b:{ring:13}})),'Standard: a wrong symbol is red, Mistakes 1/3'),
+   col(phone('dark',game({mode:'Standard',marks:hintMarks,hints:1,b:{ring:24}})),'A hint filled the bottom-left cell (dark)'),
+   col(phone('light',game({marks:fullWrong,time:'4:51',b:{ring:SW[3]},sheet:notSolved})),'Paper: the board is full, but four cells are wrong')]);
+
+// ------------------------------------------------------------------ 5 · Results
+function won(theme){return `<div class="scr"><div class="res"><div class="win-ic">${ic('check',30,2.6)}</div><div class="win-h">Solved</div><div class="win-sub">Easy · Standard</div><div class="win-time">2:54</div>
+  <div class="nb">★ New best time!</div><div class="prev">Previous best 3:20</div>
+  <div class="card stats"><div class="st"><div class="st-k">Average time</div><div class="st-v">3:41</div></div><div class="st"><div class="st-k">Win streak</div><div class="st-v">3</div></div><div class="st"><div class="st-k">Hints used</div><div class="st-v">0</div></div><div class="st"><div class="st-k">Mistakes</div><div class="st-v">1/3</div></div></div>
+  <div style="height:26px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+function lost(){return `<div class="scr"><div class="res" style="padding-top:90px"><div class="win-ic lost">${ic('x',28,2.6)}</div><div class="win-h">Game over</div><div class="win-sub">Hard · Standard</div><div class="lost-msg">Three symbols in the wrong place. Try the same puzzle again, or start a new one.</div>
+  <div class="card stats"><div class="st"><div class="st-k">Time</div><div class="st-v">6:02</div></div><div class="st"><div class="st-k">Hints used</div><div class="st-v">1</div></div></div>
+  <div style="height:26px"></div><div class="btn">Try again</div><div style="height:10px"></div><div class="btn2">New game</div><div class="link">Home</div><div class="link" style="padding-top:8px">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+function gaveUp(){const m={};for(let i=0;i<36;i++)if(!isGiven(P6,i))m[i]=MINE6.includes(i)?'m':'f';m[13]='x';m[21]='x';
+  const leg=(inner,bg)=>`<svg width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="${bg}"/>${inner}</svg>`;
+  return `<div class="scr"><div class="res" style="padding-top:26px"><div class="win-h" style="font-size:30px">Solution</div><div class="win-sub">Easy · Paper · Gave up · 5:30</div>
+  <div style="display:flex;justify-content:center;margin-top:18px">${dboard(P6,m,{size:345})}</div>
+  <div class="legend"><span>${leg(symShape(SYM,0,8,8,9,'var(--text)'),'var(--card)')} yours</span><span>${leg(`<g opacity=".3">${symShape(SYM,0,8,8,9,'var(--text)')}</g>`,'var(--card)')} not filled</span><span>${leg(symShape(SYM,1,8,8,9,'var(--accent)'),'var(--lost-bg)')} was wrong</span><span>${leg('','var(--given-bg)')} printed</span></div>
+  <div style="height:22px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+section('5 · Result screens',
+  `Exactly like Sudoku's and Stars', with the Duo level and mode. <b>Won:</b> time, "New best time!", average, streak, hints and mistakes (Standard only) for Duo + that level + mode. <b>Lost:</b> Try again (same puzzle, fresh start) or New game; no solution shown, so Try again stays fair. <b>Gave up:</b> the solution, with my symbols as they were, the cells I hadn't filled faded, and any cell I'd got wrong showing the right symbol on a red tint. All three get <b>"See statistics ›"</b>.`,
+  [col(phone('light',won()),'Won (Standard)'),col(phone('dark',won()),'Won · dark'),col(phone('light',lost()),'Lost'),col(phone('light',gaveUp()),'Gave up'),col(phone('dark',gaveUp()),'Gave up · dark')]);
+
+// ------------------------------------------------------------------ 6 · Play home, start screen, Learn, Statistics
+function duoPlay(){
+  const Lv=[['Easy','6×6'],['Medium','6×6'],['Hard','8×8'],['Expert','10×10']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Duo</div>
+    <div class="cont"><div style="flex:1"><div class="k">CONTINUE</div><div class="t1">Easy · Paper</div><div class="t2">2:08 so far</div></div><div class="playbtn">${icFill('play',20)}</div></div>
+    <div class="sec-h">New game</div>
+    <div class="dlist">${Lv.map(([l,sz],i)=>`<div class="row ${i===1?'on':''}"><span class="row-t">${l}</span><span class="row-sz">${sz}</span>${dots(i+1)}<span class="row-chk">${i===1?ic('check',18,2.4):''}</span></div>`).join('')}</div>
+    <div style="height:18px"></div><div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+    <div style="height:18px"></div><div class="btn">Start Medium game</div>
+  </div>${spaceTabs('Play')}`;
+}
+function artSudoku(){const d='5 3 . . 7 . . . . 6 . . 1 9 5 . . . . 9 8 . . . . 6 .'.split(' ');let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const v=d[r*5+c];s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="var(--card)" stroke="var(--grid-thin)"/>`+(v&&v!=='.'?`<text x="${c*20+10}" y="${r*20+14.5}" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="600">${v}</text>`:'');}
+  s+=`<rect x="40" y="40" width="20" height="20" fill="var(--same)"/><text x="50" y="54.5" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="300">4</text><path d="M60 0v100M0 60h100" stroke="var(--grid-thick)" stroke-width="2"/>`;
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;}
+const TL={light:['#E9D8B8','#CDE0C8','#DDCDE8','#EFCFC4','#C8D9EA'],dark:['#4C4030','#34473A','#463A52','#503A33','#31445A']};
+function artStars(theme){const R=['11223','11233','14433','44553','44555'];let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="${TL[theme][+R[r][c]-1]}" stroke="var(--grid-thin)" stroke-width=".6"/>`;}
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){if(c<4&&R[r][c]!==R[r][c+1])s+=`<path d="M${c*20+20} ${r*20}v20" stroke="var(--text)" stroke-width="1.8"/>`;if(r<4&&R[r][c]!==R[r+1][c])s+=`<path d="M${c*20} ${r*20+20}h20" stroke="var(--text)" stroke-width="1.8"/>`;}
+  [[0,1],[2,4]].forEach(([r,c])=>s+=`<path d="${STAR}" transform="translate(${c*20+3} ${r*20+3}) scale(.58)" fill="var(--text)"/>`);
+  [[1,0],[1,1],[1,2],[0,0],[0,2]].forEach(([r,c])=>s+=`<path d="M${c*20+7} ${r*20+7}l6 6M${c*20+13} ${r*20+7}l-6 6" stroke="var(--text3)" stroke-width="1.4" stroke-linecap="round"/>`);
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100">${s}</svg>`;}
+function gamesHome(theme){
+  const cards=[['Sudoku',artSudoku(),'<b>Continue</b> · Expert · 12:48'],['Stars',artStars(theme),'<b>Continue</b> · Medium · 3:12'],['Duo',artDuo(),'<b>Continue</b> · Easy · 2:08']];
+  return `<div class="scr"><div class="lt">Puzzles</div>${cards.map(([n,a,s])=>`<div class="acard">${a}<div class="t"><div class="n">${n}</div><div class="s">${s}</div></div></div>`).join('')}</div>${topTabs('Games')}`;
+}
+function duoLearn(){
+  const B=[['The rules','Two symbols, no three in a row, half and half, = and ×'],['How this app works','Tapping, Paper and Standard, hints, pausing']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Learn</div>
+    <div style="font-size:15px;line-height:1.45;color:var(--text2);padding:0 20px 4px">How Duo works. Technique lessons follow in a later update.</div>
+    <div class="sec-h">Basics</div>
+    <div class="card">${B.map(([a,b])=>`<div class="lrow"><div style="flex:1"><div class="a">${a}</div><div class="b">${b}</div></div><span style="color:var(--text3)">${ic('chevR',18,2)}</span></div>`).join('')}</div>
+    <div class="sec-h">Techniques</div>
+    <div class="soonbox"><span style="color:var(--text3);margin-top:2px;display:flex;gap:3px">${symSvg(0,16,SYM,'currentColor')}${symSvg(1,16,SYM,'currentColor')}</span><div><b>Lessons coming later</b>Step-by-step lessons for every technique the Duo puzzles use, level by level, with practice boards.</div></div>
+  </div>${spaceTabs('Learn')}`;
+}
+function rulesPage(){
+  const p={n:6,sol:P6.sol,givens:'....................................',clues:[]};
+  const m={};[12,13,14,15,16,17].forEach(i=>m[i]='m');m[13]='M0';m[14]='M0';
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Learn</span></div>
+    <div class="lt" style="padding-top:4px;font-size:28px">The rules</div>
+    <div style="display:flex;justify-content:center">${dboard({...p,sol:'000000'+'000000'+'100110'.replace(/./g,c=>c)+'0'.repeat(18)},{12:'M1',13:'M0',14:'M0',15:'M1',16:'M1',17:'M0'},{size:330,hl:new Set([12,13,14,15,16,17])})}</div>
+    <div class="stepcard"><div class="k">Step 3 of 5</div>Every row and every column has <b>the same number of each symbol</b>: three ${symSvg(0,13)} and three ${symSvg(1,13)} in a 6×6 row.</div>
+    <div class="stepnav"><span class="b">Back</span><span class="d"><i></i><i></i><i class="on"></i><i></i><i></i></span><span class="b p">Next</span></div>
+  </div>${spaceTabs('Learn')}`;
+}
+section('6 · Duo Play home and New game, the start screen, Learn',
+  `<b>Play home</b> like Stars': the Continue card, then <b>New game</b> with the four levels — <b>Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10</b> — each with its grid size and four level dots, then Paper / Standard (Paper preselected, last choice remembered). No "What you need for this level" link until the Duo lessons exist (Stage 8). <b>Start screen:</b> the Duo card becomes playable, with its picture redrawn in the chosen symbols and the new clue badges, and "Continue · Level · time". <b>Learn:</b> Basics with two pages, <i>The rules</i> (stepped through on a small board: two symbols, no three in a row, half and half, = and ×, one solution) and <i>How this app works</i> (plain text), then the "Lessons coming later" box. <b>Settings</b> gets no Duo group: Duo has no options of its own.`,
+  [col(phone('light',duoPlay()),'Duo · Play'),col(phone('dark',duoPlay()),'Play · dark'),col(phone('light',gamesHome('light')),'Start screen: Duo playable'),col(phone('dark',gamesHome('dark')),'Start screen · dark'),col(phone('light',duoLearn()),'Duo · Learn'),col(phone('dark',rulesPage()),'The rules, step 3 (dark)')]);
+
+function overview(){
+  const rows=[['var(--text)','Sudoku','24','79%','6 h 12 m','7'],['var(--accent)','Stars','9','89%','52 m','5'],['var(--g3)','Duo','6','83%','24 m','3']];
+  return `<div class="scr"><div class="lt">Statistics</div>
+    <div class="seg sm"><span class="on">Overview</span><span>Sudoku</span><span>Stars</span><span>Duo</span></div>
+    <div style="height:14px"></div>
+    <div class="card"><table class="gt"><tr><th>Game</th><th>Played</th><th>Win rate</th><th>Time</th><th>Best streak</th></tr>
+      ${rows.map(([c,n,p,w,t,b])=>`<tr><td><span class="dot" style="background:${c}"></span>${n}</td><td>${p}</td><td>${w}</td><td style="font-size:15px">${t}</td><td>${b}</td></tr>`).join('')}</table></div>
+    <div style="font-size:13px;color:var(--text2);padding:14px 20px 0">…totals and the Games per week chart as today, with Duo's bars in grey.</div>
+  </div>${topTabs('Statistics')}`;
+}
+section('',`<b>Statistics:</b> Duo appears in the Overview rows and the weekly chart in its colour, the soft grey, once it has a finished game, and "Duo" becomes tappable in the picker. Its own page is the same page with four level tabs (Easy, Medium, Hard, Expert).`,
+  [col(phone('light',overview()),'Overview with Duo'),col(phone('dark',overview()),'Overview · dark')]);
+
+// ------------------------------------------------------------------ 7 · PC
+function pcGame(theme){
+  const m={};for(let i=0;i<46;i++)if(!isGiven(P10,i)&&(i*7)%4!==0)m[i]='m';[55,57,58,64,65,66,67,76].forEach(i=>{if(!isGiven(P10,i))m[i]='m';});
+  const ctl=(i,l)=>`<div class="ctl"><span class="ib">${ic(i)}</span>${l}</div>`;
+  return `<div class="pc" data-theme="${theme}"><div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+    <div class="wide-body">${dboard(P10,m,{size:620,ring:47})}
+      <div class="wide-right">
+        <div class="wide-head"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+        <div class="wide-head"><span class="tb-title">Expert · Paper</span><div class="timer">${ic('pause',13,2.4)}<span>11:42</span></div></div>
+        <div class="wide-info"><span>Hints <b>0</b></span></div>
+        <div class="howcard">
+          <div class="hr"><span style="color:var(--text2)">${ic('mouse',20)}</span><span class="t"><b>Click</b> once for ${symSvg(0,13)}, twice for ${symSvg(1,13)}, three times to clear</span></div>
+        </div>
+        <div class="ctrls">${ctl('undo','Undo')}${ctl('erase','Erase')}${ctl('bulb','Hint')}</div>
+        <div class="kbd">Arrow keys move the ring · <kbd>1</kbd> ${symSvg(0,11)} · <kbd>2</kbd> ${symSvg(1,11)} · <kbd>Enter</kbd> cycle · <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>Space</kbd> pause</div>
+      </div></div></div>`;
+}
+section('7 · On the PC (wide window) and the keyboard',
+  `Like Stars' wide layout: a big board (≈620 px) on the left; on the right the title and timer, hints/mistakes, a small card on clicking, Undo · Erase · Hint and the keyboard line. <b>Keyboard:</b> arrow keys move the ring; <b>1</b> puts the first symbol and <b>2</b> the second in the ringed cell (top row or numpad; pressing the same key again empties it, like Sudoku's numbers); <b>Enter</b> cycles like a tap; <b>Backspace/Delete</b> erases; <b>Ctrl+Z</b> undoes; <b>H</b> hint; <b>Space</b> pauses. Mouse: click = tap.`,
+  [col(pcGame('light'),'PC · Expert 10×10 · light'),col(pcGame('dark'),'PC · dark')]);
+}
+render();
+</script>
+</body>
+</html>

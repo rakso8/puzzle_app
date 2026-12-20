@@ -233,13 +233,14 @@ Four levels, graded by the hardest technique needed:
 ### 5.4 Filling cells
 
 - **Tap** a cell to cycle **empty → symbol 1 → symbol 2 → empty**. Printed (given) symbols can't be changed.
-- The two symbols are **simple, clearly different shapes in design D's colours (ink and orange)** — **not a sun and a moon**. The exact shapes are picked at the Stage 7 mockups.
-- Keyboard on PC: decided at the Stage 7 mockups.
+- The two symbols are **simple, clearly different shapes in design D's colours (ink and orange)** — **not a sun and a moon**: an **ink dot ●** (first symbol) and an **orange triangle ▲** (second), picked at the Stage 7 mockups (§14.12).
+- **Erase** empties the cell touched last (thin ring), as in Stars.
+- Keyboard on PC (Stage 7 mockups): arrow keys move the ring, **1** puts ● and **2** puts ▲ in the ringed cell (top row or numpad; the same key again empties it), **Enter** cycles like a tap, **Backspace/Delete** erases, **Ctrl+Z** undoes, **H** hint, **Space** pauses. Mouse: click = tap.
 
 ### 5.5 Modes
 
 - **Paper** (default) and **Standard**, as in Sudoku (§3.3).
-- **Paper:** no feedback, except a placement that breaks a rule **against what's printed on the board** is marked — e.g. it makes three in a row with printed symbols, or contradicts an = / × clue next to a printed symbol (the printed symbol or clue lights up). Clashes between only my own symbols show nothing. Full but wrong board → "Not solved yet" with Keep going / Give up.
+- **Paper:** no feedback, except a placement that breaks a rule **against what's printed on the board** is marked — e.g. it makes three in a row with printed symbols, or contradicts an = / × clue next to a printed symbol (the printed symbol or clue lights up). **A broken clue always lights up, also between two of my own symbols**, because the clue itself is printed (decided at the Stage 7 mockups, option B). Three in a row made only of my own symbols, or a row with too many of one symbol, shows nothing. Full but wrong board → "Not solved yet" with Keep going / Give up.
 - **Standard:** a wrong symbol (compared with the solution) turns **red**, counts as a mistake; **3 mistakes → Lost**.
 - Everything else as §4.6.
 
@@ -375,7 +376,7 @@ Two levels, like a building: the lobby has its own signs, each room has its own.
 
 **Wide layout (Windows PC, ~900 px and wider):** board on the left, input and controls on the right (per game); the top level uses the width for cards side by side.
 
-**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. **Stars** (Stage 6 mockups): see §4.4. Duo's keyboard is decided at its mockups (arrow keys + Ctrl+Z + Space at least).
+**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. **Stars** (Stage 6 mockups): see §4.4. **Duo** (Stage 7 mockups): see §5.4.
 
 ---
 
@@ -665,7 +666,7 @@ Chosen 2026-12-18 from `design/mockups.html` → option **D · Mix** (the refere
 - **Start screen (Games):** three big cards (game name, small icon, "Continue · Level · time" when a game is in progress); calm, nothing more. Top-level tab bar Games · Statistics · Settings; game spaces get Play · Learn and a "‹ Puzzles" back button.
 - **Game colours where games are compared** (Statistics overview chart and rows): **ink, orange and a soft middle grey** — one per game, always the same; no new bright colours. Assignment fixed at the Stage 5 mockups.
 - **Stars regions:** up to 10 **soft, quiet region tints** that work in light and dark, plus **thick borders between regions** so regions can be told apart without relying on colour. Orange keeps its usual meaning (never a region colour). ★ in ink; ✕ as a light grey mark.
-- **Duo symbols:** two simple, clearly different shapes in ink and orange — **not a sun and a moon**; = and × clues as small marks on the cell edges. Picked at the Stage 7 mockups.
+- **Duo symbols:** two simple, clearly different shapes in ink and orange — **not a sun and a moon**; = and × clues as small marks on the cell edges. Picked at the Stage 7 mockups: ● and ▲ (§14.12).
 - **App icon and Install first:** a new "Puzzles" icon in the same style (ink square, orange detail), "Install Puzzles". Designed at the Stage 5 mockups.
 
 ### 14.10 Decided at the Stage 5 mockups
@@ -704,3 +705,24 @@ From `design/stage6-mockups.html` (approved 2026-12-20: board **B**, Erase **A**
 - **Settings:** a **Stars** group with **Auto-✕** (default on) and the footnote "Placing a star puts ✕ on every cell that can no longer hold a star. Removing the star takes those ✕ away again."
 - **Statistics:** Stars appears in the Overview (rows, weekly chart, legend) in orange once it has a finished game; its own page has four level tabs.
 - **PC wide:** the board (≈620 px) on the left; on the right "‹ Play" and the menu, the title and timer, hints/mistakes, a small card on marking with the mouse (click once ✕, twice ★, three times clear; drag for ✕), Undo · Erase · Hint, and the keyboard line (§4.4).
+
+### 14.12 Decided at the Stage 7 mockups
+
+From `design/stage7-mockups.html` (approved 2026-12-21: symbols **B**, Paper clash **B**; everything else as proposed):
+- **Symbols (B · dot and triangle):** the first symbol is a filled **ink dot ●**, the second a filled **orange triangle ▲** with softly rounded corners, both about half the cell. Round against pointed tells them apart even without colour (red in Standard, lit up in Paper, small on 10×10).
+- **Board:** a plain grid on the same rounded board card as Sudoku (14 px corners, shadow in light), 1 px `grid-thin` cell lines, no thick lines. **Printed symbols** sit on a softly shaded cell (`given-bg`: `#EEE9DF` light / `#2E2C28` dark) and are locked; my symbols are the same shapes on plain `card`.
+- **Clues:** a small round badge (`card` fill, about a third of a cell across) centred on the line between the two cells, cutting the grid line, with a grey (`text2`) **=** or **×**.
+- **Tapping** cycles empty → ● → ▲ → empty on touch-down; tapping a printed cell does nothing. No dragging. **Ring + Erase** as in Stars (§14.11).
+- **Under the board (iPhone):** the line "Tap: ● → ▲ → empty", then **Undo · Erase · Hint** as 52 px circles.
+- **Paper clash (B):** three in a row that includes a printed symbol → that printed symbol lights up (`clash-bg` cell, symbol in `clash-fg`); a broken = / × clue → the clue badge lights up (larger, `clash-bg` fill, `clash-fg` mark), plus the printed symbol next to it if there is one. A broken clue lights up **also between two of my own symbols** (the clue is printed). Three in a row of only my own symbols and row/column balance show nothing. Not used in Standard.
+- **Standard:** a wrong symbol is drawn in `wrong` red, counts as a mistake and stays until tapped to something else; correct symbols lock.
+- **Hint:** fills one correct symbol into an empty cell with the small orange corner dot, locked. A hinted symbol **keeps its own colour** (in Duo the colour is part of the symbol).
+- **Paper "Not solved yet"** when every cell is filled and the board is wrong (Keep going / Give up).
+- **Result screens** as Sudoku's. **Gave up** shows the solution: my symbols as they were, cells I hadn't filled faded, cells I'd got wrong with the right symbol on a `lost` tint, printed cells shaded, and a one-line legend.
+- **Play home:** Continue card, then **New game**: Easy 6×6 · Medium 6×6 · Hard 8×8 · Expert 10×10, each with its grid size and four level dots; Paper / Standard; "Start <level> game". No "What you need for this level" link until Stage 8.
+- **Start screen:** the Duo card becomes playable; its picture (a 4×4 corner with ● and ▲ and an = and a × badge) is redrawn with the chosen symbols.
+- **App icon:** Duo's tile shows a **paper ● and ▲ side by side** (replacing the placeholder circle of §14.10).
+- **Learn:** an intro line, **Basics** with *The rules* (stepped through on a small board: two symbols, no three in a row, half and half, = and ×, one solution) and *How this app works* (plain text), then **Techniques** with the dashed "Lessons coming later" box.
+- **Settings:** no Duo group (Duo has no options of its own).
+- **Statistics:** Duo appears in the Overview (rows, weekly chart, legend) in `g3` grey once it has a finished game; its own page has four level tabs.
+- **PC wide:** the board (≈620 px) on the left; on the right "‹ Play" and the menu, title and timer, hints/mistakes, a small card on clicking (once ●, twice ▲, three times clear), Undo · Erase · Hint and the keyboard line (§5.4).

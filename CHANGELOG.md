@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 — Stage 7 mockups (Duo)
+
+- Added `design/stage7-mockups.html`: three options for Duo's two symbols (with the start-screen picture and app icon for each), the board with = and × clue badges and shaded printed symbols, tap cycling, ring + Erase, Paper's clash marking, Standard's red symbol, hints, "Not solved yet", the result screens, the Duo Play home and New game (Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10), the start screen with Duo playable, the Duo Learn tab (Basics + "Lessons coming later"), Duo in Statistics, and the PC layout with the keyboard.
+- Chosen: symbols **B** (an ink dot and an orange triangle) and Paper clash **B** (a broken = or × clue always lights up, also between two of my own symbols). Everything else approved as shown. Recorded in `SPEC.md` §14.12; the Duo keyboard is written into §5.4 and the clash rule into §5.5.
+- Design only; the app is unchanged.
+
 ## 2026-12-20 — Stage 6: Stars
 
 - **Stars is playable** (SPEC §4): one ★ in every row, column and coloured region, and stars never touch. Four levels: **Easy 7×7, Medium 8×8, Hard 9×9, Expert 10×10**, in Paper and Standard.
