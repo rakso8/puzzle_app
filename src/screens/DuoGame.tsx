@@ -5,14 +5,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { finishActiveGame, saveActiveGame } from '../data/repo';
 import { DOT, TRI } from '../duo/grid';
 import {
-  applyHint,
   erase,
   findClashes,
-  findHint,
   isFull,
   isLost,
   isSolved,
   isWrong,
+  placeHinted,
   puzzleOf,
   settle,
   tap,
@@ -20,7 +19,10 @@ import {
   undo,
 } from '../duo/logic';
 import { GAMES, MAX_MISTAKES, MODE_NAMES, type DuoActive, type GameRecord, type Result, type Settings } from '../game/types';
-import { DuoBoard, DuoSymbol } from '../ui/DuoBoard';
+import { DUO_MISTAKE_TEXT, DUO_TECH_NAME, duoHint, type DuoHint } from '../hints/duo';
+import { DUO_TECH_LEVEL, type DuoTech } from '../duo/techniques';
+import { DuoBoard, DuoSymbol, type DuoLessonLook } from '../ui/DuoBoard';
+import { HintCard, dropKeptHint, hintKey, keepHint, keptHint, type HintActions, type HintStage, type HintView } from '../ui/HintCard';
 import { Icon } from '../ui/Icon';
 import { Sheet, formatTime, press, useWide } from '../ui/common';
 
@@ -29,11 +31,29 @@ interface Props {
   settings: Settings;
   onExit: () => void;
   onFinished: (record: GameRecord, snapshot: DuoActive) => void;
+  /** "Learn this technique →": open the lesson (the game is saved and paused first). */
+  onLearn: (tech: DuoTech) => void;
+}
+
+/** An open hint (SPEC §12 Stage 9): what it found, how far I've read, and the ringed cell it was asked from. */
+interface OpenHint {
+  h: DuoHint;
+  stage: HintStage;
+  k: number;
+  prefer: number | null;
+}
+
+/** Back from a lesson: the same hint, worked out again from the same board. */
+function restoreHint(g: DuoActive): OpenHint | null {
+  const kept = keptHint(g.gameId, g.hints);
+  if (!kept) return null;
+  const h = duoHint(g, kept.prefer);
+  return h ? { h, stage: kept.stage, k: kept.k, prefer: kept.prefer } : null;
 }
 
 type SheetKind = null | 'giveUp' | 'notSolved';
 
-export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
+export function DuoGame({ initial, settings, onExit, onFinished, onLearn }: Props) {
   const wide = useWide();
   // A symbol left pending when the game was last closed is judged now (the ring is gone).
   const [game, setGame] = useState(() => settle(initial));
@@ -46,6 +66,8 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [elapsed, setElapsed] = useState(initial.elapsedMs);
+  const [hint, setHint] = useState<OpenHint | null>(() => restoreHint(settle(initial)));
+  useEffect(dropKeptHint, []);
 
   const gameRef = useRef(game);
   const clock = useRef<{ base: number; since: number | null }>({ base: initial.elapsedMs, since: performance.now() });
@@ -142,6 +164,7 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
   const onPress = useCallback(
     (i: number) => {
       if (inputBlocked) return;
+      setHint(null); // tapping the board closes the hint card, and the tap works as usual
       setRing(i);
       const next = tap(gameRef.current, i);
       if (next) commit(next);
@@ -172,14 +195,63 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
     commit(r.game);
   }, [inputBlocked, commit, setRing]);
 
+  /** Every tap on Hint counts as one hint (a pending symbol is judged first); the card then shows the nudge (or a mistake). */
   const onHint = useCallback(() => {
-    if (inputBlocked) return;
-    const g = gameRef.current;
-    const cell = findHint(g, ringRef.current);
-    if (cell === null) return;
-    setRing(cell);
-    commit(applyHint(g, cell));
-  }, [inputBlocked, commit, setRing]);
+    if (inputBlocked || hint) return;
+    const g = settle(gameRef.current);
+    const prefer = ringRef.current;
+    const h = duoHint(g, prefer);
+    if (!h) {
+      if (g !== gameRef.current) commit(g);
+      return;
+    }
+    const next = { ...g, hints: g.hints + 1 };
+    commit(next);
+    if (isLost(next)) return;
+    if (h.kind === 'wrong') setRing(h.cell);
+    setHint({ h, stage: 'nudge', k: 0, prefer });
+  }, [inputBlocked, hint, commit, setRing]);
+
+  const hintActions: HintActions = {
+    onClose: () => setHint(null),
+    onStep: (k) => setHint((x) => (x ? { ...x, stage: 'why', k } : x)),
+    onDo: () => {
+      if (!hint || hint.h.kind !== 'step') return;
+      const place = hint.h.place;
+      setHint(null);
+      setRing(place[0][0]);
+      commit(placeHinted(gameRef.current, place));
+    },
+    onClear: () => {
+      if (!hint || hint.h.kind !== 'wrong') return;
+      const next = erase(gameRef.current, hint.h.cell);
+      setHint(null);
+      if (next) commit(next);
+    },
+    onLearn: () => {
+      if (!hint || hint.h.kind !== 'step') return;
+      const tech = hint.h.tech;
+      keepHint({ gameId: gameRef.current.gameId, hints: gameRef.current.hints, prefer: hint.prefer, stage: hint.stage, k: hint.k });
+      pauseClock();
+      persist(gameRef.current);
+      void saving.current.then(() => onLearn(tech));
+    },
+  };
+  const hintView: HintView | null = !hint
+    ? null
+    : hint.h.kind === 'wrong'
+      ? { kind: 'wrong', line: DUO_MISTAKE_TEXT }
+      : {
+          kind: 'step',
+          name: DUO_TECH_NAME[hint.h.tech],
+          level: DUO_TECH_LEVEL[hint.h.tech],
+          levels: 4,
+          texts: hint.h.steps.map((x) => x.text),
+          stage: hint.stage,
+          k: hint.k,
+        };
+  const hintRef = useRef({ view: hintView, actions: hintActions });
+  hintRef.current = { view: hintView, actions: hintActions };
 
   const onPause = useCallback(() => {
     settleNow();
@@ -199,7 +271,7 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
       if (e.altKey) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        onUndo();
+        if (!hintRef.current.view) onUndo();
         return;
       }
       if (e.ctrlKey || e.metaKey) return;
@@ -211,6 +283,16 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
         return;
       }
       if (sheet || ending.current) return;
+      // While a hint is open its keys come first; the board's keys wait until it's closed.
+      const open = hintRef.current;
+      if (open.view) {
+        if (hintKey(e, open.view, open.actions)) return;
+        if (e.key === ' ' || e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          onPause();
+        }
+        return;
+      }
       const moves: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       if (moves[e.key]) {
         e.preventDefault();
@@ -258,6 +340,13 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
   const hinted = useMemo(() => new Set(game.hinted), [game.hinted]);
   const clashes = useMemo(() => findClashes(game), [game]);
 
+  /** The board while a hint is open: the step's highlights, or the wrong cell. */
+  const hintLook: DuoLessonLook | undefined = !hint
+    ? undefined
+    : hint.h.kind === 'wrong'
+      ? { wrongAt: hint.h.cell }
+      : hint.h.steps[hint.stage === 'nudge' ? 0 : hint.k].marks;
+  const hintRed = useMemo(() => (hint?.h.kind === 'wrong' ? new Set([hint.h.cell]) : undefined), [hint]);
   const title = `${GAMES.duo.levels[game.difficulty]} · ${MODE_NAMES[game.mode]}`;
   const time = formatTime(elapsed);
 
@@ -290,6 +379,8 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
           hinted={hinted}
           clashCells={clashes.cells}
           clashClues={clashes.clues}
+          redCells={hintRed}
+          lesson={hintLook}
           onPress={onPress}
         />
       )}
@@ -393,7 +484,7 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
             </div>
             <div className="wide-info">
               <span>
-                Hints <b>{game.hints}</b>
+                Hints <b className={hint ? 'hint-on' : ''}>{game.hints}</b>
               </span>
               {game.mode === 'standard' && (
                 <span>
@@ -401,6 +492,11 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
                 </span>
               )}
             </div>
+            {hintView ? (
+              <div className={`lower ${paused ? 'dim' : ''}`}>
+                <HintCard view={hintView} {...hintActions} />
+              </div>
+            ) : (
             <div className={`lower ${paused ? 'dim' : ''}`}>
               <div className="howcard">
                 <div>
@@ -415,9 +511,10 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
               </div>
               {controls}
             </div>
+            )}
             <div className="kbd">
               Arrow keys move the ring · <kbd>1</kbd> <DuoSymbol v={DOT} size={11} /> · <kbd>2</kbd> <DuoSymbol v={TRI} size={11} /> · <kbd>Enter</kbd> cycle ·{' '}
-              <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>Space</kbd> pause
+              <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (then <kbd>Enter</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>L</kbd> learn, <kbd>Esc</kbd> close) · <kbd>Space</kbd> pause
             </div>
           </div>
         </div>
@@ -437,7 +534,7 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
         <div className="info">
           <div className="inf">
             <div>Hints</div>
-            <div className="inf-v">{game.hints}</div>
+            <div className={`inf-v ${hint ? 'hint-on' : ''}`}>{game.hints}</div>
           </div>
           {timerBtn}
           <div className="inf r">
@@ -452,11 +549,14 @@ export function DuoGame({ initial, settings, onExit, onFinished }: Props) {
           </div>
         </div>
         <div className="board-area">{boardBlock}</div>
-        <div className={`lower ${paused ? 'dim' : ''}`}>
-          <div className="mhint">
-            Tap: <DuoSymbol v={DOT} /> → <DuoSymbol v={TRI} /> → empty
+        <div className={`lower ${hintView ? 'hint-slot' : ''} ${paused ? 'dim' : ''}`}>
+          <div className={hintView ? 'hint-keep' : undefined}>
+            <div className="mhint">
+              Tap: <DuoSymbol v={DOT} /> → <DuoSymbol v={TRI} /> → empty
+            </div>
+            {controls}
           </div>
-          {controls}
+          {hintView && <HintCard view={hintView} {...hintActions} />}
         </div>
       </div>
       {sheets}

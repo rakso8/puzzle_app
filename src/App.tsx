@@ -3,7 +3,7 @@ import { finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveAc
 import { createGame, retryGame } from './game/newGame';
 import { createStarsGame, retryStarsGame } from './stars/newGame';
 import { createDuoGame, retryDuoGame } from './duo/newGame';
-import type { ActiveGame, Difficulty, GameId, GameRecord, LastChoice, Mode, Settings } from './game/types';
+import { GAMES, type ActiveGame, type Difficulty, type GameId, type GameRecord, type LastChoice, type Mode, type Settings } from './game/types';
 import { Game } from './screens/Game';
 import { StarsGame } from './screens/StarsGame';
 import { DuoGame } from './screens/DuoGame';
@@ -13,7 +13,7 @@ import { ResultScreen } from './screens/Results';
 import { SettingsScreen } from './screens/Settings';
 import { StatsScreen, type StatsView } from './screens/Statistics';
 import { InstallFirst } from './screens/TabScreens';
-import type { LearnRoute } from './learn/route';
+import { lessonRoute, type AnyTech, type LearnRoute } from './learn/route';
 import { SPACE_TABS, TOP_TABS, TabBar, type SpaceTab, type TopTab } from './ui/common';
 
 // The Learn tab's content is loaded only when it is first opened.
@@ -77,6 +77,8 @@ export default function App() {
   const [statsView, setStatsView] = useState<StatsView>('overview');
   const [learnRoute, setLearnRoute] = useState<LearnRoute>({ page: 'home' });
   const [busy, setBusy] = useState(false);
+  /** A lesson opened from a hint: the game to go back to (SPEC §14.14). */
+  const [returnTo, setReturnTo] = useState<GameId | null>(null);
 
   useTheme(settings?.theme);
 
@@ -134,12 +136,14 @@ export default function App() {
     setSpace(game);
     setSpaceTab('play');
     setLearnRoute({ page: 'home' });
+    setReturnTo(null);
     setRoute({ name: 'tabs' });
   }, []);
 
   /** "‹ Puzzles": back to the Games start screen. */
   const leaveSpace = useCallback(() => {
     setSpace(null);
+    setReturnTo(null);
     setTop('games');
   }, []);
 
@@ -154,13 +158,24 @@ export default function App() {
       setSpaceTab('play');
       setRoute({ name: 'tabs' });
     };
+    /** "Learn this technique →": the game (already saved and paused) waits while its lesson opens. */
+    const onLearn = async (tech: AnyTech) => {
+      const game = route.game;
+      const a = await loadActiveGame(game);
+      setActives((x) => ({ ...x, [game]: a }));
+      setSpace(game);
+      setSpaceTab('learn');
+      setLearnRoute(lessonRoute(tech));
+      setReturnTo(game);
+      setRoute({ name: 'tabs' });
+    };
     const onFinished = (record: GameRecord, snapshot: ActiveGame) => {
       setActives((x) => ({ ...x, [record.game]: undefined }));
       setRoute({ name: 'result', record, snapshot });
     };
-    if (g?.game === 'sudoku') return <Game key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
-    if (g?.game === 'stars') return <StarsGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
-    if (g?.game === 'duo') return <DuoGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
+    if (g?.game === 'sudoku') return <Game key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
+    if (g?.game === 'stars') return <StarsGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
+    if (g?.game === 'duo') return <DuoGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
   }
 
   if (route.name === 'result') {
@@ -185,6 +200,12 @@ export default function App() {
   if (space) {
     const game = space;
     const last = settings.last[game];
+    const waiting = returnTo === game ? actives[game] : undefined;
+    const backToGame = () => {
+      setReturnTo(null);
+      setRoute({ name: 'game', game });
+    };
+    const fromGame = waiting ? { level: GAMES[game].levels[waiting.difficulty], onBack: backToGame } : undefined;
     return (
       <>
         {spaceTab === 'play' && (
@@ -206,11 +227,11 @@ export default function App() {
         {spaceTab === 'learn' && (
           <Suspense fallback={<div className="screen" />}>
             {game === 'sudoku' ? (
-              <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+              <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
             ) : game === 'stars' ? (
-              <StarsLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+              <StarsLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
             ) : (
-              <DuoLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+              <DuoLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
             )}
           </Suspense>
         )}
@@ -220,6 +241,8 @@ export default function App() {
           onTab={(t) => {
             // Tapping Learn again while on a lesson goes back to the Learn list (like iOS).
             if (t === 'learn' && spaceTab === 'learn') setLearnRoute({ page: 'home' });
+            // From a lesson opened by a hint, Play goes straight back to the waiting game.
+            if (t === 'play' && waiting) return backToGame();
             setSpaceTab(t);
           }}
         />

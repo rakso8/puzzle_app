@@ -10,6 +10,7 @@ import { solveUnique, countSolutions } from '../src/stars/solver';
 import { shuffleStars } from '../src/stars/shuffle';
 import { gradeStars } from '../src/stars/techniques';
 import * as L from '../src/stars/logic';
+import { starsHint } from '../src/hints/stars';
 import type { StarsActive } from '../src/game/types';
 let fails = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log('FAIL', m); } };
@@ -60,8 +61,8 @@ ok(g.history.length === h0 + 1 && empties.every((i) => L.markAt(g, i) === 1), 'd
 g = L.undo(g)!.game; ok(empties.every((i) => L.markAt(g, i) === 0), 'drag undone');
 // solve via hints
 let guard = 0;
-while (!L.isSolved(g) && guard++ < 20) { const h = L.findHint(g, null); if (h === null) break; g = L.applyHint(g, h, true); }
-ok(L.isSolved(g), 'solved by hints (' + g.hints + ')');
+while (!L.isSolved(g) && guard++ < 200) { const h = starsHint(g, null); if (!h || h.kind !== 'step') break; g = h.star !== undefined ? L.placeHinted(g, h.star, true) : L.crossCells(g, h.elims, false)!; }
+ok(L.isSolved(g), 'solved by hints');
 // standard: wrong star counts mistake, no auto
 let st = mk('standard');
 const wrong = [...Array(st.size * st.size).keys()].find((i) => !solutionCells(st.solution).includes(i))!;

@@ -7,7 +7,6 @@
 
 import { MAX_MISTAKES, type HistoryEntry, type StarsActive } from '../game/types';
 import { parseStars, solutionCells, type StarsPuzzle } from './grid';
-import { StarsState, findStarsStep } from './techniques';
 
 const MAX_HISTORY = 400;
 export const EMPTY = 0;
@@ -177,35 +176,16 @@ export function isSolved(g: StarsActive): boolean {
 }
 export const isLost = (g: StarsActive) => g.mode === 'standard' && g.mistakes >= MAX_MISTAKES;
 
-// ---------------------------------------------------------------- hints
+// ---------------------------------------------------------------- hints (SPEC §12 Stage 9)
+// Which step a hint shows is worked out in src/hints/stars.ts. "Do it" for a star is below; for
+// cells ruled out it is crossCells (✕ like my own). Every tap on Hint counts (the screen adds it).
 
-/**
- * The star to give as a hint (SPEC §4.6): worked out from my correct stars only, so wrong stars
- * never steer it. The ringed cell if it holds a hidden star, else the first star the technique
- * solver finds. Never a cell that already has a correct star.
- */
-export function findHint(g: StarsActive, prefer: number | null): number | null {
-  const sol = solutionCells(g.solution);
-  const right = sol.filter((i) => markAt(g, i) === STAR);
-  const open = sol.filter((i) => markAt(g, i) !== STAR);
-  if (!open.length) return null;
-  if (prefer !== null && open.includes(prefer)) return prefer;
-  const s = new StarsState(puzzleOf(g), right);
-  for (let guard = 0; guard < 500 && !s.solved(); guard++) {
-    const step = findStarsStep(s);
-    if (!step) break;
-    const star = step.stars.find((i) => open.includes(i));
-    if (star !== undefined) return star;
-    s.apply(step);
-  }
-  return open[0];
-}
-
-export function applyHint(g: StarsActive, cell: number, autoX: boolean): StarsActive {
+/** Do it: a star from a hint. Hinted look, locked, no undo step; Auto-✕ if that setting is on. */
+export function placeHinted(g: StarsActive, cell: number, autoX: boolean): StarsActive {
   const d = new Draft(g);
   const wasStar = markAt(g, cell) === STAR;
   d.set(cell, STAR);
   if (autoX) d.autoCross(cell);
   if (wasStar) d.retractAuto();
-  return d.done({ hinted: [...g.hinted, cell], hints: g.hints + 1 }, false);
+  return d.done({ hinted: [...g.hinted, cell] }, false);
 }

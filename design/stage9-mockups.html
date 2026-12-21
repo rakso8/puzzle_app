@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzles — Stage 9 mockups (explaining hints)</title>
+<style>
+
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:12px 28px 10px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3a3c}
+.sw button{font:600 13px -apple-system,system-ui,"Segoe UI",sans-serif;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1d1d1f;cursor:pointer}
+.sw button.on{background:#1d1d1f;color:#fff}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:940px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px;line-height:1.4}
+.plabel b{color:#1d1d1f}
+
+/* ---------- tokens: SPEC §14.2, §14.11 tints, §14.12 Duo, §7.4 lesson colours ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--wrong:#E0362C;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--hint:#9A9488;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;
+  --given-bg:#EEE9DF;--clue:#857F73;--lhouse:#EBE4D6;--xmark:#A39D90;--cell-line:rgba(60,50,30,.10);
+  --st1:#E9D8B8;--st2:#CDE0C8;--st3:#DDCDE8;--st4:#EFCFC4;--st5:#C8D9EA;--st6:#E4E0B2;--st7:#C2E0DA;--st8:#EECAD6;--st9:#D8D3C7;--st10:#CFCDEE;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--key-shadow:0 1px 0 rgba(60,50,30,.07),0 1px 3px rgba(60,50,30,.04)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--wrong:#FF5A4F;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--hint:#807A6F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;
+  --given-bg:#2E2C28;--clue:#9C968A;--lhouse:#302D29;--xmark:#7A746A;--cell-line:rgba(255,255,255,.07);
+  --st1:#4C4030;--st2:#34473A;--st3:#463A52;--st4:#503A33;--st5:#31445A;--st6:#4A4730;--st7:#2E4A46;--st8:#4E3341;--st9:#3E3B35;--st10:#3B3A5A;
+  --board-shadow:none;--key-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:center;gap:10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:100px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+.nav .r{margin-left:auto;font-size:15px;color:var(--text2)}
+
+
+[data-theme=light]{--user:#5E5A53;--note:#9A9488}
+[data-theme=dark]{--user:#ABA597;--note:#807A6F}
+/* ---------- game screen (match src/styles.css) ---------- */
+.g{position:absolute;inset:54px 0 0 0;display:flex;flex-direction:column}
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 8px;flex:none}
+.tb-back{display:flex;align-items:center;gap:2px;font-size:17px;min-width:90px}
+.tb-title{font-size:16px;font-weight:600}
+.tb-more{min-width:90px;display:flex;justify-content:flex-end}
+.tb-more span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.info{display:flex;align-items:center;justify-content:space-between;padding:4px 22px 0;height:50px;flex:none}
+.inf{width:90px;font-size:12px;color:var(--text2)}
+.inf.r{text-align:right}
+.inf-v{font-size:17px;font-weight:600;color:var(--text);margin-top:1px}
+.inf-v.up{color:var(--accent)}
+.timer{display:flex;align-items:center;gap:7px;font-size:22px;font-weight:300;color:var(--text)}
+.timer .ic{color:var(--text2)}
+.barea{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.lower{flex:none;padding-bottom:34px}
+.ctrls{display:flex;justify-content:space-around;padding:14px 18px 0}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:11.5px;font-weight:500;color:var(--text2)}
+.ctl .ib{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--text)}
+.ctl.on .ib{background:var(--text);color:var(--card)}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;padding:6px 12px 0}
+.key{height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:99px;background:var(--card);box-shadow:var(--key-shadow)}
+.key b{font-size:27px;font-weight:300;line-height:1}
+.key small{font-size:10.5px;color:var(--text3);margin-top:5px}
+.remind{font-size:13px;color:var(--text2);text-align:center;padding-top:4px}
+.sboard,.dboard,.zboard{border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);display:block;flex:none}
+
+/* ---------- the hint card ---------- */
+.hc{background:var(--card);border-radius:22px;padding:12px 14px 12px;margin:0 12px;position:relative}
+.hc .hh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.01em;min-height:24px;padding-right:34px}
+.hc .hh .bulb{width:24px;height:24px;border-radius:50%;background:var(--nb-bg);color:var(--accent);display:grid;place-items:center;flex:none}
+.hc .hh .bad{width:24px;height:24px;border-radius:50%;background:var(--lost-bg);color:var(--lost-fg);display:grid;place-items:center;flex:none}
+.hc .hh .tn{color:var(--text)}
+.hc .hh .stp{margin-left:auto;font-weight:500}
+.hc .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--text2)}
+.hc .tx{font-size:15.5px;line-height:1.42;margin-top:6px}
+.hc .tx b{font-weight:600}
+.hc .tx.big{font-size:17px}
+.hc .learn{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:600;color:var(--accent);margin-top:6px}
+.hc .learn.ring{outline:2px dashed var(--accent);outline-offset:3px;border-radius:8px}
+.hc .hb{display:flex;gap:10px;margin-top:10px;align-items:center}
+.hc .hb .b1,.hc .hb .b2{flex:1;height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:600}
+.hc .hb .b1{background:var(--text);color:var(--bg)}
+.hc .hb .b2{background:var(--chip);color:var(--text)}
+.hc .hb .rb{width:46px;height:46px;flex:none;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--text)}
+.hc .hb .rb.off{opacity:.35}
+.hc .sdots{display:flex;gap:5px;justify-content:center;flex:none;padding:0 2px}
+.hc .sdots i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.6}
+.hc .sdots i.on{background:var(--text);opacity:1}
+/* placement A: under the board (card is compact) */
+.hc.under{padding:11px 14px 12px;border-radius:18px}
+.hc.under .tx{font-size:15px;margin-top:5px}
+.hc.under .hb{margin-top:10px}
+.hc.under .hb .b1,.hc.under .hb .b2{height:40px;font-size:15px}
+.hc.under .hb .rb{width:40px;height:40px}
+/* placement C: a sheet */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:28px 28px 0 0;padding:8px 0 34px;box-shadow:0 -10px 34px -10px rgba(40,30,10,.28);z-index:5}
+[data-theme=dark] .sheet{box-shadow:0 -1px 0 var(--sep),0 -12px 34px -8px rgba(0,0,0,.6)}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--text3);opacity:.6;margin:0 auto 4px}
+.sheet .hc{margin:0;background:none;padding:10px 20px 4px}
+.sheet .hc .x{top:6px;right:14px}
+
+/* lesson page bits (for the Learn link) */
+.ttl{padding:6px 20px 0}
+.ttl h1{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.ttl .lvline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--text2)}
+.prose{padding:12px 20px 0;font-size:16px;line-height:1.5}
+.prose b{font-weight:600}
+.pausedpill{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--card);display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.35}
+.pausedpill .pi{width:28px;height:28px;border-radius:50%;background:var(--chip);display:grid;place-items:center;flex:none}
+.nav.ring span{outline:2px dashed var(--accent);outline-offset:3px;border-radius:8px}
+
+/* PC */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.wbody{display:flex;gap:56px;padding:40px 56px;align-items:center;justify-content:center;height:766px}
+.wright{width:340px;display:flex;flex-direction:column;gap:20px}
+.whead{display:flex;align-items:center;justify-content:space-between}
+.whead .tb-title{font-size:24px}
+.winfo{display:flex;gap:18px;font-size:13px;color:var(--text2)}
+.winfo b{color:var(--text);font-weight:600}
+.winfo b.up{color:var(--accent)}
+.wright .hc{margin:0}
+.kbd{font-size:12.5px;color:var(--text2);line-height:1.8}
+.kbd kbd{font:600 11px -apple-system,system-ui,'Segoe UI',sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+.kbd .hl{color:var(--text);font-weight:500}
+
+/* option cards */
+.optcard{background:#fff;border-radius:20px;padding:16px 18px;width:330px;font-size:13px;line-height:1.45;color:#3a3a3c}
+.optcard h4{font-size:15px;color:#1d1d1f;margin-bottom:6px}
+.optcard .rec{color:#C24C00;font-size:12px;font-weight:600}
+.optcard p+p{margin-top:6px}
+.sym{display:inline-block;vertical-align:-2px}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Puzzles — Stage 9 mockups <small>explaining hints · Sudoku, Stars, Duo · real positions and real hint texts from the app's solvers</small></h1>
+  <div class="sw" id="sw1"></div><div class="sw" id="sw2"></div><div class="sw" id="sw3"></div></div>
+
+<div class="intro">
+  <p>From Stage 9, <b>Hint</b> no longer just fills in a cell. It helps you see the next step yourself, in three taps at most:</p>
+  <ul>
+    <li><b>Hint</b> (first tap): a <b>nudge</b>. The board lights up <i>where to look</i>, with one short line. Nothing is placed yet. This tap counts as one hint.</li>
+    <li><b>Show why</b>: the plain explanation, with the cells the step changes marked on the board, the name of the technique, and <b>Learn this technique →</b>.</li>
+    <li><b>Do it</b>: the app makes the move for you. Or close the card and make it yourself.</li>
+  </ul>
+  <p style="margin-top:8px">If your board has a mistake, the hint says <b>"Something here is wrong"</b> first and marks the cell. Every board and every sentence below comes from a <b>real puzzle in the app's bank</b>, at a moment in a game, run through the new hint code, so this is exactly what the app would say there.</p>
+  <ul>
+    <li><b>Three choices</b> (switches at the top redraw every screen): <b>1</b> where the hint card sits, <b>2</b> how "Show why" reads, <b>3</b> Sudoku only: what "Do it" does when you haven't written notes. Everything else is one proposal to approve or change.</li>
+  </ul>
+</div>
+<div class="intro" style="padding-top:12px"><p style="padding:10px 14px;background:#fff;border-radius:12px"><b>Chosen 2026-12-22:</b> card <b>B</b> (in place of the controls), Show why <b>B</b> (step by step), Sudoku without notes <b>A</b>. Everything else approved as shown. Recorded in SPEC §14.14.</p></div>
+<div class="gal" id="gal"></div>
+
+<script>
+const D={"sudoku":{"givens":"006050900004369580000000460050002800000005300103400200629570100508000090070040600","values":"006054930014369580935000460457032809002005304103400200629573148548000793371948600","notes":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"tech":"hiddenSingle","steps":[{"text":"Where can **6** go in the middle-right box? It doesn’t have one yet.","marks":{"houses":[23]}},{"text":"These 6s are already on the board. Each one rules out its own row, column and box.","marks":{"houses":[23],"nums":[25]}},{"text":"That rules out every other empty cell in the middle-right box. Only one cell is left for 6.","marks":{"houses":[23],"nums":[25],"cross":[34,43,52],"key":[53]}},{"text":"So **6** goes here. That’s a hidden single.","marks":{"houses":[23],"cross":[34,43,52],"place":{"cell":53,"digit":6}}}],"sum":"These 6s are already on the board. Each one rules out its own row, column and box. That rules out every other empty cell in the middle-right box. Only one cell is left for 6. So **6** goes here. That’s a hidden single.","afterValues":"006054930014369580935000460457032809002005304103400206629573148548000793371948600","hinted":53,"wrongCell":30,"wrongDigit":7},"sudokuElim":{"givens":"000002300200080000060000000004300060000000072000016800800093050100700004009000031","values":"000602300200080600060030020004300060306000072000016803847193256100765984659000731","notes":[344,449,145,0,88,0,0,265,464,0,325,21,280,0,329,0,265,336,344,0,145,280,0,329,25,0,464,336,451,0,0,82,448,17,0,272,0,385,0,408,24,392,25,0,0,336,322,18,282,0,0,0,264,0,0,0,0,0,0,0,0,0,0,0,6,6,0,0,0,0,0,0,0,0,0,138,10,136,0,0,0],"tech":"pointing","steps":[{"text":"Look at **1** in the middle-left box.","marks":{"houses":[21],"hl":{"28":1,"37":1}}},{"text":"In this box, 1 can only go in these two cells, and they’re both in column 2.","marks":{"houses":[21],"key":[28,37],"hl":{"28":1,"37":1}}},{"text":"The box needs a 1, so column 2 gets its 1 from one of these cells. No other cell in column 2 can be 1.","marks":{"houses":[21,10],"key":[28,37],"hl":{"1":1,"10":1,"28":1,"37":1}}},{"text":"So **1** comes out of the rest of column 2. That’s a pointing pair.","marks":{"houses":[21,10],"key":[28,37],"hl":{"28":1,"37":1},"x":{"1":1,"10":1}}}],"sum":"In this box, 1 can only go in these two cells, and they’re both in column 2. The box needs a 1, so column 2 gets its 1 from one of these cells. No other cell in column 2 can be 1. So **1** comes out of the rest of column 2. That’s a pointing pair.","remove":{"1":1,"10":1},"after":[344,448,145,0,88,0,0,265,464,0,324,21,280,0,329,0,265,336,344,0,145,280,0,329,25,0,464,336,451,0,0,82,448,17,0,272,0,385,0,408,24,392,25,0,0,336,322,18,282,0,0,0,264,0,0,0,0,0,0,0,0,0,0,0,6,6,0,0,0,0,0,0,0,0,0,138,10,136,0,0,0]},"sudokuBare":{"givens":"000200097000000100080000400608000070000300000507100089003000801000006002401090000","values":"000200097000000108080000400618000070200300010537100089963000841875416932421893700","tech":"nakedPair","steps":[{"text":"Look at row 5.","marks":{"houses":[4]}},{"text":"These two cells can only be **4** or **9**. Nothing else fits in either of them.","marks":{"houses":[4],"key":[37,38],"hl":{"37":264,"38":264}}},{"text":"One of them will be **4** and the other **9**. So no other cell in row 5 can be 4 or 9.","marks":{"houses":[4],"key":[37,38],"hl":{"37":264,"38":264,"40":8,"41":264,"44":8}}},{"text":"So these notes come out. That’s the naked pair.","marks":{"houses":[4],"key":[37,38],"hl":{"37":264,"38":264},"x":{"40":8,"41":264,"44":8}}}],"sum":"These two cells can only be **4** or **9**. Nothing else fits in either of them. One of them will be **4** and the other **9**. So no other cell in row 5 can be 4 or 9. So these notes come out. That’s the naked pair.","ghost":[37,38,40,41,42,44],"cand":[5,24,40,0,188,153,52,0,0,68,280,298,368,124,344,0,50,0,69,0,290,368,116,337,0,50,52,0,0,0,272,26,282,22,0,28,0,264,264,0,248,472,48,0,56,0,0,0,0,42,10,34,0,0,0,0,0,80,82,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,48,48],"remove":{"40":8,"41":264,"44":8},"after":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,240,208,0,0,48,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"stars":{"n":8,"regions":"aaabbbbcddebecccdeeeecccddfefcfcdffffffcdddgfhhhdggghhhhdddggghh","marks":"2111111111121111121111111111000011110000110100001111000011010000","tech":"oneLine","steps":[{"text":"Look at the **teal region**. It still needs its star, and only **two** of its cells are free.","marks":{"focus":[43,49,50,51,59,60,61],"key":[60,61]}},{"text":"All of them are in **row 8**. So wherever the teal region’s star goes, it is in row 8.","marks":{"focus":[43,49,50,51,59,60,61,56,57,58,62,63],"key":[60,61]}},{"text":"Row 8 only gets one star, and it will be the teal region’s. So the rest of row 8 can’t hold a star: these **three cells** get ✕.","marks":{"focus":[43,49,50,51,59,60,61,56,57,58,62,63],"key":[60,61],"x":[58,62,63]}}],"sum":"All of them are in **row 8**. So wherever the teal region’s star goes, it is in row 8. Row 8 only gets one star, and it will be the teal region’s. So the rest of row 8 can’t hold a star: these **three cells** get ✕.","after":"2111111111121111121111111111000011110000110100001111000011110011","elims":[58,62,63],"wrongX":31,"sol":[0,11,17,31,37,42,54,60]},"starsLfc":{"n":7,"regions":"aaaaabbaaabbbbcccbbbbcccddbbceccdffggcdddfggddddd","marks":"1112111111110111211111111001121111111111122111111","tech":"lastFreeCell","steps":[{"text":"Look at **row 2**. It still needs its star.","marks":{"focus":[7,8,9,10,11,12,13]}},{"text":"Every one of its cells but one is already ruled out. Only this cell is still free.","marks":{"focus":[7,8,9,10,11,12,13],"key":[12]}},{"text":"So the star goes here. It rules out the rest of its row, column and region and the cells around it.","marks":{"focus":[7,8,9,10,11,12,13],"key":[12],"star":12,"x":[26]}}],"sum":"Every one of its cells but one is already ruled out. Only this cell is still free. So the star goes here. It rules out the rest of its row, column and region and the cells around it.","after":"1112111111112111211111111011121111111111122111111","star":12},"duo":{"n":6,"givens":"001000200000000010000000101000000000","values":"121000212000212010121000121000212000","clues":[[6,12,"="],[8,14,"="],[27,28,"x"],[27,33,"x"],[33,34,"="]],"tech":"cluePairs","steps":[{"text":"Look at **row 6**. These two empty cells are joined by an **=**, so they hold the same symbol: both [1] or both [2].","marks":{"line":[30,31,32,33,34,35],"key":[33,34],"clues":[4]}},{"text":"Right next to them is a [2]. If the pair were [2][2], that would make **three [2] in a row**.","marks":{"line":[30,31,32,33,34,35],"key":[32],"clues":[4],"trial":[[33,2],[34,2]],"bad":[33,34,32]}},{"text":"So both cells must be [1].","marks":{"line":[30,31,32,33,34,35],"key":[32],"clues":[4],"place":[[33,1],[34,1]]}}],"sum":"Right next to them is a [2]. If the pair were [2][2], that would make **three [2] in a row**. So both cells must be [1].","after":"121000212000212010121000121000212110","place":[[33,1],[34,1]],"wrongCell":3,"wrongVal":1}};
+
+// ------------------------------------------------------------------ icons
+const P={
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  erase:'<path d="M20 20H9L4.6 15.6a2 2 0 0 1 0-2.8l8.8-8.8a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L12.5 19"/><path d="m9 9 7 7"/>',
+  pencil:'<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>', more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5Z"/>', book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const STAR='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
+
+// ------------------------------------------------------------------ the choices
+let PL='B';   // 1 · where the card sits: A under the board, B in place of the controls, C sheet
+let WHY='B';  // 2 · Show why: A one paragraph, B step by step
+let BARE='A'; // 3 · Sudoku, no notes: A Do it writes the notes, B fill in all notes first
+
+// ------------------------------------------------------------------ text
+const symShape=(v,cx,cy,s,col,hollow=false)=>{
+  if(v===1)return hollow?`<circle cx="${cx}" cy="${cy}" r="${s*.36}" fill="none" stroke="${col}" stroke-width="${s*.12}"/>`:`<circle cx="${cx}" cy="${cy}" r="${s*.42}" fill="${col}"/>`;
+  const h=s*.43,y0=cy-h+s*.02,y1=cy+h*.78+s*.02;
+  if(hollow){const hh=h*.82,yy0=cy-hh+s*.04,yy1=cy+hh*.78+s*.04;return `<path d="M${cx} ${yy0}L${cx+hh} ${yy1}L${cx-hh} ${yy1}Z" fill="none" stroke="${col}" stroke-width="${s*.12}" stroke-linejoin="round"/>`;}
+  return `<path d="M${cx} ${y0}L${cx+h} ${y1}L${cx-h} ${y1}Z" fill="${col}" stroke="${col}" stroke-width="${s*.13}" stroke-linejoin="round"/>`;
+};
+const symCol=v=>v===1?'var(--text)':'var(--accent)';
+const symSvg=(v,s=15)=>`<svg class="sym" width="${s}" height="${s}" viewBox="0 0 24 24">${symShape(v,12,12,22,symCol(v))}</svg>`;
+const rich=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[1\]/g,symSvg(1)).replace(/\[2\]/g,symSvg(2));
+const para=steps=>steps.map(x=>x.sum??x.text).filter(Boolean).join(' ');
+
+// ------------------------------------------------------------------ Sudoku board
+// o: houses [h], key [cells], hl {cell:mask}, x {cell:mask} (notes that come out), place {cell,digit},
+//    hinted cell, bad cell, sel cell, ghost [cells] (notes shown faintly), notes (array override), values (string override)
+const HOUSES=[];for(let r=0;r<9;r++)HOUSES.push([...Array(9)].map((_,c)=>r*9+c));for(let c=0;c<9;c++)HOUSES.push([...Array(9)].map((_,r)=>r*9+c));
+for(let b=0;b<9;b++){const r0=Math.floor(b/3)*3,c0=(b%3)*3;HOUSES.push([...Array(9)].map((_,k)=>(r0+Math.floor(k/3))*9+c0+k%3));}
+function zboard(B,o={}){
+  const S=o.size||369,cs=S/9,values=o.values||B.values,notes=o.notes||B.notes||[],cand=o.cand||[];
+  const house=new Set((o.houses||[]).flatMap(h=>HOUSES[h])),key=new Set(o.key||[]),ghost=new Set(o.ghost||[]);
+  const hl=o.hl||{},xx=o.x||{};
+  let s=`<rect width="${S}" height="${S}" fill="var(--card)"/>`;
+  for(let i=0;i<81;i++){const x=(i%9)*cs,y=Math.floor(i/9)*cs;let f=null;
+    if(house.has(i))f='var(--lhouse)';if(key.has(i))f='var(--same)';if(o.sel===i)f='var(--text)';
+    if(o.bad===i)f='var(--lost-bg)';
+    if(f)s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${f}"/>`;}
+  for(let k=1;k<9;k++){const w=k%3?1:2,c=k%3?'var(--grid-thin)':'var(--grid-thick)';s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="${c}" stroke-width="${w}"/>`;}
+  for(let i=0;i<81;i++){const cx=(i%9+.5)*cs,cy=(Math.floor(i/9)+.5)*cs,x0=(i%9)*cs,y0=Math.floor(i/9)*cs;
+    let v=+values[i];
+    if(o.place&&o.place.cell===i){s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="25" font-weight="400" fill="var(--accent)">${o.place.digit}</text>`;
+      s+=`<rect x="${x0+3}" y="${y0+3}" width="${cs-6}" height="${cs-6}" rx="7" fill="none" stroke="var(--accent)" stroke-width="2.2"/>`;continue;}
+    if(v){const given=B.givens[i]!=='0',hint=o.hinted===i;
+      const col=o.sel===i?'var(--card)':o.bad===i?'var(--lost-fg)':given?'var(--text)':hint?'var(--hint)':'var(--user)';
+      s+=`<text x="${cx}" y="${cy+9}" text-anchor="middle" font-size="25" font-weight="${given?600:300}" fill="${col}">${v}</text>`;
+      if(hint)s+=`<circle cx="${x0+cs-7}" cy="${y0+7}" r="2.6" fill="var(--accent)"/>`;
+      if(o.bad===i)s+=`<rect x="${x0+2.5}" y="${y0+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="none" stroke="var(--wrong)" stroke-width="2.2"/>`;
+      continue;}
+    let m=notes[i]||0,faint=false;
+    if(!m&&ghost.has(i)){m=cand[i];faint=true;}
+    if(o.bad===i)s+=`<rect x="${x0+2.5}" y="${y0+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="none" stroke="var(--wrong)" stroke-width="2.2"/>`;
+    for(let d=1;d<=9;d++){const b=1<<(d-1);if(!(m&b))continue;
+      const nx=x0+cs*(.2+((d-1)%3)*.3),ny=y0+cs*(.2+Math.floor((d-1)/3)*.3)+3.6;
+      const isx=(xx[i]||0)&b,ish=(hl[i]||0)&b;
+      const col=isx?'var(--wrong)':ish?'var(--accent)':o.bad===i?'var(--lost-fg)':'var(--note)';
+      s+=`<text x="${nx}" y="${ny}" text-anchor="middle" font-size="10" font-weight="${ish||isx?700:500}" fill="${col}" ${faint&&!isx&&!ish?'opacity=".5"':''}>${d}</text>`;
+      if(isx)s+=`<path d="M${nx-4} ${ny-1.5}H${nx+4}" stroke="var(--wrong)" stroke-width="1.4"/>`;}}
+  return `<svg class="zboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+
+// ------------------------------------------------------------------ Stars board (spotlight, SPEC §14.13)
+// o: focus, key, x (red ✕), star (orange), ghost, hit, hinted (grey star + dot), bad (wrong cell), ring, marks (override)
+function sboard(B,o={}){
+  const n=B.n,S=o.size||369,cs=S/n,marks=o.marks||B.marks;
+  const reg=i=>B.regions.charCodeAt(i)-97;
+  const focus=o.focus?new Set(o.focus):null,key=new Set(o.key||[]),xs=new Set(o.x||[]),hit=new Set(o.hit||[]);
+  let s='';
+  for(let i=0;i<n*n;i++){const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--st${reg(i)+1})"/>`;}
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--cell-line)" stroke-width="1"/>`;
+  let th='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c;
+    if(c<n-1&&reg(i)!==reg(i+1))th+=`M${(c+1)*cs} ${r*cs-1}V${(r+1)*cs+1}`;
+    if(r<n-1&&reg(i)!==reg(i+n))th+=`M${c*cs-1} ${(r+1)*cs}H${(c+1)*cs+1}`;}
+  s+=`<path d="${th}" stroke="var(--grid-thick)" stroke-width="2"/>`;
+  const st=cs*.64,off=(cs-st)/2;
+  const star=(i,fill,extra='')=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;return `<path d="${STAR}" transform="translate(${x+off} ${y+off}) scale(${st/24})" fill="${fill}" ${extra}/>`;};
+  const cross=(i,col,w,op=1)=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs,a=cs*.34,b=cs*.66;return `<path d="M${x+a} ${y+a}L${x+b} ${y+b}M${x+b} ${y+a}L${x+a} ${y+b}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;};
+  for(let i=0;i<n*n;i++){
+    if(marks[i]==='2')s+=star(i,o.hinted===i?'var(--hint)':o.bad===i?'var(--lost-fg)':'var(--text)');
+    else if(marks[i]==='1')s+=cross(i,o.bad===i?'var(--lost-fg)':'var(--xmark)',1.8);}
+  if(focus)for(let i=0;i<n*n;i++)if(!focus.has(i)){const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--card)" opacity=".72"/>`;}
+  key.forEach(i=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+3}" y="${y+3}" width="${cs-6}" height="${cs-6}" rx="${cs*.16}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;});
+  hit.forEach(i=>{if(!xs.has(i))s+=cross(i,'var(--accent)',2,.75);});
+  xs.forEach(i=>s+=cross(i,'var(--wrong)',2.6));
+  if(o.star!=null)s+=star(o.star,'var(--accent)');
+  if(o.ghost!=null)s+=star(o.ghost,'none',`stroke="var(--accent)" stroke-width="${1.7*24/st}" stroke-dasharray="${2.2*24/st} ${1.6*24/st}"`);
+  if(o.hinted!=null){const x=(o.hinted%n)*cs,y=Math.floor(o.hinted/n)*cs;s+=`<circle cx="${x+cs-7}" cy="${y+7}" r="2.8" fill="var(--accent)"/>`;}
+  if(o.ring!=null){const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  if(o.bad!=null){const i=o.bad,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="var(--lost-bg)" fill-opacity=".6" stroke="var(--wrong)" stroke-width="2.4"/>`+cross(i,'var(--lost-fg)',2.4);}
+  return `<svg class="sboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+
+// ------------------------------------------------------------------ Duo board
+// o: line, key, clues (lit), place [[cell,v]], trial, follow, bad, badClues, hinted [cells], wrong {cell:v}, ring, values (override)
+function dboard(B,o={}){
+  const n=B.n,S=o.size||369,cs=S/n,ss=cs*.5,values=o.values||B.values;
+  const line=new Set(o.line||[]),key=new Set(o.key||[]),bad=new Set(o.bad||[]),clue=new Set(o.clues||[]),badClue=new Set(o.badClues||[]);
+  const over=new Map();(o.place||[]).forEach(([i,v])=>over.set(i,[v,'place']));(o.follow||[]).forEach(([i,v])=>over.set(i,[v,'follow']));(o.trial||[]).forEach(([i,v])=>over.set(i,[v,'trial']));
+  const hinted=new Set(o.hinted||[]);
+  let s=`<rect width="${S}" height="${S}" fill="var(--card)"/>`;
+  for(let i=0;i<n*n;i++){const x=(i%n)*cs,y=Math.floor(i/n)*cs;let f=null;
+    if(B.givens[i]!=='0')f='var(--given-bg)';if(line.has(i))f='var(--lhouse)';if(key.has(i))f='var(--same)';if(bad.has(i)||o.badCell===i)f=bad.has(i)?'var(--clash-bg)':'var(--lost-bg)';
+    if(f)s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${f}"/>`;}
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--grid-thin)" stroke-width="1"/>`;
+  const at=i=>[(i%n+.5)*cs,(Math.floor(i/n)+.5)*cs];
+  const ringAt=(i,col,dash='')=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;return `<rect x="${x+3}" y="${y+3}" width="${cs-6}" height="${cs-6}" rx="${cs*.16}" fill="none" stroke="${col}" stroke-width="2.4" ${dash}/>`;};
+  for(let i=0;i<n*n;i++){const [cx,cy]=at(i);
+    if(over.has(i)){const [v,k]=over.get(i);const col=bad.has(i)?'var(--clash-fg)':symCol(v);
+      if(k==='place')s+=symShape(v,cx,cy,ss,col)+ringAt(i,'var(--accent)');
+      else if(k==='follow')s+=symShape(v,cx,cy,ss,col,true);
+      else s+=symShape(v,cx,cy,ss,col,true)+ringAt(i,'var(--accent)','stroke-dasharray="5 4"');continue;}
+    const v=+values[i];if(!v)continue;
+    s+=symShape(v,cx,cy,ss,o.badCell===i?'var(--wrong)':bad.has(i)?'var(--clash-fg)':symCol(v));
+    if(hinted.has(i)){const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<circle cx="${x+cs-7}" cy="${y+7}" r="2.8" fill="var(--accent)"/>`;}}
+  B.clues.forEach(([a,b,t],k)=>{const ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+    const lit=clue.has(k),br=badClue.has(k);
+    const x=((ca+cb)/2+.5)*cs,y=((ra+rb)/2+.5)*cs,r=Math.max(7.5,cs*.17)*(lit||br?1.25:1);
+    const fg=br?'var(--clash-fg)':lit?'var(--accent)':'var(--clue)',w=Math.max(1.5,r*.22);
+    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${br?'var(--clash-bg)':'var(--card)'}" ${lit?`stroke="var(--accent)" stroke-width="1.8"`:''}/>`;
+    if(t==='='){const d=r*.5,g=r*.24;s+=`<path d="M${x-d} ${y-g}H${x+d}M${x-d} ${y+g}H${x+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}
+    else{const d=r*.4;s+=`<path d="M${x-d} ${y-d}L${x+d} ${y+d}M${x+d} ${y-d}L${x-d} ${y+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}});
+  if(o.badCell!=null){const i=o.badCell,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="7" fill="none" stroke="var(--wrong)" stroke-width="2.4"/>`;}
+  if(o.ring!=null){const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="7" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  return `<svg class="dboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+
+// ------------------------------------------------------------------ marks: lesson-step marks → board options
+const zMarks=m=>({houses:m.houses,key:m.key,hl:m.hl,x:m.x,place:m.place});
+const sMarks=m=>({focus:m.focus,key:m.key,x:m.x,star:m.star,ghost:m.ghost,hit:m.hit});
+const dMarks=m=>({line:m.line,key:m.key,clues:m.clues,place:m.place,trial:m.trial,follow:m.follow,bad:m.bad,badClues:m.badClues});
+
+// ------------------------------------------------------------------ hint card
+// h: {kind:'nudge'|'why'|'wrong', text, tech, k, n, line (wrong text), level}
+const TECH={hiddenSingle:['Hidden single',1,6],pointing:['Pointing pair',4,6],nakedPair:['Naked pair',3,6],oneLine:['One row or column',2,4],lastFreeCell:['Last free cell',1,4],cluePairs:['Clue pairs',2,4]};
+const dotsL=(l,n)=>`<span class="lvl">${Array.from({length:n},(_,k)=>`<i class="${k<l?'f':''}"></i>`).join('')}</span>`;
+function card(h,{learnRing=false}={}){
+  const cls=PL==='A'?'hc under':'hc';
+  const x=`<span class="x">${ic('x',15,2.4)}</span>`;
+  if(h.kind==='wrong')return `<div class="${cls}">${x}<div class="hh"><span class="bad">${ic('x',13,2.8)}</span><span class="tn">Something here is wrong</span></div>
+    <div class="tx">${h.line} ${PL==='A'?'':'Fix it before going on: the next step depends on it.'}</div>
+    <div class="hb"><span class="b1">Clear it</span><span class="b2">Close</span></div></div>`;
+  if(h.kind==='nudge')return `<div class="${cls}">${x}<div class="hh"><span class="bulb">${ic('bulb',14,2)}</span>Where to look</div>
+    <div class="tx ${PL==='A'?'':'big'}">${rich(h.text)}</div>
+    <div class="hb"><span class="b1">Show why</span></div></div>`;
+  const [name,lv,ln]=TECH[h.tech];
+  const learn=`<span class="learn ${learnRing?'ring':''}">Learn this technique ${ic('chevR',14,2.4)}</span>`;
+  if(WHY==='A')return `<div class="${cls}">${x}<div class="hh"><span class="bulb">${ic('bulb',14,2)}</span><span class="tn">${name}</span>${dotsL(lv,ln)}</div>
+    <div class="tx">${rich(h.text)}</div>${learn}
+    <div class="hb"><span class="b1">Do it</span></div></div>`;
+  return `<div class="${cls}">${x}<div class="hh"><span class="bulb">${ic('bulb',14,2)}</span><span class="tn">${name}</span>${dotsL(lv,ln)}<span class="stp">${h.k+1} of ${h.n}</span></div>
+    <div class="tx">${rich(h.text)}</div>${learn}
+    <div class="hb"><span class="rb ${h.k===0?'off':''}">${ic('chev',18,2.4)}</span><span class="sdots">${Array.from({length:h.n},(_,j)=>`<i class="${j===h.k?'on':''}"></i>`).join('')}</span>${h.k<h.n-1?`<span class="rb">${ic('chevR',18,2.4)}</span>`:''}<span class="b1">Do it</span></div></div>`;
+}
+// The Show why view of a hint: paragraph (A) or step k (B, steps after the nudge)
+function why(G,k){
+  const st=G.steps;
+  if(WHY==='A')return {card:{kind:'why',tech:G.tech,text:para(st)},marks:st[st.length-1].marks};
+  const kk=k==null?st.length-1:Math.min(k,st.length-1);
+  return {card:{kind:'why',tech:G.tech,text:st[kk].text,k:kk,n:st.length},marks:st[kk].marks};
+}
+
+// ------------------------------------------------------------------ frames
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+function gscreen(game,{title,hints=0,boardFn,cardHtml=null,time='6:41'}){
+  const top=`<div class="topbar"><span class="tb-back">${ic('chev',24,2.2)}Play</span><span class="tb-title">${title}</span><span class="tb-more"><span>${ic('more',20,2.4)}</span></span></div>
+  <div class="info"><div class="inf"><div>Hints</div><div class="inf-v ${cardHtml&&hints?'up':''}">${hints}</div></div><span class="timer">${ic('pause',13,2.4)}${time}</span><div class="inf r"></div></div>`;
+  const ctrls=game==='sudoku'
+    ?`<div class="ctrls">${[['undo','Undo'],['erase','Erase'],['pencil','Notes'],['bulb','Hint']].map(([i,l])=>`<div class="ctl"><span class="ib">${ic(i,22,1.8)}</span>${l}</div>`).join('')}</div>`
+    :`<div class="ctrls">${[['undo','Undo'],['erase','Erase'],['bulb','Hint']].map(([i,l])=>`<div class="ctl"><span class="ib">${ic(i,22,1.8)}</span>${l}</div>`).join('')}</div>`;
+  const pad=game==='sudoku'?`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<div class="key"><b>${d}</b><small>${[3,5,2,4,4,6,3,5,2][d-1]}</small></div>`).join('')}</div>`:'';
+  const remind=game==='stars'?`<div class="remind">Tap: ✕ → ★ → empty · Drag: ✕</div>`:game==='duo'?`<div class="remind">Tap: ${symSvg(1,12)} → ${symSvg(2,12)} → empty</div>`:'';
+  let lower,size=369;
+  if(!cardHtml)lower=`${game==='sudoku'?pad:remind}${ctrls}`;
+  else if(PL==='A'){size=game==='sudoku'?300:333;lower=`<div style="padding-top:8px">${cardHtml}</div>${game==='sudoku'?pad:''}${ctrls.replace('padding:14px','padding:8px')}`;}
+  else if(PL==='B')lower=`<div style="display:grid"><div style="visibility:hidden;grid-area:1/1">${game==='sudoku'?pad:remind}${ctrls}</div><div style="grid-area:1/1;align-self:end">${cardHtml}</div></div>`;
+  else lower=`${game==='sudoku'?pad:remind}${ctrls}`;
+  const sheet=cardHtml&&PL==='C'?`<div class="sheet"><div class="grab"></div>${cardHtml}</div>`:'';
+  return `<div class="g">${top}<div class="barea" style="${cardHtml&&PL==='C'?'align-items:flex-start;padding-top:8px':''}">${boardFn(size)}</div><div class="lower">${lower}</div>${sheet}</div>`;
+}
+let gal;
+function section(h,n,items,cls='phones'){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="${cls}">${items.join('')}</div></section>`)}
+
+// ------------------------------------------------------------------ the positions
+const SU=D.sudoku, SE=D.sudokuElim, SB=D.sudokuBare, ST=D.stars, SL=D.starsLfc, DU=D.duo;
+// Stars
+const stNudge=(theme,lbl)=>col(phone(theme,gscreen('stars',{title:'Medium · Paper',hints:1,boardFn:sz=>sboard(ST,{...sMarks(ST.steps[0].marks),size:sz}),cardHtml:card({kind:'nudge',text:ST.steps[0].text})})),lbl);
+const stWhy=(theme,lbl,k)=>{const w=why(ST,k);return col(phone(theme,gscreen('stars',{title:'Medium · Paper',hints:1,boardFn:sz=>sboard(ST,{...sMarks(w.marks),size:sz}),cardHtml:card(w.card)})),lbl);};
+const stAfter=(theme,lbl)=>col(phone(theme,gscreen('stars',{title:'Medium · Paper',hints:1,boardFn:sz=>sboard(ST,{marks:ST.after,size:sz,ring:ST.elims[0]})})),lbl);
+const stWrong=(theme,lbl)=>{const m=ST.marks.slice(0,ST.wrongX)+'1'+ST.marks.slice(ST.wrongX+1);return col(phone(theme,gscreen('stars',{title:'Medium · Paper',hints:1,boardFn:sz=>sboard({...ST,marks:m},{size:sz,bad:ST.wrongX}),cardHtml:card({kind:'wrong',line:'This ✕ isn’t right.'})})),lbl);};
+const slWhy=(theme,lbl)=>{const w=why(SL);return col(phone(theme,gscreen('stars',{title:'Easy · Standard',hints:3,boardFn:sz=>sboard(SL,{...sMarks(w.marks),size:sz}),cardHtml:card(w.card)})),lbl);};
+const slAfter=(theme,lbl)=>col(phone(theme,gscreen('stars',{title:'Easy · Standard',hints:3,boardFn:sz=>sboard(SL,{marks:SL.after,hinted:SL.star,size:sz,ring:SL.star})})),lbl);
+// Sudoku
+const suNudge=(theme,lbl)=>col(phone(theme,gscreen('sudoku',{title:'Medium · Paper',hints:1,boardFn:sz=>zboard(SU,{...zMarks(SU.steps[0].marks),size:sz}),cardHtml:card({kind:'nudge',text:SU.steps[0].text})})),lbl);
+const suWhy=(theme,lbl,k)=>{const w=why(SU,k);return col(phone(theme,gscreen('sudoku',{title:'Medium · Paper',hints:1,boardFn:sz=>zboard(SU,{...zMarks(w.marks),size:sz}),cardHtml:card(w.card)})),lbl);};
+const suAfter=(theme,lbl)=>col(phone(theme,gscreen('sudoku',{title:'Medium · Paper',hints:1,boardFn:sz=>zboard(SU,{values:SU.afterValues,hinted:SU.hinted,sel:SU.hinted,size:sz})})),lbl);
+const suWrong=(theme,lbl)=>{const v=SU.values.slice(0,SU.wrongCell)+SU.wrongDigit+SU.values.slice(SU.wrongCell+1);return col(phone(theme,gscreen('sudoku',{title:'Medium · Paper',hints:1,boardFn:sz=>zboard({...SU,values:v},{size:sz,bad:SU.wrongCell}),cardHtml:card({kind:'wrong',line:'This number isn’t right.'})})),lbl);};
+const seWhy=(theme,lbl,k)=>{const w=why(SE,k);return col(phone(theme,gscreen('sudoku',{title:'Expert · Standard',hints:2,boardFn:sz=>zboard(SE,{...zMarks(w.marks),size:sz}),cardHtml:card(w.card)})),lbl);};
+const seAfter=(theme,lbl)=>col(phone(theme,gscreen('sudoku',{title:'Expert · Standard',hints:2,boardFn:sz=>zboard(SE,{notes:SE.after,size:sz})})),lbl);
+const sbWhy=(theme,lbl)=>{const w=why(SB,1);return col(phone(theme,gscreen('sudoku',{title:'Hard · Paper',hints:4,boardFn:sz=>zboard(SB,{...zMarks(w.marks),ghost:SB.ghost,cand:SB.cand,notes:[],size:sz}),cardHtml:card(w.card)})),lbl);};
+const sbAfter=(theme,lbl)=>{const notes=BARE==='A'?SB.after.map((m,i)=>SB.remove[i]!=null?m:0):SB.cand.map((m,i)=>SB.values[i]!=='0'?0:(SB.remove[i]!=null?SB.after[i]:m));
+  return col(phone(theme,gscreen('sudoku',{title:'Hard · Paper',hints:4,boardFn:sz=>zboard(SB,{notes,size:sz})})),lbl);};
+// Duo
+const duNudge=(theme,lbl)=>col(phone(theme,gscreen('duo',{title:'Medium · Paper',hints:1,boardFn:sz=>dboard(DU,{...dMarks(DU.steps[0].marks),size:sz}),cardHtml:card({kind:'nudge',text:DU.steps[0].text})})),lbl);
+const duWhy=(theme,lbl,k)=>{const w=why(DU,k);return col(phone(theme,gscreen('duo',{title:'Medium · Paper',hints:1,boardFn:sz=>dboard(DU,{...dMarks(w.marks),size:sz}),cardHtml:card(w.card)})),lbl);};
+const duAfter=(theme,lbl)=>col(phone(theme,gscreen('duo',{title:'Medium · Paper',hints:1,boardFn:sz=>dboard(DU,{values:DU.after,hinted:DU.place.map(p=>p[0]),size:sz,ring:DU.place[0][0]})})),lbl);
+const duWrong=(theme,lbl)=>{const v=DU.values.slice(0,DU.wrongCell)+DU.wrongVal+DU.values.slice(DU.wrongCell+1);return col(phone(theme,gscreen('duo',{title:'Medium · Paper',hints:1,boardFn:sz=>dboard({...DU,values:v},{size:sz,badCell:DU.wrongCell}),cardHtml:card({kind:'wrong',line:'This symbol isn’t right.'})})),lbl);};
+
+// ------------------------------------------------------------------ Learn link: the lesson page opened from a hint
+function lessonFromHint(theme){
+  const w=why(ST);
+  return phone(theme,`<div class="scr"><div class="nav ring">${ic('chev',24,2.2)}<span>Game</span></div>
+    <div class="ttl"><h1>One row or column</h1><div class="lvline">${dotsL(2,4)}Medium · 8×8</div></div>
+    <div class="pausedpill"><span class="pi">${ic('pause',13,2.4)}</span><span>Your Medium game is <b>paused</b>. Tap <b>‹ Game</b> to go back to it, right where you were.</span></div>
+    <div class="prose"><p>A region needs exactly one star. If all its free cells lie in <b>one row</b>, its star must be in that row. A row only gets one star too, so that row's star is the region's: the <b>rest of the row</b> can't hold a star.</p></div>
+    <div class="look" style="margin:14px 16px 0;padding:12px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:1.45"><div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:3px">Look for</div>A region whose free cells all sit in one row or column, or a row or column whose free cells all sit in one region.</div>
+    <div style="font-size:20px;font-weight:600;padding:26px 20px 10px">Example</div></div>
+    <nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l==='Learn'?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`);
+}
+
+// ------------------------------------------------------------------ PC
+function pcGame(theme,game){
+  let board,cardHtml,title,kb;
+  if(game==='stars'){const w=why(ST,1);board=sboard(ST,{...sMarks(w.marks),size:620});cardHtml=card(w.card);title='Medium · Paper';}
+  else if(game==='sudoku'){board=zboard(SU,{...zMarks(SU.steps[0].marks),size:620});cardHtml=card({kind:'nudge',text:SU.steps[0].text});title='Medium · Paper';}
+  else{board=dboard({...DU,values:DU.values.slice(0,DU.wrongCell)+DU.wrongVal+DU.values.slice(DU.wrongCell+1)},{size:620,badCell:DU.wrongCell});cardHtml=card({kind:'wrong',line:'This symbol isn’t right.'});title='Medium · Paper';}
+  const save=PL;PL='B';const c2=cardHtml;PL=save;
+  kb=`<span class="hl">While a hint is open:</span> <kbd>Enter</kbd> ${game==='duo'?'the main button (Clear it)':'the main button (Show why, then Do it)'}${WHY==='B'?' · <kbd>←</kbd> <kbd>→</kbd> step':''} · <kbd>L</kbd> learn this technique · <kbd>Esc</kbd> close<br><kbd>H</kbd> hint · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Space</kbd> pause`;
+  return `<div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+  <div class="wbody">${board}<div class="wright">
+    <div class="whead"><span class="tb-back">${ic('chev',24,2.2)}Play</span><span class="tb-more"><span>${ic('more',20,2.4)}</span></span></div>
+    <div class="whead"><span class="tb-title">${title}</span><span class="timer">${ic('pause',13,2.4)}8:02</span></div>
+    <div class="winfo"><span>Hints <b class="up">1</b></span></div>
+    ${c2.replace('hc under','hc')}
+    <div class="kbd">${kb}</div></div></div>`;
+}
+
+// ------------------------------------------------------------------ gallery
+function render(){
+gal=document.getElementById('gal');gal.innerHTML='';
+document.getElementById('sw1').innerHTML='1 · Card:'+[['A','under board'],['B','instead of controls'],['C','sheet']].map(([k,l])=>`<button class="${k===PL?'on':''}" onclick="PL='${k}';render()">${k} ${l}</button>`).join('');
+document.getElementById('sw2').innerHTML='2 · Show why:'+[['A','paragraph'],['B','steps']].map(([k,l])=>`<button class="${k===WHY?'on':''}" onclick="WHY='${k}';render()">${k} ${l}</button>`).join('');
+document.getElementById('sw3').innerHTML='3 · No notes:'+[['A','write them'],['B','all notes']].map(([k,l])=>`<button class="${k===BARE?'on':''}" onclick="BARE='${k}';render()">${k}</button>`).join('');
+
+const save=PL;
+const pl=(k,f)=>{PL=k;const r=f();PL=save;return r;};
+section('1 · Choice 1: where the hint card sits',
+  `The card needs room for one to four lines of text and one or two buttons, and the board must stay in view because the highlights are the point. Three places (switch <b>1</b> at the top redraws every screen on this page). Shown here on a Stars nudge (Medium 8×8):`,
+  [`<div class="optcard"><h4>A · Under the board</h4><p>A small card between the board and the controls. The board gets a little smaller while it's open (Sudoku 369 → 300 px, Stars and Duo 369 → 333 px), so the number pad and Undo / Erase / Hint stay visible.</p><p>You can act on the hint straight away, but the cells shrink and jump when the card opens and closes, and the text has to be shorter.</p></div>`,
+   `<div class="optcard"><h4>B · Instead of the controls <span class="rec">(recommended)</span></h4><p>The card takes the place of the number pad and controls. The board keeps its size (in Stars and Duo it moves up a little when the card is taller than the controls), the card has the most room, and its buttons sit where your thumb already is.</p><p>Want to make the move yourself? Tap the board: the card closes and the tap works as usual (in Sudoku the number pad comes back with that cell selected).</p></div>`,
+   `<div class="optcard"><h4>C · A sheet from the bottom</h4><p>Slides up over the lower part of the screen like the Give up sheet, with a shadow and a grab handle; swipe down or tap the board to close.</p><p>Clearly "on top", but it feels like a pop-up that interrupts rather than help that sits in the game, and on a small phone a long explanation can cover the bottom row of the board.</p></div>`,
+   pl('A',()=>stNudge('light','<b>A</b> · under the board')),pl('B',()=>stNudge('light','<b>B</b> · instead of the controls')),pl('C',()=>stNudge('light','<b>C</b> · a sheet')),pl('B',()=>stNudge('dark','<b>B</b> · dark'))]);
+
+section('2 · Choice 2: how "Show why" reads',
+  `"Show why" can be one paragraph, or the lesson's own walk-through, one short sentence at a time with the board changing along (switch <b>2</b>):`,
+  [`<div class="optcard"><h4>A · One paragraph</h4><p>The whole explanation at once, with the board showing the end result: the pattern and the cells that change. Quick to read for easy steps; for an Expert step it gets long (four or five sentences) and the board can only show the last picture.</p></div>`,
+   `<div class="optcard"><h4>B · Step by step <span class="rec">(recommended)</span></h4><p>The same steps as the technique's Learn page: one sentence at a time with <b>‹ ›</b> and dots, the board lighting up exactly what that sentence talks about. <b>Do it</b> is there on every step, so you never have to read to the end. Fits the card in any placement, and matches the lessons you already know.</p></div>`,
+   (()=>{const s=WHY;WHY='A';const r=stWhy('light','<b>A</b> · paragraph');WHY=s;return r;})(),
+   (()=>{const s=WHY;WHY='B';const r=stWhy('light','<b>B</b> · step 2 of 3',1);WHY=s;return r;})(),
+   (()=>{const s=WHY;WHY='B';const r=stWhy('light','<b>B</b> · step 3 of 3: what gets ✕',2);WHY=s;return r;})()]);
+
+section('3 · Stars: a hint from start to end',
+  `A real Medium 8×8 game. <b>Nudge:</b> the region to look at keeps its colour, everything else fades back (the spotlight from the Stars lessons), its free cells get an orange ring. <b>Show why:</b> the technique's name and level, the explanation, cells it rules out as <b>red ✕</b>. <b>Do it</b> puts those ✕ on the board; they look like your own (grey) and you can undo them. The Hints counter goes up on the first tap and never again for the same hint (it shows orange while the card is open).`,
+  [stNudge('light','1 · Hint: the nudge'),stWhy('light','2 · Show why',WHY==='B'?2:null),stAfter('dark','3 · after Do it: three ✕ like your own (dark)'),stWrong('light','a ✕ on a cell that needs a star: "Something here is wrong" first'),slWhy('dark','a step that places a star: Last free cell (Easy, dark)'),slAfter('light','after Do it: the star in hint grey with the orange dot, locked, plus Auto-✕')]);
+
+section('4 · Sudoku',
+  `A real Medium game, no notes written yet. The nudge shades the box to look in. A placed number from <b>Do it</b> gets today's hint look (grey with the orange dot) and is locked. <b>Mistakes first:</b> any wrong number, also in Paper mode, gets "Something here is wrong" and a red ring; <b>Clear it</b> takes it out (as an ordinary move you can undo). Notes that leave out the right number are caught the same way ("The right number isn't among this cell's notes").`,
+  [suNudge('light','1 · Hint: the nudge'),suWhy('light','2 · Show why',WHY==='B'?2:null),suAfter('dark','3 · after Do it (dark)'),suWrong('light','a wrong number: "Something here is wrong"'),suWrong('dark','the same in dark')]);
+
+section('5 · A step that only rules things out (Sudoku with notes)',
+  `A real Expert game where you've written notes. The step is a <b>pointing pair</b>: it removes notes and places nothing. The notes that come out are red and struck through; <b>Do it</b> takes them out of your notes (that looks like your own edit and can be undone). Stars has the same kind of step (section 3). Duo has none: every Duo technique fills in a symbol.`,
+  [seWhy('light','Show why',WHY==='B'?1:null),seWhy('dark','Show why: the last step (dark)',null),seAfter('light','after Do it: those notes are gone')]);
+
+section('6 · Choice 3 (Sudoku only): a step that removes notes you never wrote',
+  `Many people don't write notes on easier puzzles. When the next step removes notes (here a <b>naked pair</b> in a real Hard game with no notes at all), the hint shows the notes it reasons about <b>faintly</b>, just while the card is open, so the explanation makes sense. Then, what does <b>Do it</b> do? (switch <b>3</b>)`,
+  [`<div class="optcard"><h4>A · Write notes only where the step changes something <span class="rec">(recommended)</span></h4><p>The cells that lose notes get their remaining notes written in (as if you had written them, minus the ones that go). Nothing else on the board changes. Small and honest: exactly what the step did.</p></div>`,
+   `<div class="optcard"><h4>B · Fill in every note first</h4><p>Do it fills in the notes of every empty cell on the board, then removes the ones the step rules out. From then on all hints work on notes. Handy, but it changes the whole board at once and quietly does a lot of work you didn't ask for.</p></div>`,
+   sbWhy('light','Show why: faint notes only while the card is open'),sbAfter('light',`after Do it (<b>${BARE}</b>)`),sbAfter('dark',`after Do it (<b>${BARE}</b>, dark)`)]);
+
+section('7 · Duo',
+  `A real Medium 6×6 game. The nudge lights the row and the clue; Show why follows the Clue pairs lesson (a symbol we only <b>suppose</b> is hollow with a dashed ring, the broken rule lights up red). <b>Do it</b> fills in both cells with the hint dot; they keep their own colours and are locked.`,
+  [duNudge('light','1 · Hint: the nudge'),duWhy('light','2 · Show why',WHY==='B'?1:null),duWhy('dark','Show why: the answer (dark)',null),duAfter('light','3 · after Do it'),duWrong('dark','a wrong symbol: "Something here is wrong" (dark)')]);
+
+section('8 · "Learn this technique →"',
+  `Under the explanation. It opens that technique's page in the game's <b>Learn</b> tab. The game is <b>paused</b> while you read (the timer stops). The page's back button says <b>‹ Game</b> instead of ‹ Learn and takes you straight back to the game, which continues with the hint card open where you left it. (The <b>Play</b> tab also goes back to the game.)`,
+  [(()=>{const w=why(ST,WHY==='B'?2:null);return col(phone('light',gscreen('stars',{title:'Medium · Paper',hints:1,boardFn:sz=>sboard(ST,{...sMarks(w.marks),size:sz}),cardHtml:card(w.card,{learnRing:true})})),'tap "Learn this technique →"');})(),
+   col(lessonFromHint('light'),'the lesson, with ‹ Game and a "paused" note'),col(lessonFromHint('dark'),'dark')]);
+
+section('9 · On the PC (wide window)',
+  `The card takes the place of the number pad and controls in the right-hand column (the same in every placement option, since there's room). Keyboard: <b>H</b> still opens a hint. While it's open, <b>Enter</b> presses the card's main button (Show why, then Do it), ${WHY==='B'?'<b>← →</b> step through Show why, ':''}<b>L</b> opens Learn this technique, <b>Esc</b> closes it. Arrow keys and the other keys work as usual once it's closed; clicking the board closes it too.`,
+  [col(`<div class="pc" data-theme="light">${pcGame('light','stars')}</div>`,'Stars · Show why · light'),col(`<div class="pc" data-theme="light">${pcGame('light','sudoku')}</div>`,'Sudoku · the nudge · light'),col(`<div class="pc" data-theme="dark">${pcGame('dark','duo')}</div>`,'Duo · Something here is wrong · dark')]);
+}
+render();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 // Game rules as pure functions (SPEC §3.3–3.4). Each move returns a new game object,
 // or null when the move does nothing.
 
-import { PEERS, SolveState, allSingles, findStep, type Tech } from '../engine';
+import { PEERS } from '../engine';
 import { MAX_MISTAKES, type SudokuActive, type HistoryEntry } from './types';
 
 const MAX_HISTORY = 400;
@@ -129,49 +129,22 @@ export function clashingGivens(g: SudokuActive): Set<number> {
   return out;
 }
 
-// ---------------------------------------------------------------- hints
+// ---------------------------------------------------------------- hints (SPEC §12 Stage 9)
+// Which step a hint shows is worked out in src/hints/sudoku.ts; these are its "Do it" moves.
+// Every tap on Hint counts (the screen adds it), so none of these change the hint count.
 
-const TECH_RANK: Partial<Record<Tech, number>> = { lastFreeCell: 0, hiddenSingle: 1, nakedSingle: 2 };
-
-/**
- * The easiest cell to deduce right now (SPEC §3.4). Works from the givens plus the numbers
- * that are right, so my wrong numbers never steer it. Only fills empty cells; in Standard
- * mode a wrong cell may be fixed when no empty cell is left.
- */
-export function findHint(g: SudokuActive, preferCell: number | null): { cell: number; digit: number } | null {
-  const known = Array.from({ length: 81 }, (_, i) => (isWrong(g, i) ? 0 : valueAt(g, i)));
-  const empties = known.map((v, i) => (v === 0 && valueAt(g, i) === 0 ? i : -1)).filter((i) => i >= 0);
-  const targets = new Set<number>(
-    empties.length ? empties : g.mode === 'standard' ? known.map((v, i) => (v === 0 ? i : -1)).filter((i) => i >= 0) : [],
-  );
-  if (!targets.size) return null;
-  const s = new SolveState(known);
-  for (let guard = 0; guard < 200 && !s.solved(); guard++) {
-    const singles = allSingles(s).filter((x) => targets.has(x.cell));
-    if (singles.length) {
-      const pick =
-        singles.find((x) => x.cell === preferCell) ??
-        singles.sort((a, b) => (TECH_RANK[a.tech] ?? 9) - (TECH_RANK[b.tech] ?? 9))[0];
-      return { cell: pick.cell, digit: pick.digit };
-    }
-    const step = findStep(s);
-    if (!step) break;
-    s.apply(step);
-  }
-  // Fallback (shouldn't happen with a graded puzzle): any target cell.
-  const cell = targets.has(preferCell ?? -1) ? preferCell! : [...targets][0];
-  return { cell, digit: +g.solution[cell] };
-}
-
-export function applyHint(g: SudokuActive, cell: number, digit: number, autoRemoveNotes: boolean): SudokuActive {
+/** Do it: a number from a hint. Hinted look, locked, no undo step. */
+export function placeHinted(g: SudokuActive, cell: number, digit: number, autoRemoveNotes: boolean): SudokuActive {
   const notes = g.notes.slice();
   notes[cell] = 0;
   if (autoRemoveNotes) for (const p of PEERS[cell]) notes[p] &= ~(1 << (digit - 1));
-  return {
-    ...g,
-    values: setChar(g.values, cell, digit),
-    notes,
-    hinted: [...g.hinted, cell],
-    hints: g.hints + 1,
-  };
+  return { ...g, values: setChar(g.values, cell, digit), notes, hinted: [...g.hinted, cell] };
+}
+
+/** Do it: notes a step takes out (or writes in, for cells that had none), as one undo step like my own edit. */
+export function setNotes(g: SudokuActive, notes: number[]): SudokuActive | null {
+  const entry: HistoryEntry = { cells: [] };
+  for (let i = 0; i < 81; i++) if (notes[i] !== g.notes[i]) entry.cells.push({ i, v: valueAt(g, i), n: g.notes[i] });
+  if (!entry.cells.length) return null;
+  return { ...g, notes: notes.slice(), history: pushHistory(g, entry) };
 }

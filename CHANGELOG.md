@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-22 — Stage 9: explaining hints
+
+- **Hints explain the next step** in Sudoku, Stars and Duo (SPEC §12 Stage 9, §14.14). The first tap on Hint gives a **nudge**: where to look, with one short line, and the board lights up that part. **Show why** walks through the step one sentence at a time (‹ ›), with the board showing what each sentence talks about, the technique's name and level, and **Learn this technique →**. **Do it** makes the move; or tap the board, close the card and make it yourself.
+- The step comes from your board as it is (your numbers, stars, symbols, ✕ marks and notes): always the easiest kind of step, at the selected or ringed cell if possible. It is built from each game's technique solver and the same walk-throughs as the Learn lessons, so the text always matches the board.
+- **Mistakes first:** a wrong number, star or symbol, a ✕ on a cell that needs a star, or Sudoku notes that leave out the right number → "Something here is wrong", with the cell marked and **Clear it** (an ordinary move you can undo). One mistake at a time, also in Paper mode.
+- **Counting:** every tap on Hint counts as one hint (the counter shows orange while the card is open); Show why and Do it never count again. Results and statistics are otherwise unchanged.
+- **Do it:** numbers, stars and symbols get the hint look and are locked; ✕ marks and note changes look like your own and can be undone. Sudoku without notes: the hint shows the notes it reasons about faintly, and Do it writes notes only into the cells the step changes.
+- **Learn this technique →** opens the lesson with a "‹ Game" back button; the game is paused meanwhile and comes back with the hint card where you left it.
+- **The card** takes the place of the number pad and controls (on the PC, in the right-hand column). PC keys: **H** hint (now in Sudoku too), then **Enter** = the card's main button, **← →** step, **L** learn, **Esc** close.
+- New `npm run check-hints`: plays a sample of bank puzzles of every level of all three games to the end using only hints (Sudoku with and without notes, Stars with Auto-✕ on and off, Duo in Standard), with planted mistakes. `check-stars` and `check-duo` now solve by the new hints.
+- No data changes: nothing new in the database or the backup (an open hint lives in memory only).
+
+## 2026-12-22 — Stage 9 mockups (explaining hints)
+
+- Added `design/stage9-mockups.html`: explaining hints in Sudoku, Stars and Duo — the nudge, Show why, the board after Do it, "Something here is wrong", a step that only rules things out, a Sudoku step on cells without notes, "Learn this technique →" and the PC layout, in light and dark. Every board and hint text is a real bank position run through the new hint code.
+- Chosen: the hint card sits **B · in place of the controls**, Show why reads **B · step by step**, and Sudoku without notes **A** (Do it writes notes only where the step changes something). Everything else approved as shown. Recorded in `SPEC.md` §14.14.
+- Design only; the app is unchanged.
+
 ## 2026-12-21 — Stage 8: lessons for Stars and Duo
 
 - **Stars and Duo have technique lessons** in their Learn tabs (SPEC §7, §14.13): the techniques grouped by level (with each level's grid size), one page per technique with a short explanation, a "Look for" line, an example board you step through with Back / Next, and two practice positions. Stars: Last free cell · One row or column, Touching all · Two by two · Bigger groups, What if. Duo: Pairs, Gaps, Clues, Counting · Clue pairs · Line check · What if. The "Lessons coming later" boxes are gone.

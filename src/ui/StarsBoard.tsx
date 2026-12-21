@@ -16,8 +16,10 @@ export type CellLook = 'star' | 'cross' | 'hint' | 'wrong' | 'missed' | 'wrongSt
 export interface StarsLessonLook extends StarsMarks {
   /** practice: cells I've rightly ruled out (ink ✕) */
   found?: number[];
-  /** practice: a wrong tap (red outline) */
+  /** practice: a wrong tap (red outline); hint: the wrong cell */
   bad?: number | null;
+  /** hint: cells a star rules out that have no ✕ yet (faint ✕) */
+  implied?: number[];
 }
 
 interface Props {
@@ -225,6 +227,7 @@ function LessonLayer({ n, lesson }: { n: number; lesson: StarsLessonLook }) {
     );
   }
   const xs = new Set(lesson.x ?? []);
+  for (const i of lesson.implied ?? []) if (!xs.has(i)) out.push(cross(i, n, 'var(--xmark)', 1.6, `i${i}`, 0.45));
   for (const i of lesson.hit ?? []) if (!xs.has(i)) out.push(cross(i, n, 'var(--accent)', 2, `h${i}`, 0.8));
   for (const i of lesson.found ?? []) out.push(cross(i, n, 'var(--text)', 2.4, `f${i}`));
   for (const i of xs) out.push(cross(i, n, 'var(--wrong)', 2.6, `x${i}`));

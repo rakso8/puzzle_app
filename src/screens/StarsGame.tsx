@@ -7,24 +7,26 @@ import { GAMES, MAX_MISTAKES, MODE_NAMES, type GameRecord, type Result, type Set
 import {
   CROSS,
   STAR,
-  applyHint,
   crossCells,
   erase,
-  findHint,
   isFull,
   isHinted,
   isLost,
   isSolved,
   isWrongStar,
   markAt,
+  placeHinted,
   puzzleOf,
   tap,
   toggleCross,
   toggleStar,
   undo,
 } from '../stars/logic';
+import { STARS_TECH_NAME, starsHint, starsMistakeText, type StarsHint } from '../hints/stars';
+import { STARS_TECH_LEVEL, type StarsTech } from '../stars/techniques';
+import { HintCard, dropKeptHint, hintKey, keepHint, keptHint, type HintActions, type HintStage, type HintView } from '../ui/HintCard';
 import { Icon } from '../ui/Icon';
-import { STAR_PATH, StarsBoard, type CellLook } from '../ui/StarsBoard';
+import { STAR_PATH, StarsBoard, type CellLook, type StarsLessonLook } from '../ui/StarsBoard';
 import { Sheet, formatTime, press, useWide } from '../ui/common';
 
 interface Props {
@@ -32,6 +34,24 @@ interface Props {
   settings: Settings;
   onExit: () => void;
   onFinished: (record: GameRecord, snapshot: StarsActive) => void;
+  /** "Learn this technique →": open the lesson (the game is saved and paused first). */
+  onLearn: (tech: StarsTech) => void;
+}
+
+/** An open hint (SPEC §12 Stage 9): what it found, how far I've read, and the ringed cell it was asked from. */
+interface OpenHint {
+  h: StarsHint;
+  stage: HintStage;
+  k: number;
+  prefer: number | null;
+}
+
+/** Back from a lesson: the same hint, worked out again from the same board. */
+function restoreHint(g: StarsActive): OpenHint | null {
+  const kept = keptHint(g.gameId, g.hints);
+  if (!kept) return null;
+  const h = starsHint(g, kept.prefer);
+  return h ? { h, stage: kept.stage, k: kept.k, prefer: kept.prefer } : null;
 }
 
 type SheetKind = null | 'giveUp' | 'notSolved';
@@ -47,7 +67,7 @@ export const CrossIcon = ({ size = 13 }: { size?: number }) => (
   </svg>
 );
 
-export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
+export function StarsGame({ initial, settings, onExit, onFinished, onLearn }: Props) {
   const wide = useWide();
   const [game, setGame] = useState(initial);
   const [ring, setRingState] = useState<number | null>(null);
@@ -60,6 +80,8 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
   const [paused, setPaused] = useState(false);
   const [sheet, setSheet] = useState<SheetKind>(null);
   const [elapsed, setElapsed] = useState(initial.elapsedMs);
+  const [hint, setHint] = useState<OpenHint | null>(() => restoreHint(initial));
+  useEffect(dropKeptHint, []);
 
   const gameRef = useRef(game);
   const clock = useRef<{ base: number; since: number | null }>({ base: initial.elapsedMs, since: performance.now() });
@@ -158,6 +180,7 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
   const onPress = useCallback(
     (i: number) => {
       if (inputBlocked) return;
+      setHint(null); // tapping the board closes the hint card, and the tap works as usual
       const before = gameRef.current;
       gesture.current = { before, start: i, dragging: false };
       setRing(i);
@@ -213,14 +236,65 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
     commit(r.game);
   }, [inputBlocked, commit, setRing]);
 
+  /** Every tap on Hint counts as one hint; the card then shows the nudge (or a mistake). */
   const onHint = useCallback(() => {
-    if (inputBlocked) return;
+    if (inputBlocked || hint) return;
     const g = gameRef.current;
-    const cell = findHint(g, ringRef.current);
-    if (cell === null) return;
-    setRing(cell);
-    commit(applyHint(g, cell, settings.autoX));
-  }, [inputBlocked, settings.autoX, commit, setRing]);
+    const prefer = ringRef.current;
+    const h = starsHint(g, prefer);
+    if (!h) return;
+    commit({ ...g, hints: g.hints + 1 });
+    if (h.kind === 'wrong') setRing(h.cell);
+    setHint({ h, stage: 'nudge', k: 0, prefer });
+  }, [inputBlocked, hint, commit, setRing]);
+
+  const hintActions: HintActions = {
+    onClose: () => setHint(null),
+    onStep: (k) => setHint((x) => (x ? { ...x, stage: 'why', k } : x)),
+    onDo: () => {
+      if (!hint || hint.h.kind !== 'step') return;
+      const g = gameRef.current;
+      const { star, elims } = hint.h;
+      setHint(null);
+      if (star !== undefined) {
+        setRing(star);
+        commit(placeHinted(g, star, settings.autoX));
+      } else {
+        const next = crossCells(g, elims, false);
+        if (elims.length) setRing(elims[0]);
+        if (next) commit(next);
+      }
+    },
+    onClear: () => {
+      if (!hint || hint.h.kind !== 'wrong') return;
+      const next = erase(gameRef.current, hint.h.cell);
+      setHint(null);
+      if (next) commit(next);
+    },
+    onLearn: () => {
+      if (!hint || hint.h.kind !== 'step') return;
+      const tech = hint.h.tech;
+      keepHint({ gameId: gameRef.current.gameId, hints: gameRef.current.hints, prefer: hint.prefer, stage: hint.stage, k: hint.k });
+      pauseClock();
+      persist(gameRef.current);
+      void saving.current.then(() => onLearn(tech));
+    },
+  };
+  const hintView: HintView | null = !hint
+    ? null
+    : hint.h.kind === 'wrong'
+      ? { kind: 'wrong', line: starsMistakeText(hint.h.what) }
+      : {
+          kind: 'step',
+          name: STARS_TECH_NAME[hint.h.tech],
+          level: STARS_TECH_LEVEL[hint.h.tech],
+          levels: 4,
+          texts: hint.h.steps.map((x) => x.text),
+          stage: hint.stage,
+          k: hint.k,
+        };
+  const hintRef = useRef({ view: hintView, actions: hintActions });
+  hintRef.current = { view: hintView, actions: hintActions };
 
   const goBack = () => {
     pauseClock();
@@ -235,7 +309,7 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
       if (e.altKey) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        onUndo();
+        if (!hintRef.current.view) onUndo();
         return;
       }
       if (e.ctrlKey || e.metaKey) return;
@@ -247,6 +321,16 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
         return;
       }
       if (sheet || ending.current) return;
+      // While a hint is open its keys come first; the board's keys wait until it's closed.
+      const open = hintRef.current;
+      if (open.view) {
+        if (hintKey(e, open.view, open.actions)) return;
+        if (e.key === ' ' || e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          pause();
+        }
+        return;
+      }
       const moves: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       if (moves[e.key]) {
         e.preventDefault();
@@ -302,6 +386,12 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
       }),
     [game, n],
   );
+  /** The board while a hint is open: the step's highlights (spotlight, red ✕ …), or the wrong cell. */
+  const hintLook: StarsLessonLook | undefined = !hint
+    ? undefined
+    : hint.h.kind === 'wrong'
+      ? { bad: hint.h.cell }
+      : { ...hint.h.steps[hint.stage === 'nudge' ? 0 : hint.k].marks, implied: hint.h.implied };
   const title = `${GAMES.stars.levels[game.difficulty]} · ${MODE_NAMES[game.mode]}`;
   const time = formatTime(elapsed);
 
@@ -326,7 +416,7 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
           </div>
         </div>
       ) : (
-        <StarsBoard puzzle={puzzle} tints={game.givens} look={look} ring={ring} onPress={onPress} onDrag={onDrag} onRelease={onRelease} />
+        <StarsBoard puzzle={puzzle} tints={game.givens} look={look} ring={ring} lesson={hintLook} onPress={onPress} onDrag={onDrag} onRelease={onRelease} />
       )}
     </div>
   );
@@ -421,7 +511,7 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
             </div>
             <div className="wide-info">
               <span>
-                Hints <b>{game.hints}</b>
+                Hints <b className={hint ? 'hint-on' : ''}>{game.hints}</b>
               </span>
               {game.mode === 'standard' && (
                 <span>
@@ -429,6 +519,11 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
                 </span>
               )}
             </div>
+            {hintView ? (
+              <div className={`lower ${paused ? 'dim' : ''}`}>
+                <HintCard view={hintView} {...hintActions} />
+              </div>
+            ) : (
             <div className={`lower ${paused ? 'dim' : ''}`}>
               <div className="howcard">
                 <div>
@@ -446,9 +541,10 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
               </div>
               {controls}
             </div>
+            )}
             <div className="kbd">
               Arrow keys move the ring · <kbd>X</kbd> ✕ · <kbd>S</kbd> or <kbd>Enter</kbd> ★ · <kbd>Shift</kbd>+arrows ✕ as you go ·{' '}
-              <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>Space</kbd> pause
+              <kbd>Backspace</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (then <kbd>Enter</kbd>, <kbd>←</kbd> <kbd>→</kbd>, <kbd>L</kbd> learn, <kbd>Esc</kbd> close) · <kbd>Space</kbd> pause
             </div>
           </div>
         </div>
@@ -468,7 +564,7 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
         <div className="info">
           <div className="inf">
             <div>Hints</div>
-            <div className="inf-v">{game.hints}</div>
+            <div className={`inf-v ${hint ? 'hint-on' : ''}`}>{game.hints}</div>
           </div>
           {timerBtn}
           <div className="inf r">
@@ -483,11 +579,14 @@ export function StarsGame({ initial, settings, onExit, onFinished }: Props) {
           </div>
         </div>
         <div className="board-area">{boardBlock}</div>
-        <div className={`lower ${paused ? 'dim' : ''}`}>
-          <div className="mhint">
-            Tap: <CrossIcon /> → <StarIcon size={12} /> → empty · Drag: <CrossIcon />
+        <div className={`lower ${hintView ? 'hint-slot' : ''} ${paused ? 'dim' : ''}`}>
+          <div className={hintView ? 'hint-keep' : undefined}>
+            <div className="mhint">
+              Tap: <CrossIcon /> → <StarIcon size={12} /> → empty · Drag: <CrossIcon />
+            </div>
+            {controls}
           </div>
-          {controls}
+          {hintView && <HintCard view={hintView} {...hintActions} />}
         </div>
       </div>
       {sheets}

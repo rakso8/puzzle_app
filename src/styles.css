@@ -2720,3 +2720,196 @@ html[data-theme='dark'] {
   display: flex;
   gap: 3px;
 }
+
+/* ------------------------------------------------------------------ Hints (SPEC §12 Stage 9, §14.14) */
+
+/* The card takes the place of the controls; at least as tall as they are, so the board never moves down */
+.hint-slot {
+  display: grid;
+}
+.hint-slot > * {
+  grid-area: 1 / 1;
+}
+.hint-slot > .hint-keep {
+  visibility: hidden;
+  pointer-events: none;
+}
+.hint-slot > .hcard {
+  align-self: end;
+}
+.hcard {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 12px 14px;
+  margin: 8px 12px 0;
+  position: relative;
+  box-shadow: var(--key-shadow);
+  max-width: 616px;
+  justify-self: center;
+  width: calc(100% - 24px);
+  box-sizing: border-box;
+}
+.wide .hcard {
+  margin: 0;
+  width: 100%;
+}
+.hc-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--text2);
+  display: grid;
+  place-items: center;
+}
+.hc-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding-right: 34px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.hc-t {
+  color: var(--text);
+}
+.hc-n {
+  margin-left: auto;
+  font-weight: 500;
+}
+.hc-bulb,
+.hc-bad {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.hc-bulb {
+  background: var(--nb-bg);
+  color: var(--accent);
+}
+.hc-bad {
+  background: var(--lost-bg);
+  color: var(--lost-fg);
+}
+.hc-tx {
+  font-size: 15.5px;
+  line-height: 1.42;
+  margin-top: 6px;
+}
+.hc-tx.big {
+  font-size: 17px;
+}
+.hc-tx b {
+  font-weight: 600;
+}
+.hc-learn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.hc-b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.hc-b1,
+.hc-b2 {
+  flex: 1;
+  height: 46px;
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.hc-b1 {
+  background: var(--text);
+  color: var(--bg);
+}
+.hc-b2 {
+  background: var(--chip);
+  color: var(--text);
+}
+.hc-r {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
+.hc-r:disabled {
+  opacity: 0.35;
+}
+.hc-dots {
+  display: flex;
+  gap: 5px;
+  flex: none;
+  padding: 0 2px;
+}
+.hc-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  opacity: 0.6;
+}
+.hc-dots i.on {
+  background: var(--text);
+  opacity: 1;
+}
+.inf-v.hint-on,
+.wide-info b.hint-on {
+  color: var(--accent);
+}
+/* Sudoku: notes the hint reasons about in a cell without notes of mine */
+.cell.h-ghost .notes span {
+  opacity: 0.5;
+}
+.cell.h-ghost .notes span.hl,
+.cell.h-ghost .notes span.l-x {
+  opacity: 1;
+}
+/* Something here is wrong: the cell */
+.cell.h-bad {
+  background: var(--lost-bg);
+  box-shadow: inset 0 0 0 2px var(--wrong);
+}
+.cell.h-bad .n,
+.cell.h-bad .notes span {
+  color: var(--lost-fg);
+}
+/* "‹ Game" from a hint: the lesson's note that the game waits */
+.from-game {
+  margin: 10px 16px 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.from-game .fg-i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--chip);
+  display: grid;
+  place-items: center;
+  flex: none;
+}

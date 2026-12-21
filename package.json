@@ -13,7 +13,8 @@
     "generate-stars": "tsx scripts/generate-stars.ts",
     "icons": "tsx scripts/make-icons.ts",
     "generate-duo": "tsx scripts/generate-duo.ts",
-    "check-duo": "tsx scripts/check-duo.ts"
+    "check-duo": "tsx scripts/check-duo.ts",
+    "check-hints": "tsx scripts/check-hints.ts"
   },
   "dependencies": {
     "chart.js": "^4.6.3",

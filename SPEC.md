@@ -83,7 +83,7 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 - **Only exception:** if a number I enter clashes with a **starting (given) number** in the same row, column or box, the clash is marked (the given number lights up). Clashes between my own numbers show nothing.
 - Mistakes are **not tracked** at all.
 - When all 81 cells are filled and the grid is wrong: message **"Not solved yet — something is wrong somewhere"** with **Keep going** (no clue where) or **Give up**.
-- Hints only fill **empty** cells (never overwrite one of my numbers, which would reveal a mistake).
+- Hints (from Stage 9) point out a mistake only when I ask for a hint ("Something here is wrong", §14.14); otherwise Paper shows none.
 - All my numbers stay editable.
 
 **Standard mode**
@@ -100,7 +100,7 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 - **Highlighting:** the selected cell's row, column and box; plus all cells with the same number (setting, default on).
 - **Numbers-left count** on each number button; the button disappears when all nine of that number are on the board. (In Paper mode it counts every placed number, right or wrong, so it reveals nothing. In Standard mode red numbers don't count.)
 - Tapping the number a cell already has takes it out again.
-- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked. The hint works from the starting numbers plus my *correct* numbers (so my mistakes never steer it) and prefers the selected cell if it can be deduced. Hints fill empty cells; only in Standard mode, when no empty cell is left, a hint may fix a red cell. A hint can't be undone, and Undo never changes a hinted cell. **From Stage 9 hints explain the next step instead (§12 Stage 9).**
+- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked. The hint works from the starting numbers plus my *correct* numbers (so my mistakes never steer it) and prefers the selected cell if it can be deduced. Hints fill empty cells; only in Standard mode, when no empty cell is left, a hint may fix a red cell. A hint can't be undone, and Undo never changes a hinted cell. **From Stage 9 hints explain the next step instead (§12 Stage 9, §14.14); the paragraph above describes the old hints.**
 - **Timer:** counts only while the game is visible and not paused. Shown as mm:ss (can be hidden in Settings; time is still recorded).
 - **Pause:** tapping the timer / pause button pauses and **hides the board** until I continue. Leaving the app pauses automatically.
 
@@ -183,7 +183,7 @@ Four levels, each graded by the **hardest technique** the solver needs (same app
 ### 4.6 Shared with Sudoku (Stars and Duo)
 
 - **Undo** and **Erase**.
-- **Hints:** unlimited, counted; a hint places one correct star (Stars) or one correct symbol (Duo), working from the printed clues plus my *correct* placements. In Paper mode hints only go into **empty** cells. Hinted cells look different and are locked. **From Stage 9 hints explain the next step instead (§12 Stage 9).**
+- **Hints:** unlimited, counted; a hint places one correct star (Stars) or one correct symbol (Duo), working from the printed clues plus my *correct* placements. In Paper mode hints only go into **empty** cells. Hinted cells look different and are locked. **From Stage 9 hints explain the next step instead (§12 Stage 9, §14.14).**
 - **Timer** and **Pause** (hides the board), **Give up** (shows the solution with my wrong cells marked), lifecycle and results **Won / Lost / Gave up** exactly as §3.5; starting a new game mid-game = **Gave up** (with confirm).
 - **Win / Lost / Gave up screens** as §3.6 (best time, average, streak for that game + level + mode; "See statistics →").
 - **One game in progress per game type**, saved after every move.
@@ -382,7 +382,7 @@ Two levels, like a building: the lobby has its own signs, each room has its own.
 
 **Wide layout (Windows PC, ~900 px and wider):** board on the left, input and controls on the right (per game); the top level uses the width for cards side by side.
 
-**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **Space** pauses/continues. **Stars** (Stage 6 mockups): see §4.4. **Duo** (Stage 7 mockups): see §5.4.
+**Keyboard (PC), Sudoku:** digits 1–9 (top row **and numpad**) enter numbers, arrow keys move, **N** toggles notes, **Backspace/Delete** erases, **Ctrl+Z** undoes, **H** hint (from Stage 9; the hint card's keys in §14.14), **Space** pauses/continues. **Stars** (Stage 6 mockups): see §4.4. **Duo** (Stage 7 mockups): see §5.4.
 
 ---
 
@@ -546,6 +546,8 @@ Decided 2026-12-21 (grilled after Stage 7; first raised for Stars, whose hint to
 - **"Learn this technique →"** under the explanation opens that technique's Learn page (Sudoku since Stage 4, Stars and Duo from Stage 8); the game pauses until I come back.
 - The text and highlights are built from what the solver found, so they always match the board (same rule as the lesson walk-throughs, §7.4).
 - Layout, colours and where the hint card sits (under the board, in place of the controls, or as a sheet) are decided at the Stage 9 mockups.
+- **Built 2026-12-22:** explaining hints in all three games (`src/hints/` works out the step from each game's technique solver and reuses the lesson walk-throughs; `src/ui/HintCard.tsx` is the card). `npm run check-hints` plays a sample of bank puzzles of every level to the end using only hints, with planted mistakes. No data change.
+- Mockups approved 2026-12-22 (§14.14): the card sits **B · in place of the controls**, Show why reads **B · step by step**, and a Sudoku step on cells without notes uses **A · Do it writes notes only where the step changes something**.
 
 ### Stage 10 — Later ideas (not promised)
 - Daily puzzle (for any of the games).
@@ -772,3 +774,20 @@ From `design/stage8-mockups.html` (approved 2026-12-21: Stars highlights **B · 
   - **The practice answer** ("Well done!" / Show answer) is the whole walk-through as one short paragraph, not just its last steps.
   - In Stars and Duo practice the feedback box keeps its height, so the board doesn't jump between taps. Duo practice on the PC: arrows move the ring, **1** / **2** answer. Stars practice: a click is a tap.
   - The lesson pages' route is `{ page: 'tech', tech }` inside a game's Learn tab (`src/learn/route.ts`, `lessonRoute`); Stage 9 opens the game's space on Learn with it.
+
+### 14.14 Decided at the Stage 9 mockups
+
+From `design/stage9-mockups.html` (approved 2026-12-22: card **B · in place of the controls**, Show why **B · step by step**, Sudoku without notes **A**; everything else as proposed). Applies to Sudoku, Stars and Duo alike:
+- **The hint card (B):** while a hint is open, a `card` block (22 px corners) takes the place of the number pad and controls (Sudoku) or the reminder line and controls (Stars, Duo). The board keeps its size; when the card is taller than the controls it moves up a little. A ✕ in the card's corner closes it and the controls come back. **Tapping the board closes the card and the tap works as usual** (Sudoku: that cell is selected and the pad is back), so I can make the move myself.
+- **Nudge:** a small orange bulb + "Where to look", the first sentence of the technique's walk-through ("Look at the teal region. It still needs its star, and only two of its cells are free."), and **Show why**. The board shows that sentence's highlights (Sudoku: the house in warm grey; Stars: the spotlight; Duo: the line, the cells and the clue). The technique is not named yet.
+- **Show why (B · step by step):** the card header shows the technique's name and level dots and "n of m"; one sentence at a time, the board lighting up exactly what that sentence says (the same walk-through and highlights as the technique's Learn page, §7.4 / §14.13), with **‹ ›** and dots to step, and **Do it** on every step. **Learn this technique →** (orange) under the sentence.
+- **The Hints counter** goes up on the first tap and shows orange while the card is open; Show why, stepping and Do it never count again.
+- **Do it:** a placed number / star / symbol gets the hinted look (grey or own colour, small orange corner dot) and is locked (can't be undone; a Stars star gets Auto-✕ if that setting is on); ✕ marks and removed notes look like my own and are one undo step. A Duo step may fill two or more cells at once; all of them are hinted. Then the card closes.
+- **Sudoku without notes (A):** a cell without notes counts as "not noted yet" (its candidates are what the numbers allow). When a step removes notes from such cells, the board shows the notes it reasons about **faintly** while the card is open; **Do it** writes notes only into the cells the step changes (their candidates minus the ones that go). Nothing else on the board changes. Singles are found from the numbers alone first; a single that only my notes make possible gets its own short text ("With the numbers around it and your notes, 7 is the only number it can still be").
+- **Stars:** a star of mine rules out its row, column, region and the 8 touching cells even where I haven't put ✕ (Auto-✕ off); those cells count as ruled out in the hint.
+- **Something here is wrong:** a red-tint ✕ icon, "Something here is wrong", one line saying what ("This number isn't right." · "The right number isn't among this cell's notes." · "This star doesn't belong here." · "This ✕ isn't right." · "This symbol isn't right."), **Clear it** (empties that cell, or its notes, as an ordinary move I can undo) and **Close**. The cell gets a red ring on a `lost` tint. **One mistake at a time** (the selected / ringed cell first, else the first in reading order), so Paper mode gives away as little as possible.
+- **Which step:** the easiest level of technique that has a step; among that level's steps, one at the selected / ringed cell if there is one, else the solver's first. (Duo "What if" keeps the solver's pick: the try that breaks fastest.)
+- **Learn this technique →** opens that game's Learn tab on the technique's page; the game pauses (timer stops). The page's back button says **‹ Game** and a small card says the game is paused; ‹ Game (or the Play tab) goes back to the game, which continues with the hint card open where I left it.
+- **PC:** the card takes the place of the number pad / clicking card and controls in the right-hand column. Keys: **H** opens a hint (Sudoku too, new); while it's open **Enter** presses the card's main button (Show why → Do it; Clear it), **← →** step through Show why, **L** opens Learn this technique, **Esc** closes it. Clicking the board closes it. The keyboard line under the controls mentions H.
+- **No data change:** an open hint lives in memory only (not in the database or the backup); the hint count and hinted cells use the existing fields.
+

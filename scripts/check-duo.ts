@@ -10,6 +10,7 @@ import { countDuoSolutions, solveDuoUnique } from '../src/duo/solver';
 import { duoKey, shuffleDuo, transformDuo } from '../src/duo/shuffle';
 import { gradeDuo } from '../src/duo/techniques';
 import * as L from '../src/duo/logic';
+import { duoHint } from '../src/hints/duo';
 import type { DuoActive } from '../src/game/types';
 
 let fails = 0;
@@ -89,11 +90,11 @@ g = L.erase(g, e0)!; ok(L.valueAt(g, e0) === 0, 'erase');
 // solve by hints
 let guard = 0;
 while (!L.isSolved(g) && guard++ < 100) {
-  const h = L.findHint(g, null);
-  if (h === null) break;
-  g = L.applyHint(g, h);
+  const h = duoHint(g, null);
+  if (!h || h.kind !== 'step') break;
+  g = L.placeHinted(g, h.place);
 }
-ok(L.isSolved(g), `solved by hints (${g.hints})`);
+ok(L.isSolved(g), 'solved by hints');
 
 // Standard: cycling through a wrong symbol on the way to the right one is no mistake
 let st = mk('standard');

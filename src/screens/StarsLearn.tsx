@@ -17,6 +17,7 @@ import { BackBar as SpaceBack } from '../ui/common';
 import {
   FeedbackBox,
   LessonBack,
+  type FromGame,
   LessonHead,
   NextLesson,
   PracticeButtons,
@@ -36,12 +37,14 @@ interface Props {
   onRoute: (r: LearnRoute) => void;
   /** "‹ Puzzles" on the Learn list: back to the Games start screen. */
   onExit: () => void;
+  /** Opened from a hint: the lesson's back button returns to the game. */
+  fromGame?: FromGame;
 }
 
-export default function StarsLearnScreen({ route, onRoute, onExit }: Props) {
+export default function StarsLearnScreen({ route, onRoute, onExit, fromGame }: Props) {
   if (route.page === 'basics' && (route.id === 'rules' || route.id === 'app')) return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
   if (route.page === 'tech' && STARS_LESSONS.some((l) => l.tech === route.tech))
-    return <TechniquePage key={route.tech} tech={route.tech as StarsTech} onRoute={onRoute} />;
+    return <TechniquePage key={route.tech} tech={route.tech as StarsTech} onRoute={onRoute} fromGame={fromGame} />;
   return <LearnHome focus={route.page === 'home' ? route.focus : undefined} nonce={route.page === 'home' ? route.nonce : undefined} onRoute={onRoute} onExit={onExit} />;
 }
 
@@ -112,7 +115,7 @@ function LessonBoard({ s, letters, lesson, onPress, label }: { s: StarsState; le
 
 // ------------------------------------------------------------------ technique page
 
-function TechniquePage({ tech, onRoute }: { tech: StarsTech; onRoute: (r: LearnRoute) => void }) {
+function TechniquePage({ tech, onRoute, fromGame }: { tech: StarsTech; onRoute: (r: LearnRoute) => void; fromGame?: FromGame }) {
   const ref = usePageTop(tech);
   const idx = STARS_LESSONS.findIndex((l) => l.tech === tech);
   const lesson = STARS_LESSONS[idx];
@@ -126,7 +129,7 @@ function TechniquePage({ tech, onRoute }: { tech: StarsTech; onRoute: (r: LearnR
   return (
     <div className="screen scroll tabbed" ref={ref}>
       <div className="col l-page">
-        <LessonBack onBack={back} />
+        <LessonBack onBack={back} fromGame={fromGame} />
         <Stepper
           texts={texts}
           head={<LessonHead lesson={lesson} levelName={STARS_LEVEL_NAMES[lesson.level]} size={STARS_LEVEL_SIZES[lesson.level]} />}

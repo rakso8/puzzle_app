@@ -28,13 +28,36 @@ export function Rich({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <b key={i}>{syms(p)}</b> : <Fragment key={i}>{syms(p)}</Fragment>))}</>;
 }
 
-export function LessonBack({ onBack }: { onBack: () => void }) {
+export function LessonBack({ onBack, fromGame }: { onBack: () => void; fromGame?: FromGame }) {
   return (
-    <div className="l-nav">
-      <button className="tb-back" onClick={onBack}>
-        <Icon name="chev" size={24} stroke={2} />
-        Learn
-      </button>
+    <>
+      <div className="l-nav">
+        <button className="tb-back" onClick={fromGame ? fromGame.onBack : onBack}>
+          <Icon name="chev" size={24} stroke={2} />
+          {fromGame ? 'Game' : 'Learn'}
+        </button>
+      </div>
+      {fromGame && <FromGameNote level={fromGame.level} />}
+    </>
+  );
+}
+
+/** A lesson opened from a hint ("Learn this technique →", SPEC §14.14): its back button returns to the game. */
+export interface FromGame {
+  /** the game's level, for the note ("Your Medium game is paused") */
+  level: string;
+  onBack: () => void;
+}
+
+export function FromGameNote({ level }: { level: string }) {
+  return (
+    <div className="from-game">
+      <span className="fg-i">
+        <Icon name="pause" size={13} stroke={2.4} />
+      </span>
+      <span>
+        Your {level} game is <b>paused</b>. Tap <b>‹ Game</b> to go back to it, right where you were.
+      </span>
     </div>
   );
 }

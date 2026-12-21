@@ -11,17 +11,20 @@ import { buildSteps, houseName, noteCount, type LessonStep, type Marks } from '.
 import { Board, type CellView } from '../ui/Board';
 import { Icon, type IconName } from '../ui/Icon';
 import { BackBar as SpaceBack, LevelDots } from '../ui/common';
+import { LessonBack, type FromGame } from './LessonKit';
 
 interface Props {
   route: LearnRoute;
   onRoute: (r: LearnRoute) => void;
   /** "‹ Puzzles" on the Learn list: back to the Games start screen. */
   onExit: () => void;
+  /** Opened from a hint: the lesson's back button returns to the game. */
+  fromGame?: FromGame;
 }
 
-export default function LearnScreen({ route, onRoute, onExit }: Props) {
+export default function LearnScreen({ route, onRoute, onExit, fromGame }: Props) {
   if (route.page === 'basics') return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
-  if (route.page === 'tech') return <TechniquePage key={route.tech} tech={route.tech as Tech} onRoute={onRoute} />;
+  if (route.page === 'tech') return <TechniquePage key={route.tech} tech={route.tech as Tech} onRoute={onRoute} fromGame={fromGame} />;
   return <LearnHome focus={route.focus} nonce={route.nonce} onRoute={onRoute} onExit={onExit} />;
 }
 
@@ -317,7 +320,7 @@ function lessonParts(tech: Tech, pos: Position) {
   return { s, steps: buildSteps(tech, s, step) };
 }
 
-function TechniquePage({ tech, onRoute }: { tech: Tech; onRoute: (r: LearnRoute) => void }) {
+function TechniquePage({ tech, onRoute, fromGame }: { tech: Tech; onRoute: (r: LearnRoute) => void; fromGame?: FromGame }) {
   const ref = usePageTop(tech);
   const idx = LESSONS.findIndex((l) => l.tech === tech);
   const lesson = LESSONS[idx];
@@ -331,7 +334,7 @@ function TechniquePage({ tech, onRoute }: { tech: Tech; onRoute: (r: LearnRoute)
   return (
     <div className="screen scroll tabbed" ref={ref}>
       <div className="col l-page">
-        <BackBar onBack={back} />
+        <LessonBack onBack={back} fromGame={fromGame} />
         <Stepper
           s={ex.s}
           showNotes={notes}

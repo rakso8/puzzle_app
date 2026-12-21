@@ -7,7 +7,6 @@
 
 import { MAX_MISTAKES, type DuoActive, type HistoryEntry } from '../game/types';
 import { DOT, EMPTY, TRI, parseDuo, type DuoPuzzle } from './grid';
-import { DuoState, findDuoStep } from './techniques';
 
 const MAX_HISTORY = 400;
 
@@ -147,39 +146,14 @@ export function findClashes(g: DuoActive): Clashes {
   return { cells, clues };
 }
 
-// ---------------------------------------------------------------- hints
+// ---------------------------------------------------------------- hints (SPEC §12 Stage 9)
+// Which step a hint shows is worked out in src/hints/duo.ts; this is its "Do it". Every tap on
+// Hint counts (the screen adds it, after judging anything pending).
 
-/**
- * The cell to fill as a hint (SPEC §4.6): an empty cell (Standard, when none is left: a wrong one).
- * The ringed cell if it qualifies, else the first one the technique solver fills, working from the
- * printed symbols and my correct ones only, so mistakes never steer it.
- */
-export function findHint(g: DuoActive, prefer: number | null): number | null {
-  const size = g.size * g.size;
-  const all = [...Array(size).keys()];
-  let targets = all.filter((i) => valueAt(g, i) === EMPTY);
-  if (!targets.length && g.mode === 'standard') targets = all.filter((i) => valueAt(g, i) !== EMPTY && !isRight(g, i));
-  if (!targets.length) return null;
-  if (prefer !== null && targets.includes(prefer)) return prefer;
-  const want = new Set(targets);
-  const known = all.map((i) => (isRight(g, i) ? valueAt(g, i) : EMPTY));
-  const s = new DuoState(puzzleOf(g), known);
-  for (let guard = 0; guard < 500 && !s.solved(); guard++) {
-    const step = findDuoStep(s);
-    if (!step) break;
-    const hit = step.place.find(([i]) => want.has(i));
-    if (hit) return hit[0];
-    s.apply(step);
-  }
-  return targets[0];
-}
-
-export function applyHint(g: DuoActive, cell: number): DuoActive {
-  const base = g.pending === cell ? { ...g, pending: null } : settle(g);
-  return {
-    ...base,
-    values: withValue(base.values, cell, rightValue(base, cell)),
-    hinted: [...base.hinted, cell],
-    hints: base.hints + 1,
-  };
+/** Do it: the symbols a step fills in. Hinted look, locked, no undo step. */
+export function placeHinted(g: DuoActive, place: [number, number][]): DuoActive {
+  const base = g.pending !== null && place.some(([i]) => i === g.pending) ? { ...g, pending: null } : settle(g);
+  let values = base.values;
+  for (const [i, v] of place) values = withValue(values, i, v);
+  return { ...base, values, hinted: [...base.hinted, ...place.map(([i]) => i)] };
 }
