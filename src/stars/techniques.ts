@@ -107,12 +107,19 @@ export class StarsState {
 
 // ---------------------------------------------------------------- the techniques
 
-function lastFreeCell(s: StarsState): StarsStep | null {
+// Each technique returns the steps it finds: just the first one, or with `all` every one (used by
+// the Learn lessons to check that a position can be read in exactly one way).
+
+function lastFreeCell(s: StarsState, all = false): StarsStep[] {
+  const out: StarsStep[] = [];
   for (const u of s.openUnits()) {
     const f = s.free(u);
-    if (f.length === 1) return { tech: 'lastFreeCell', stars: [f[0]], elims: [], units: [u] };
+    if (f.length === 1) {
+      out.push({ tech: 'lastFreeCell', stars: [f[0]], elims: [], units: [u] });
+      if (!all) break;
+    }
   }
-  return null;
+  return out;
 }
 
 type Kind = 'row' | 'col' | 'region';
@@ -144,7 +151,8 @@ const LINKS: [Kind, Kind][] = [
  * k open units of one kind whose free cells all lie inside k units of another kind: those k units'
  * stars are all inside the first k, so the rest of the second k units is ruled out.
  */
-function confinement(s: StarsState, k: number, tech: StarsTech): StarsStep | null {
+function confinement(s: StarsState, k: number, tech: StarsTech, all = false): StarsStep[] {
+  const out: StarsStep[] = [];
   const p = s.p;
   const open = s.openUnits();
   const byKind: Record<Kind, number[]> = { row: [], col: [], region: [] };
@@ -164,39 +172,65 @@ function confinement(s: StarsState, k: number, tech: StarsTech): StarsStep | nul
       if (targets.size !== k) continue;
       const elims: number[] = [];
       for (const t of targets) for (const i of s.free(t)) if (!inside.has(i)) elims.push(i);
-      if (elims.length) return { tech, stars: [], elims: elims.sort((x, y) => x - y), units: [...group, ...targets] };
+      if (elims.length) {
+        out.push({ tech, stars: [], elims: elims.sort((x, y) => x - y), units: [...group, ...targets] });
+        if (!all) return out;
+      }
     }
   }
-  return null;
+  return out;
 }
 
 /** A free cell that touches (or, for whatIf, rules out) every free cell of some open unit. */
-function ruleOut(s: StarsState, tech: 'touch' | 'whatIf'): StarsStep | null {
+function ruleOut(s: StarsState, tech: 'touch' | 'whatIf', all = false): StarsStep[] {
   const p = s.p;
   const open = s.openUnits();
+  const out: StarsStep[] = [];
   for (let x = 0; x < p.n * p.n; x++) {
     if (!s.isFree(x)) continue;
     const hit = new Set(tech === 'touch' ? p.neighbours[x] : p.kills[x]);
     for (const u of open) {
       if (p.unitsOf[x].includes(u)) continue;
       const f = s.free(u);
-      if (f.length && f.every((i) => hit.has(i))) return { tech, stars: [], elims: [x], units: [u], cell: x };
+      if (f.length && f.every((i) => hit.has(i))) {
+        out.push({ tech, stars: [], elims: [x], units: [u], cell: x });
+        if (!all) return out;
+      }
     }
   }
-  return null;
+  return out;
 }
 
 /** The easiest step that makes progress, or null when the solver is stuck. */
 export function findStarsStep(s: StarsState): StarsStep | null {
   return (
-    lastFreeCell(s) ??
-    confinement(s, 1, 'oneLine') ??
-    ruleOut(s, 'touch') ??
-    confinement(s, 2, 'pairs') ??
-    confinement(s, 3, 'groups') ??
-    confinement(s, 4, 'groups') ??
-    ruleOut(s, 'whatIf')
+    lastFreeCell(s)[0] ??
+    confinement(s, 1, 'oneLine')[0] ??
+    ruleOut(s, 'touch')[0] ??
+    confinement(s, 2, 'pairs')[0] ??
+    confinement(s, 3, 'groups')[0] ??
+    confinement(s, 4, 'groups')[0] ??
+    ruleOut(s, 'whatIf')[0] ??
+    null
   );
+}
+
+/** Every step one technique can make in this position (Learn: a lesson position must allow exactly one). */
+export function allStarsSteps(s: StarsState, tech: StarsTech): StarsStep[] {
+  switch (tech) {
+    case 'lastFreeCell':
+      return lastFreeCell(s, true);
+    case 'oneLine':
+      return confinement(s, 1, 'oneLine', true);
+    case 'touch':
+      return ruleOut(s, 'touch', true);
+    case 'pairs':
+      return confinement(s, 2, 'pairs', true);
+    case 'groups':
+      return [...confinement(s, 3, 'groups', true), ...confinement(s, 4, 'groups', true)];
+    case 'whatIf':
+      return ruleOut(s, 'whatIf', true);
+  }
 }
 
 export interface StarsGrade {

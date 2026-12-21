@@ -196,14 +196,10 @@ export default function App() {
             onChoose={(p) => void chooseLast(game, p)}
             onContinue={() => setRoute({ name: 'game', game })}
             onStart={(d, m) => void startNew(game, d, m)}
-            onLearn={
-              game === 'sudoku'
-                ? (d) => {
-                    setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
-                    setSpaceTab('learn');
-                  }
-                : undefined
-            }
+            onLearn={(d) => {
+              setLearnRoute({ page: 'home', focus: d, nonce: Date.now() });
+              setSpaceTab('learn');
+            }}
             onBack={leaveSpace}
           />
         )}

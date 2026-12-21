@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-21 — Stage 8: lessons for Stars and Duo
+
+- **Stars and Duo have technique lessons** in their Learn tabs (SPEC §7, §14.13): the techniques grouped by level (with each level's grid size), one page per technique with a short explanation, a "Look for" line, an example board you step through with Back / Next, and two practice positions. Stars: Last free cell · One row or column, Touching all · Two by two · Bigger groups, What if. Duo: Pairs, Gaps, Clues, Counting · Clue pairs · Line check · What if. The "Lessons coming later" boxes are gone.
+- **Real positions:** every board is a position from the game's own puzzle bank at the moment the solver needed exactly that technique, from the level it belongs to (Stars 7×7 to 10×10, Duo 6×6 to 10×10). The walk-through text and highlights are built from what the solver found there.
+- **Stars boards** point things out with a spotlight (what a step doesn't talk about fades back), orange rings on key cells, a red ✕ on cells a technique rules out, an orange star for a star it places, and a dashed star for one we only suppose. Each lesson board gets colours so the regions it names ("the blue region") are easy to find.
+- **Duo boards** shade the line in warm grey, the cells the step starts from in soft orange and the clue it uses with an orange ring; supposed symbols are hollow, a broken rule lights up red, the answer gets an orange ring. "What if" and "Line check" follow a guess round by round until a rule breaks.
+- **Practice:** Stars — tap the cell that gets the star, or each cell that can't hold one. Duo — tap a cell, then ● or ▲ (keys 1 / 2 on the PC). A wrong answer explains why; Show answer explains the whole step. Nothing is saved and practice is never a game.
+- **"What you need for this level →"** under the level list on the Stars and Duo New game screens opens Learn at that level, which flashes softly.
+- `npm run check-lessons` (also run by `npm run build`) now re-checks every Stars and Duo position against that game's solver too: the technique applies, no easier one does, it can be used in exactly one way, and the stored answer is exactly what it gives (and right). New dev tools `scripts/find-stars-lessons.ts` and `scripts/find-duo-lessons.ts` pick the positions.
+- Engine: the Stars and Duo solvers can list every step a technique allows (for the checks); grading is unchanged (`check-stars`, `check-duo` pass).
+- No data changes: nothing new in the database or the backup.
+
 ## 2026-12-21 — Stage 8 mockups (lessons for Stars and Duo)
 
 - Added `design/stage8-mockups.html`: the Stars and Duo Learn tabs with the techniques by level, a technique page for each game (Stars "One row or column", Duo "Clue pairs") with the step-by-step example, "Your turn" practice for both games, the two "What if" lessons (a star or symbol we only suppose), the "What you need for this level →" link on both New game screens, and the PC layout. Every board is a real position from the puzzle bank.

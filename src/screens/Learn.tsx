@@ -21,7 +21,7 @@ interface Props {
 
 export default function LearnScreen({ route, onRoute, onExit }: Props) {
   if (route.page === 'basics') return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
-  if (route.page === 'tech') return <TechniquePage key={route.tech} tech={route.tech} onRoute={onRoute} />;
+  if (route.page === 'tech') return <TechniquePage key={route.tech} tech={route.tech as Tech} onRoute={onRoute} />;
   return <LearnHome focus={route.focus} nonce={route.nonce} onRoute={onRoute} onExit={onExit} />;
 }
 

@@ -1,15 +1,35 @@
-// Stars' Learn tab (SPEC §7, §14.11): Basics (The rules, stepped through on a small board; How this
-// app works) and a "Lessons coming later" box until the technique lessons arrive in Stage 8.
-// Loaded only when the tab is opened. Nothing here is stored.
+// Stars' Learn tab (SPEC §7, §14.11, §14.13): Basics (The rules, stepped through on a small board; How
+// this app works), then the techniques by level, each with a step-by-step example and two practice
+// positions (Stage 8). Loaded only when the tab is opened. Nothing here is stored.
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { LearnRoute } from '../learn/route';
+import { parseStarsAnswer, starsPositionState, type StarsPosition } from '../learn/stars/format';
+import { STARS_LESSONS, STARS_LEVEL_NAMES, STARS_LEVEL_SIZES, type StarsLesson } from '../learn/stars/lessons';
+import { STARS_POSITIONS } from '../learn/stars/positions';
+import { buildStarsSteps, lessonTints, namedRegions, tintLetters } from '../learn/stars/steps';
 import { parseStars } from '../stars/grid';
 import { solveUnique } from '../stars/solver';
+import { allStarsSteps, type StarsState, type StarsTech } from '../stars/techniques';
 import { Icon, type IconName } from '../ui/Icon';
-import { StarsBoard, type CellLook } from '../ui/StarsBoard';
+import { StarsBoard, type CellLook, type StarsLessonLook } from '../ui/StarsBoard';
 import { BackBar as SpaceBack } from '../ui/common';
-import { StarIcon } from './StarsGame';
+import {
+  FeedbackBox,
+  LessonBack,
+  LessonHead,
+  NextLesson,
+  PracticeButtons,
+  PracticeTitle,
+  Rich,
+  Stepper,
+  TechList,
+  answerText,
+  useArrowKeys,
+  useLevelFocus,
+  usePageTop,
+  type Feedback,
+} from './LessonKit';
 
 interface Props {
   route: LearnRoute;
@@ -20,13 +40,9 @@ interface Props {
 
 export default function StarsLearnScreen({ route, onRoute, onExit }: Props) {
   if (route.page === 'basics' && (route.id === 'rules' || route.id === 'app')) return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
-  return <LearnHome onRoute={onRoute} onExit={onExit} />;
-}
-
-/** Text with **bold** parts. */
-function Rich({ text }: { text: string }) {
-  const parts = text.split(/\*\*(.+?)\*\*/);
-  return <>{parts.map((p, i) => (i % 2 ? <b key={i}>{p}</b> : <Fragment key={i}>{p}</Fragment>))}</>;
+  if (route.page === 'tech' && STARS_LESSONS.some((l) => l.tech === route.tech))
+    return <TechniquePage key={route.tech} tech={route.tech as StarsTech} onRoute={onRoute} />;
+  return <LearnHome focus={route.page === 'home' ? route.focus : undefined} nonce={route.page === 'home' ? route.nonce : undefined} onRoute={onRoute} onExit={onExit} />;
 }
 
 const BASICS: ['rules' | 'app', IconName, string, string][] = [
@@ -34,17 +50,25 @@ const BASICS: ['rules' | 'app', IconName, string, string][] = [
   ['app', 'phone', 'How this app works', 'Marking ✕ and ★, Auto-✕, Paper and Standard, hints'],
 ];
 
-function LearnHome({ onRoute, onExit }: { onRoute: (r: LearnRoute) => void; onExit: () => void }) {
+let homeScroll = 0; // kept while the app is open, so Back returns to the same place
+
+function LearnHome({ focus, nonce, onRoute, onExit }: { focus?: number; nonce?: number; onRoute: (r: LearnRoute) => void; onExit: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const flash = useLevelFocus(ref, focus, nonce, homeScroll);
+  const open = (r: LearnRoute) => {
+    homeScroll = ref.current?.scrollTop ?? 0;
+    onRoute(r);
+  };
   return (
-    <div className="screen scroll tabbed">
+    <div className="screen scroll tabbed" ref={ref}>
       <div className="col l-home">
         <SpaceBack label="Puzzles" onBack={onExit} />
         <h1 className="lt space-t">Learn</h1>
-        <p className="l-intro">How Stars works. Technique lessons follow in a later update.</p>
+        <p className="l-intro">Start with the basics, then learn the techniques level by level. Each one has an example to step through and two positions to try.</p>
         <h2 className="sec-h">Basics</h2>
         <div className="card">
           {BASICS.map(([id, ic, t, d]) => (
-            <button key={id} className="lrow press" onClick={() => onRoute({ page: 'basics', id })}>
+            <button key={id} className="lrow press" onClick={() => open({ page: 'basics', id })}>
               <span className="b-ic">
                 <Icon name={ic} size={19} />
               </span>
@@ -58,16 +82,166 @@ function LearnHome({ onRoute, onExit }: { onRoute: (r: LearnRoute) => void; onEx
             </button>
           ))}
         </div>
-        <h2 className="sec-h">Techniques</h2>
-        <div className="soonbox">
-          <span className="soon-ic">
-            <StarIcon size={22} />
-          </span>
-          <div>
-            <b>Lessons coming later</b>
-            Step-by-step lessons for every technique the Stars puzzles use, level by level, with practice boards.
-          </div>
+        <TechList lessons={STARS_LESSONS} names={STARS_LEVEL_NAMES} sizes={STARS_LEVEL_SIZES} flash={flash} onOpen={open} />
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ a lesson position
+
+/** Everything a board needs for one lesson position: the solver state, its step, the walk-through and the tints. */
+function lessonParts(tech: StarsTech, pos: StarsPosition) {
+  const s = starsPositionState(pos);
+  const p = s.p;
+  const step = allStarsSteps(s, tech)[0];
+  const tints = lessonTints(p, namedRegions(p, step));
+  return { s, step, steps: buildStarsSteps(s, step, tints), letters: tintLetters(p, tints) };
+}
+
+const looks = (s: StarsState): CellLook[] => Array.from(s.cell, (v) => (v === 2 ? 'star' : v === 0 ? 'cross' : null));
+
+function LessonBoard({ s, letters, lesson, onPress, label }: { s: StarsState; letters: string; lesson: StarsLessonLook; onPress?: (i: number) => void; label: string }) {
+  const look = useMemo(() => looks(s), [s]);
+  return (
+    <div className="board-box l-board">
+      <StarsBoard puzzle={s.p} tints={letters} look={look} lesson={lesson} onPress={onPress} label={label} />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ technique page
+
+function TechniquePage({ tech, onRoute }: { tech: StarsTech; onRoute: (r: LearnRoute) => void }) {
+  const ref = usePageTop(tech);
+  const idx = STARS_LESSONS.findIndex((l) => l.tech === tech);
+  const lesson = STARS_LESSONS[idx];
+  const next = STARS_LESSONS[idx + 1];
+  const [example, p1, p2] = STARS_POSITIONS[tech];
+  const ex = useMemo(() => lessonParts(tech, example), [tech, example]);
+  const [pi, setPi] = useState(0);
+  const back = () => onRoute({ page: 'home' });
+  const texts = ex.steps.map((x) => x.text);
+
+  return (
+    <div className="screen scroll tabbed" ref={ref}>
+      <div className="col l-page">
+        <LessonBack onBack={back} />
+        <Stepper
+          texts={texts}
+          head={<LessonHead lesson={lesson} levelName={STARS_LEVEL_NAMES[lesson.level]} size={STARS_LEVEL_SIZES[lesson.level]} />}
+          board={(k) => <LessonBoard s={ex.s} letters={ex.letters} lesson={ex.steps[k].marks} label={`${lesson.title} example`} />}
+        />
+        <Practice
+          key={pi}
+          lesson={lesson}
+          pos={pi === 0 ? p1 : p2}
+          index={pi}
+          onIndex={setPi}
+          nextLabel={pi === 0 ? 'Practice 2' : next ? `Next: ${next.title}` : 'Back to Learn'}
+          onNext={() => (pi === 0 ? setPi(1) : next ? onRoute({ page: 'tech', tech: next.tech }) : back())}
+        />
+        {next && <NextLesson title={next.title} levelName={STARS_LEVEL_NAMES[next.level]} onOpen={() => onRoute({ page: 'tech', tech: next.tech })} />}
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Your turn
+
+/** One tap = one answer: the cell that gets the star (Last free cell), or each cell that can't hold one. */
+function Practice({
+  lesson,
+  pos,
+  index,
+  onIndex,
+  nextLabel,
+  onNext,
+}: {
+  lesson: StarsLesson;
+  pos: StarsPosition;
+  index: number;
+  onIndex: (i: number) => void;
+  nextLabel: string;
+  onNext: () => void;
+}) {
+  const tech = lesson.tech;
+  const { s, steps, letters } = useMemo(() => lessonParts(tech, pos), [tech, pos]);
+  const n = s.p.n;
+  const answer = useMemo(() => parseStarsAnswer(pos.answer, n), [pos.answer, n]);
+  const solution = useMemo(() => new Set(solveUnique(parseStars(pos.regions)) ?? []), [pos.regions]);
+  const isStar = answer.star !== undefined;
+  const total = isStar ? 1 : answer.out.length;
+
+  const [found, setFound] = useState<number[]>([]);
+  const [fb, setFb] = useState<Feedback>({ kind: 'ask' });
+  const [bad, setBad] = useState<number | null>(null);
+  const finished = fb.kind === 'done' || fb.kind === 'shown';
+  const final = steps[steps.length - 1];
+
+  const reset = () => {
+    setFound([]);
+    setFb({ kind: 'ask' });
+    setBad(null);
+  };
+
+  const tap = (i: number) => {
+    if (finished || !s.isFree(i) || found.includes(i)) return;
+    if (isStar ? i === answer.star : answer.out.includes(i)) {
+      const f = [...found, i];
+      setFound(f);
+      setBad(null);
+      if (f.length === total) setFb({ kind: 'done' });
+      else setFb({ kind: 'good', text: '**Right!** This cell can’t hold a star.' });
+      return;
+    }
+    setBad(i);
+    setFb({
+      kind: 'bad',
+      text: isStar
+        ? solution.has(i)
+          ? `**This cell does get a star, but not from the last free cell yet.** ${lesson.tip}`
+          : `**Not this one.** ${lesson.tip}`
+        : `**Not this one.** ${lesson.title} doesn’t rule out this cell. ${lesson.tip}`,
+    });
+  };
+
+  const look: StarsLessonLook = finished
+    ? fb.kind === 'done' && !isStar
+      ? { ...final.marks, x: undefined, found }
+      : final.marks
+    : { found: isStar ? [] : found, bad };
+  const count = !isStar && !finished ? (found.length ? `${found.length} of ${total} found` : `${total === 1 ? '1 cell' : `${total} cells`} to find`) : 'Tap a cell';
+
+  return (
+    <div className="lx prac steady">
+      <div className="lx-head">
+        <PracticeTitle index={index} onIndex={onIndex} />
+        <div aria-live="polite">
+          <FeedbackBox
+            fb={fb}
+            ask={<Rich text={lesson.task} />}
+            count={count}
+            doneTitle={isStar ? 'Right! Well done.' : total === 1 ? 'Found it. Well done!' : `All ${total} found. Well done!`}
+            answer={answerText(steps)}
+          />
         </div>
+      </div>
+      <div className="lx-board">
+        <LessonBoard s={s} letters={letters} lesson={look} onPress={tap} label={`${lesson.title} practice ${index + 1}`} />
+      </div>
+      <div className="lx-side">
+        <div className="pad-l">{finished ? '\u00a0' : isStar ? 'Tap the cell that gets the star' : 'Tap each cell that can’t hold a star'}</div>
+        <PracticeButtons
+          finished={finished}
+          nextLabel={nextLabel}
+          onReset={reset}
+          onNext={onNext}
+          onShow={() => {
+            setBad(null);
+            setFb({ kind: 'shown' });
+          }}
+        />
       </div>
     </div>
   );
@@ -118,18 +292,6 @@ function ruleSteps(): { steps: RuleStep[]; n: number } {
       },
     ],
   };
-}
-
-function useArrowKeys(k: number, n: number, setK: (k: number) => void) {
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'ArrowRight' && k < n - 1) (e.preventDefault(), setK(k + 1));
-      if (e.key === 'ArrowLeft' && k > 0) (e.preventDefault(), setK(k - 1));
-    };
-    window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
-  }, [k, n, setK]);
 }
 
 function RulesStepper() {

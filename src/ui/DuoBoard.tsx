@@ -5,6 +5,7 @@
 
 import { memo, useRef } from 'react';
 import { DOT, TRI, type DuoPuzzle } from '../duo/grid';
+import type { DuoMarks } from '../learn/duo/steps';
 
 const U = 100; // one cell in SVG units
 
@@ -27,6 +28,23 @@ export function symbolShape(v: number, cx: number, cy: number, s: number, color:
 }
 
 export const symbolColor = (v: number) => (v === DOT ? 'var(--text)' : 'var(--accent)');
+
+/** A hollow symbol: one we only suppose (Learn, SPEC §14.13). */
+export function hollowShape(v: number, cx: number, cy: number, s: number, color: string, key?: string) {
+  if (v === DOT) return <circle key={key} cx={cx} cy={cy} r={s * 0.36} fill="none" stroke={color} strokeWidth={s * 0.12} />;
+  const h = s * 0.43 * 0.82,
+    y0 = cy - h + s * 0.04,
+    y1 = cy + h * 0.78 + s * 0.04;
+  return <path key={key} d={`M${cx} ${y0}L${cx + h} ${y1}L${cx - h} ${y1}Z`} fill="none" stroke={color} strokeWidth={s * 0.12} strokeLinejoin="round" />;
+}
+
+/** Learn: a step's highlights, plus what I've done in practice. */
+export interface DuoLessonLook extends DuoMarks {
+  /** practice: symbols I've rightly filled in */
+  mine?: [number, number][];
+  /** practice: a wrong answer (red outline) */
+  wrongAt?: number | null;
+}
 
 /** A small inline symbol for text (labels, hints, legends). */
 export function DuoSymbol({ v, size = 13, color }: { v: number; size?: number; color?: string }) {
@@ -57,11 +75,13 @@ interface Props {
   shade?: Set<number>;
   /** Learn: show only these clues (default: all). */
   showClues?: Set<number>;
+  /** Learn: a lesson step's highlights. */
+  lesson?: DuoLessonLook;
   label?: string;
   onPress?: (i: number) => void;
 }
 
-function DuoBoardImpl({ puzzle, values, ring, wrong, hinted, clashCells, clashClues, redCells, faded, shade, showClues, label, onPress }: Props) {
+function DuoBoardImpl({ puzzle, values, ring, wrong, hinted, clashCells, clashClues, redCells, faded, shade, showClues, lesson, label, onPress }: Props) {
   const { n, givens, clues } = puzzle;
   const S = n * U;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -80,15 +100,63 @@ function DuoBoardImpl({ puzzle, values, ring, wrong, hinted, clashCells, clashCl
 
   const fills = [];
   const marks = [];
+  // Learn: lesson highlights and the symbols a step adds (drawn instead of what the cell holds)
+  const lLine = new Set(lesson?.line ?? []),
+    lKey = new Set(lesson?.key ?? []),
+    lBad = new Set(lesson?.bad ?? []);
+  const lClues = new Set(lesson?.clues ?? []),
+    lBadClues = new Set(lesson?.badClues ?? []);
+  const over = new Map<number, [number, 'place' | 'mine' | 'trial' | 'follow']>();
+  for (const [i, v] of lesson?.mine ?? []) over.set(i, [v, 'mine']);
+  for (const [i, v] of lesson?.place ?? []) over.set(i, [v, 'place']);
+  for (const [i, v] of lesson?.follow ?? []) over.set(i, [v, 'follow']);
+  for (const [i, v] of lesson?.trial ?? []) over.set(i, [v, 'trial']);
   for (let i = 0; i < n * n; i++) {
     const x = (i % n) * U,
       y = Math.floor(i / n) * U;
-    const bg = clashCells?.has(i) ? 'var(--clash-bg)' : redCells?.has(i) ? 'var(--lost-bg)' : givens[i] ? 'var(--given-bg)' : null;
+    const bg = lBad.has(i)
+      ? 'var(--clash-bg)'
+      : lKey.has(i)
+        ? 'var(--same)'
+        : lLine.has(i)
+          ? 'var(--l-house)'
+          : clashCells?.has(i)
+            ? 'var(--clash-bg)'
+            : redCells?.has(i)
+              ? 'var(--lost-bg)'
+              : givens[i]
+                ? 'var(--given-bg)'
+                : null;
     if (bg) fills.push(<rect key={`f${i}`} x={x} y={y} width={U} height={U} fill={bg} />);
     if (shade?.has(i)) fills.push(<rect key={`s${i}`} x={x} y={y} width={U} height={U} fill="var(--text)" opacity={0.08} />);
+    const o = over.get(i);
+    if (o) {
+      const [v, kind] = o;
+      const color = lBad.has(i) ? 'var(--clash-fg)' : symbolColor(v);
+      const cx = x + U / 2,
+        cy = y + U / 2;
+      marks.push(kind === 'trial' || kind === 'follow' ? hollowShape(v, cx, cy, U / 2, color, `m${i}`) : symbolShape(v, cx, cy, U / 2, color, `m${i}`));
+      if (kind === 'place' || kind === 'trial')
+        marks.push(
+          <rect
+            key={`r${i}`}
+            x={x + 7}
+            y={y + 7}
+            width={U - 14}
+            height={U - 14}
+            rx={16}
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth={2.4}
+            strokeDasharray={kind === 'trial' ? '5 4' : undefined}
+            vectorEffect="non-scaling-stroke"
+          />,
+        );
+      continue;
+    }
     const v = values[i];
     if (v !== DOT && v !== TRI) continue;
-    const color = clashCells?.has(i) ? 'var(--clash-fg)' : wrong?.has(i) ? 'var(--wrong)' : symbolColor(v);
+    const color = clashCells?.has(i) || lBad.has(i) ? 'var(--clash-fg)' : wrong?.has(i) ? 'var(--wrong)' : symbolColor(v);
     const shape = symbolShape(v, x + U / 2, y + U / 2, U / 2, color, `m${i}`);
     marks.push(
       faded?.has(i) ? (
@@ -109,16 +177,25 @@ function DuoBoardImpl({ puzzle, values, ring, wrong, hinted, clashCells, clashCl
   for (let k = 0; k < clues.length; k++) {
     if (showClues && !showClues.has(k)) continue;
     const { a, b, same } = clues[k];
-    const bad = clashClues?.has(k);
+    const bad = clashClues?.has(k) || lBadClues.has(k);
+    const lit = !bad && lClues.has(k);
     const cx = ((a % n) + (b % n)) / 2 * U + U / 2;
     const cy = (Math.floor(a / n) + Math.floor(b / n)) / 2 * U + U / 2;
-    const r = (n >= 10 ? 20 : 17) * (bad ? 1.3 : 1);
-    const fg = bad ? 'var(--clash-fg)' : 'var(--clue)';
+    const r = (n >= 10 ? 20 : 17) * (bad ? 1.3 : lit ? 1.2 : 1);
+    const fg = bad ? 'var(--clash-fg)' : lit ? 'var(--accent)' : 'var(--clue)';
     const w = r * (bad ? 0.24 : 0.2);
     const d = same ? `M${cx - r * 0.5} ${cy - r * 0.24}H${cx + r * 0.5}M${cx - r * 0.5} ${cy + r * 0.24}H${cx + r * 0.5}` : `M${cx - r * 0.4} ${cy - r * 0.4}L${cx + r * 0.4} ${cy + r * 0.4}M${cx + r * 0.4} ${cy - r * 0.4}L${cx - r * 0.4} ${cy + r * 0.4}`;
     badges.push(
       <g key={`c${k}`}>
-        <circle cx={cx} cy={cy} r={r} fill={bad ? 'var(--clash-bg)' : 'var(--card)'} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill={bad ? 'var(--clash-bg)' : 'var(--card)'}
+          stroke={lit ? 'var(--accent)' : undefined}
+          strokeWidth={lit ? 1.8 : undefined}
+          vectorEffect="non-scaling-stroke"
+        />
         <path d={d} stroke={fg} strokeWidth={w} strokeLinecap="round" />
       </g>,
     );
@@ -131,6 +208,19 @@ function DuoBoardImpl({ puzzle, values, ring, wrong, hinted, clashCells, clashCl
       <path d={lines} stroke="var(--grid-thin)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
       {marks}
       {badges}
+      {lesson?.wrongAt != null && (
+        <rect
+          x={(lesson.wrongAt % n) * U + 5}
+          y={Math.floor(lesson.wrongAt / n) * U + 5}
+          width={U - 10}
+          height={U - 10}
+          rx={14}
+          fill="none"
+          stroke="var(--wrong)"
+          strokeWidth={2.4}
+          vectorEffect="non-scaling-stroke"
+        />
+      )}
       {ring != null && (
         <rect
           x={(ring % n) * U + 5}

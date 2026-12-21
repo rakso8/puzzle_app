@@ -187,7 +187,7 @@ Four levels, each graded by the **hardest technique** the solver needs (same app
 - **Timer** and **Pause** (hides the board), **Give up** (shows the solution with my wrong cells marked), lifecycle and results **Won / Lost / Gave up** exactly as §3.5; starting a new game mid-game = **Gave up** (with confirm).
 - **Win / Lost / Gave up screens** as §3.6 (best time, average, streak for that game + level + mode; "See statistics →").
 - **One game in progress per game type**, saved after every move.
-- **New game** screen per game: level list + Paper/Standard (Paper preselected, last choice remembered) + "What you need for this level →" link (once that game's lessons exist, Stage 8).
+- **New game** screen per game: level list + Paper/Standard (Paper preselected, last choice remembered) + "What you need for this level →" link (Stars and Duo since Stage 8).
 
 ---
 
@@ -302,7 +302,7 @@ Definitions (always within the current filter):
 
 A tab for learning the rules and techniques, so I can get better.
 
-**In Puzzles every game has its own Learn tab** (game space tab bar: Play · Learn, §8), in the same lesson format: Basics (rules + how this game works in the app), then techniques by level, each with a step-by-step example board and 2 practice positions, checked automatically against that game's solver. Sudoku's lessons (below) are done. **Stars and Duo lessons come in Stage 8**, using the technique lists fixed when their graders are built (§4.2, §5.2); how they look and how practice works for them was decided at the Stage 8 mockups (§14.13). Until then their Learn tab shows the rules only (Basics) and a "Lessons coming later" line. The sections below describe Sudoku's Learn tab.
+**In Puzzles every game has its own Learn tab** (game space tab bar: Play · Learn, §8), in the same lesson format: Basics (rules + how this game works in the app), then techniques by level, each with a step-by-step example board and 2 practice positions, checked automatically against that game's solver. Sudoku's lessons (below) are from Stage 4. **Stars and Duo got their lessons in Stage 8**, one per technique in their graders' lists (§4.2, §5.2); how they look and how practice works for them was decided at the Stage 8 mockups (§14.13). The sections below describe Sudoku's Learn tab; Stars and Duo follow it with the additions in §14.13.
 
 ### 7.1 Contents
 
@@ -363,7 +363,7 @@ Two levels, like a building: the lobby has its own signs, each room has its own.
 
 ### 8.2 Screens inside a game space (Sudoku as built; Stars and Duo follow the same pattern)
 
-1. **Play (home)** — "Continue" card when a game is active (difficulty, mode, time so far); **New game**: pick difficulty and mode (Paper/Standard, last choice preselected), with a "What you need for this level →" link (Sudoku: since Stage 4; Stars/Duo: Stage 8).
+1. **Play (home)** — "Continue" card when a game is active (difficulty, mode, time so far); **New game**: pick difficulty and mode (Paper/Standard, last choice preselected), with a "What you need for this level →" link (Sudoku since Stage 4, Stars and Duo since Stage 8).
 2. **Game** — board, timer/pause, mistakes counter (Standard only), hints count, controls (Sudoku: Undo, Erase, Notes, Hint; Stars/Duo: Undo, Erase, Hint), input (Sudoku: number pad 1–9 with counts; Stars/Duo: tapping cells, §4.4/§5.4), menu (Give up).
 3. **Win / Lost / Gave up** — results as in §3.5–3.6 (with "See statistics →").
 4. **Learn** — Basics and techniques by level; technique pages with step-by-step example and "Your turn" practice. See §7.
@@ -529,6 +529,7 @@ Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until t
 ### Stage 8 — Lessons for Stars and Duo
 - Mockups first; then Learn per §7 for both games: technique pages with step-by-step example boards and 2 practice positions each, checked automatically against each game's solver; "What you need for this level →" links on their New game screens.
 - Mockups approved 2026-12-21 (§14.13): Stars highlights **B · spotlight**, Duo answering **A · cell, then symbol**.
+- **Built 2026-12-21:** 6 Stars and 7 Duo lessons, each with an example and 2 practice positions, all re-checked by `npm run check-lessons`; the New game links for both games.
 
 ### Stage 9 — Explaining hints (all three games)
 
@@ -765,3 +766,9 @@ From `design/stage8-mockups.html` (approved 2026-12-21: Stars highlights **B · 
 - **Stable addresses:** every technique page has a fixed route inside the app (game + technique), so Stage 9's "Learn this technique →" can open it.
 - **PC wide:** as Sudoku's lessons: text and step card on the left, a large board on the right; ← → step through the example; practice uses a click as a tap.
 - **Checks:** `npm run check-lessons` (also run by `npm run build`) re-checks every Stars and Duo example and practice position against that game's solver, as for Sudoku.
+- **Added while building:**
+  - The positions are picked with `scripts/find-stars-lessons.ts` and `scripts/find-duo-lessons.ts` (like Sudoku's finder; `--emit` writes `src/learn/stars/positions.ts` and `src/learn/duo/positions.ts`). To check "exactly one way", both solvers can now list every step a technique allows (`allStarsSteps`, `allDuoSteps`); how puzzles are graded is unchanged.
+  - **Duo "What if" and "Line check"** walk-throughs suppose the other symbol and follow the easy steps one round per step (Line check: only steps inside that line) until a rule breaks. When two easy steps disagree about a cell, the text names both ("the pair in row 3 says ●, but the = next to it says ▲"): that cell lights up red and the cells the two steps start from soft orange. Lesson positions break within 2 rounds.
+  - **The practice answer** ("Well done!" / Show answer) is the whole walk-through as one short paragraph, not just its last steps.
+  - In Stars and Duo practice the feedback box keeps its height, so the board doesn't jump between taps. Duo practice on the PC: arrows move the ring, **1** / **2** answer. Stars practice: a click is a tap.
+  - The lesson pages' route is `{ page: 'tech', tech }` inside a game's Learn tab (`src/learn/route.ts`, `lessonRoute`); Stage 9 opens the game's space on Learn with it.

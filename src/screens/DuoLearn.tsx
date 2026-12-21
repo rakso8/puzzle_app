@@ -1,14 +1,35 @@
-// Duo's Learn tab (SPEC §7, §14.12): Basics (The rules, stepped through on a small board; How this
-// app works) and a "Lessons coming later" box until the technique lessons arrive in Stage 8.
-// Loaded only when the tab is opened. Nothing here is stored.
+// Duo's Learn tab (SPEC §7, §14.12, §14.13): Basics (The rules, stepped through on a small board; How
+// this app works), then the techniques by level, each with a step-by-step example and two practice
+// positions (Stage 8). Loaded only when the tab is opened. Nothing here is stored.
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DOT, TRI, parseDuo } from '../duo/grid';
 import { solveDuoUnique } from '../duo/solver';
+import { allDuoSteps, type DuoState, type DuoTech } from '../duo/techniques';
+import { duoPositionState, parseDuoAnswer, type DuoPosition } from '../learn/duo/format';
+import { DUO_LESSONS, DUO_LEVEL_NAMES, DUO_LEVEL_SIZES, type DuoLesson } from '../learn/duo/lessons';
+import { DUO_POSITIONS } from '../learn/duo/positions';
+import { buildDuoSteps } from '../learn/duo/steps';
 import type { LearnRoute } from '../learn/route';
-import { DuoBoard, DuoSymbol } from '../ui/DuoBoard';
+import { DuoBoard, DuoSymbol, type DuoLessonLook } from '../ui/DuoBoard';
 import { Icon, type IconName } from '../ui/Icon';
 import { BackBar as SpaceBack } from '../ui/common';
+import {
+  FeedbackBox,
+  LessonBack,
+  LessonHead,
+  NextLesson,
+  PracticeButtons,
+  PracticeTitle,
+  Rich,
+  Stepper,
+  TechList,
+  answerText,
+  useArrowKeys,
+  useLevelFocus,
+  usePageTop,
+  type Feedback,
+} from './LessonKit';
 
 interface Props {
   route: LearnRoute;
@@ -19,17 +40,9 @@ interface Props {
 
 export default function DuoLearnScreen({ route, onRoute, onExit }: Props) {
   if (route.page === 'basics' && (route.id === 'rules' || route.id === 'app')) return <BasicsPage key={route.id} id={route.id} onRoute={onRoute} />;
-  return <LearnHome onRoute={onRoute} onExit={onExit} />;
-}
-
-/** Text with **bold** parts; [1] and [2] become the two symbols. */
-function Rich({ text }: { text: string }) {
-  const parts = text.split(/\*\*(.+?)\*\*/);
-  const syms = (t: string) =>
-    t.split(/(\[[12]\])/).map((x, j) =>
-      x === '[1]' ? <DuoSymbol key={j} v={DOT} /> : x === '[2]' ? <DuoSymbol key={j} v={TRI} /> : <Fragment key={j}>{x}</Fragment>,
-    );
-  return <>{parts.map((p, i) => (i % 2 ? <b key={i}>{syms(p)}</b> : <Fragment key={i}>{syms(p)}</Fragment>))}</>;
+  if (route.page === 'tech' && DUO_LESSONS.some((l) => l.tech === route.tech))
+    return <TechniquePage key={route.tech} tech={route.tech as DuoTech} onRoute={onRoute} />;
+  return <LearnHome focus={route.page === 'home' ? route.focus : undefined} nonce={route.page === 'home' ? route.nonce : undefined} onRoute={onRoute} onExit={onExit} />;
 }
 
 const BASICS: ['rules' | 'app', IconName, string, string][] = [
@@ -37,17 +50,25 @@ const BASICS: ['rules' | 'app', IconName, string, string][] = [
   ['app', 'phone', 'How this app works', 'Tapping, Paper and Standard, hints, pausing'],
 ];
 
-function LearnHome({ onRoute, onExit }: { onRoute: (r: LearnRoute) => void; onExit: () => void }) {
+let homeScroll = 0; // kept while the app is open, so Back returns to the same place
+
+function LearnHome({ focus, nonce, onRoute, onExit }: { focus?: number; nonce?: number; onRoute: (r: LearnRoute) => void; onExit: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const flash = useLevelFocus(ref, focus, nonce, homeScroll);
+  const open = (r: LearnRoute) => {
+    homeScroll = ref.current?.scrollTop ?? 0;
+    onRoute(r);
+  };
   return (
-    <div className="screen scroll tabbed">
+    <div className="screen scroll tabbed" ref={ref}>
       <div className="col l-home">
         <SpaceBack label="Puzzles" onBack={onExit} />
         <h1 className="lt space-t">Learn</h1>
-        <p className="l-intro">How Duo works. Technique lessons follow in a later update.</p>
+        <p className="l-intro">Start with the basics, then learn the techniques level by level. Each one has an example to step through and two positions to try.</p>
         <h2 className="sec-h">Basics</h2>
         <div className="card">
           {BASICS.map(([id, ic, t, d]) => (
-            <button key={id} className="lrow press" onClick={() => onRoute({ page: 'basics', id })}>
+            <button key={id} className="lrow press" onClick={() => open({ page: 'basics', id })}>
               <span className="b-ic">
                 <Icon name={ic} size={19} />
               </span>
@@ -61,17 +82,199 @@ function LearnHome({ onRoute, onExit }: { onRoute: (r: LearnRoute) => void; onEx
             </button>
           ))}
         </div>
-        <h2 className="sec-h">Techniques</h2>
-        <div className="soonbox">
-          <span className="soon-ic duo-soon">
-            <DuoSymbol v={DOT} size={16} color="currentColor" />
-            <DuoSymbol v={TRI} size={16} color="currentColor" />
-          </span>
-          <div>
-            <b>Lessons coming later</b>
-            Step-by-step lessons for every technique the Duo puzzles use, level by level, with practice boards.
-          </div>
+        <TechList lessons={DUO_LESSONS} names={DUO_LEVEL_NAMES} sizes={DUO_LEVEL_SIZES} flash={flash} onOpen={open} />
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ a lesson position
+
+function lessonParts(tech: DuoTech, pos: DuoPosition) {
+  const s = duoPositionState(pos);
+  const step = allDuoSteps(s, tech)[0];
+  return { s, step, steps: buildDuoSteps(s, step) };
+}
+
+function LessonBoard({ s, lesson, ring, onPress, label }: { s: DuoState; lesson: DuoLessonLook; ring?: number | null; onPress?: (i: number) => void; label: string }) {
+  return (
+    <div className="board-box l-board">
+      <DuoBoard puzzle={s.p} values={s.v} lesson={lesson} ring={ring} onPress={onPress} label={label} />
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ technique page
+
+function TechniquePage({ tech, onRoute }: { tech: DuoTech; onRoute: (r: LearnRoute) => void }) {
+  const ref = usePageTop(tech);
+  const idx = DUO_LESSONS.findIndex((l) => l.tech === tech);
+  const lesson = DUO_LESSONS[idx];
+  const next = DUO_LESSONS[idx + 1];
+  const [example, p1, p2] = DUO_POSITIONS[tech];
+  const ex = useMemo(() => lessonParts(tech, example), [tech, example]);
+  const [pi, setPi] = useState(0);
+  const back = () => onRoute({ page: 'home' });
+
+  return (
+    <div className="screen scroll tabbed" ref={ref}>
+      <div className="col l-page">
+        <LessonBack onBack={back} />
+        <Stepper
+          texts={ex.steps.map((x) => x.text)}
+          head={<LessonHead lesson={lesson} levelName={DUO_LEVEL_NAMES[lesson.level]} size={DUO_LEVEL_SIZES[lesson.level]} />}
+          board={(k) => <LessonBoard s={ex.s} lesson={ex.steps[k].marks} label={`${lesson.title} example`} />}
+        />
+        <Practice
+          key={pi}
+          lesson={lesson}
+          pos={pi === 0 ? p1 : p2}
+          index={pi}
+          onIndex={setPi}
+          nextLabel={pi === 0 ? 'Practice 2' : next ? `Next: ${next.title}` : 'Back to Learn'}
+          onNext={() => (pi === 0 ? setPi(1) : next ? onRoute({ page: 'tech', tech: next.tech }) : back())}
+        />
+        {next && <NextLesson title={next.title} levelName={DUO_LEVEL_NAMES[next.level]} onOpen={() => onRoute({ page: 'tech', tech: next.tech })} />}
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Your turn
+
+/** Tap a cell, then ● or ▲ (SPEC §14.13, answering A). Each key press is one answer, judged at once. */
+function Practice({
+  lesson,
+  pos,
+  index,
+  onIndex,
+  nextLabel,
+  onNext,
+}: {
+  lesson: DuoLesson;
+  pos: DuoPosition;
+  index: number;
+  onIndex: (i: number) => void;
+  nextLabel: string;
+  onNext: () => void;
+}) {
+  const tech = lesson.tech;
+  const { s, steps } = useMemo(() => lessonParts(tech, pos), [tech, pos]);
+  const n = s.p.n;
+  const answer = useMemo(() => parseDuoAnswer(pos.answer, n), [pos.answer, n]);
+  const solution = useMemo(() => solveDuoUnique(parseDuo(pos.puzzle)) ?? [], [pos.puzzle]);
+  const total = answer.size;
+
+  const [sel, setSel] = useState<number | null>(null);
+  const [mine, setMine] = useState<[number, number][]>([]);
+  const [fb, setFb] = useState<Feedback>({ kind: 'ask' });
+  const [wrongAt, setWrongAt] = useState<number | null>(null);
+  const finished = fb.kind === 'done' || fb.kind === 'shown';
+  const final = steps[steps.length - 1];
+  const filled = (i: number) => s.v[i] !== 0 || mine.some(([j]) => j === i);
+
+  const reset = () => {
+    setSel(null);
+    setMine([]);
+    setFb({ kind: 'ask' });
+    setWrongAt(null);
+  };
+
+  const select = (i: number) => {
+    if (finished || filled(i)) return;
+    setSel(i);
+    setWrongAt(null);
+    if (fb.kind === 'bad') setFb({ kind: 'ask' });
+  };
+
+  const enter = (v: number) => {
+    if (finished || sel === null || filled(sel)) return;
+    const cell = sel;
+    if (answer.get(cell) === v) {
+      const m: [number, number][] = [...mine, [cell, v]];
+      setMine(m);
+      setWrongAt(null);
+      if (m.length === total) {
+        setSel(null);
+        setFb({ kind: 'done' });
+      } else setFb({ kind: 'good', text: `**Right!** [${v}] goes here.` });
+      return;
+    }
+    setWrongAt(cell);
+    setFb({
+      kind: 'bad',
+      text: answer.has(cell)
+        ? `**Not [${v}].** ${lesson.tip}`
+        : solution[cell] === v
+          ? `**[${v}] is right for this cell, but ${lesson.title.toLowerCase()} doesn’t fill it in here.** Keep looking.`
+          : `**Not this one.** ${lesson.tip}`,
+    });
+  };
+
+  // PC keyboard: 1 ●, 2 ▲, arrows move the ring
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || finished) return;
+      if (e.code === 'Digit1' || e.code === 'Numpad1') (e.preventDefault(), enter(DOT));
+      else if (e.code === 'Digit2' || e.code === 'Numpad2') (e.preventDefault(), enter(TRI));
+      else if (sel !== null && e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const r = Math.floor(sel / n),
+          c = sel % n;
+        const [dr, dc] = e.key === 'ArrowUp' ? [-1, 0] : e.key === 'ArrowDown' ? [1, 0] : e.key === 'ArrowLeft' ? [0, -1] : [0, 1];
+        const rr = r + dr,
+          cc = c + dc;
+        if (rr >= 0 && cc >= 0 && rr < n && cc < n) {
+          setSel(rr * n + cc);
+          setWrongAt(null);
+        }
+      }
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  });
+
+  const look: DuoLessonLook = finished ? final.marks : { mine, wrongAt };
+  const usable = sel !== null && !filled(sel) && !finished;
+  const count = finished ? '' : mine.length ? `${mine.length} of ${total} found` : `${total === 1 ? '1 cell' : `${total} cells`} to fill · tap a cell, then a symbol`;
+
+  return (
+    <div className="lx prac steady">
+      <div className="lx-head">
+        <PracticeTitle index={index} onIndex={onIndex} />
+        <div aria-live="polite">
+          <FeedbackBox
+            fb={fb}
+            ask={<Rich text={lesson.task} />}
+            count={count}
+            doneTitle={total === 1 ? 'Right! Well done.' : `All ${total} found. Well done!`}
+            answer={answerText(steps)}
+          />
         </div>
+      </div>
+      <div className="lx-board">
+        <LessonBoard s={s} lesson={look} ring={finished || wrongAt === sel ? null : sel} onPress={select} label={`${lesson.title} practice ${index + 1}`} />
+      </div>
+      <div className="lx-side">
+        <div className="spad">
+          {[DOT, TRI].map((v) => (
+            <button key={v} className="press" disabled={!usable} onClick={() => enter(v)} aria-label={v === DOT ? 'Dot' : 'Triangle'}>
+              <DuoSymbol v={v} size={26} />
+            </button>
+          ))}
+        </div>
+        <div className="pad-l">{finished ? '\u00a0' : usable ? 'Which symbol goes here?' : 'Tap an empty cell first'}</div>
+        <PracticeButtons
+          finished={finished}
+          nextLabel={nextLabel}
+          onReset={reset}
+          onNext={onNext}
+          onShow={() => {
+            setSel(null);
+            setWrongAt(null);
+            setFb({ kind: 'shown' });
+          }}
+        />
       </div>
     </div>
   );
@@ -139,18 +342,6 @@ function ruleSteps(): RuleStep[] {
       show: sol.map((_, i) => i),
     },
   ];
-}
-
-function useArrowKeys(k: number, n: number, setK: (k: number) => void) {
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === 'ArrowRight' && k < n - 1) (e.preventDefault(), setK(k + 1));
-      if (e.key === 'ArrowLeft' && k > 0) (e.preventDefault(), setK(k - 1));
-    };
-    window.addEventListener('keydown', on);
-    return () => window.removeEventListener('keydown', on);
-  }, [k, n, setK]);
 }
 
 function RulesStepper() {

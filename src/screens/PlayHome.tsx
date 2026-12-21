@@ -1,5 +1,5 @@
 // A game's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (level and mode).
-// All three games share it; Stars and Duo show each level's grid size and have no Learn link yet (Stage 8).
+// All three games share it; Stars and Duo show each level's grid size. Every game has the Learn link (Stars and Duo since Stage 8).
 
 import { useState } from 'react';
 import { GAMES, MODE_NAMES, type ActiveGame, type Difficulty, type GameId, type LastChoice, type Mode } from '../game/types';
@@ -17,7 +17,7 @@ interface Props {
   onContinue: () => void;
   /** Starts a new game; if one is active it is recorded as Gave up first. */
   onStart: (difficulty: Difficulty, mode: Mode) => void;
-  /** Opens Learn at this level's techniques (SPEC §7.4); games without lessons yet leave it out. */
+  /** Opens Learn at this level's techniques (SPEC §7.4, §14.13). */
   onLearn?: (difficulty: Difficulty) => void;
   /** "‹ Puzzles": back to the Games start screen. */
   onBack: () => void;

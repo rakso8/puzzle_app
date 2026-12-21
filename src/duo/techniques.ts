@@ -42,6 +42,8 @@ export interface DuoStep {
   cells: number[];
   /** The clues the reasoning uses (indexes into the puzzle's clues). */
   clues?: number[];
+  /** cluePairs only: an = pair next to a symbol ('next'), or counting a line with clue pairs ('count'). */
+  rule?: 'next' | 'count';
 }
 
 export class DuoState {
@@ -207,7 +209,7 @@ const cluePairs: Finder = (s, all) => {
     const x = [before, after].find((c) => c >= 0 && v[c]);
     if (x === undefined) continue;
     const line = across ? Math.floor(a / n) : n + (a % n);
-    out.push({ tech: 'cluePairs', place: [[a, other(v[x])], [b, other(v[x])]], line, cells: [x], clues: [k] });
+    out.push({ tech: 'cluePairs', place: [[a, other(v[x])], [b, other(v[x])]], line, cells: [x], clues: [k], rule: 'next' });
     if (!all) return out;
   }
   // (b) Counting a line with clue pairs: an × pair holds one of each, an = pair two of the same.
@@ -240,7 +242,7 @@ const cluePairs: Finder = (s, all) => {
       if (need === 0 && xPairs) targets = line.filter((i) => !v[i] && !inX.has(i));
       else if (need === 1 && eqCells.length) targets = eqCells;
       if (!targets.length) continue;
-      out.push({ tech: 'cluePairs', place: targets.map((i) => [i, other(sym)] as [number, number]), line: L, cells: line.filter((i) => v[i] === sym), clues: used });
+      out.push({ tech: 'cluePairs', place: targets.map((i) => [i, other(sym)] as [number, number]), line: L, cells: line.filter((i) => v[i] === sym), clues: used, rule: 'count' });
       if (!all) return out;
       break;
     }
@@ -320,7 +322,7 @@ const BASIC: Finder[] = [pairs, gaps, clues, counting, cluePairs];
 export const WHAT_IF_MAX_ROUNDS = 4;
 
 /** After trying a symbol: in how many rounds of easy steps a rule breaks, or -1 if none does (within `max`). */
-function roundsToContradiction(t: DuoState, max: number): number {
+export function roundsToContradiction(t: DuoState, max: number): number {
   for (let round = 0; ; round++) {
     if (t.broken()) return round;
     if (round === max) return -1;
@@ -336,9 +338,25 @@ function roundsToContradiction(t: DuoState, max: number): number {
   }
 }
 
-/** The empty cell where trying one symbol breaks a rule in the fewest rounds of easy steps; it gets the other symbol. */
-const whatIf: Finder = (s) => {
+/**
+ * The empty cell where trying one symbol breaks a rule in the fewest rounds of easy steps; it gets the
+ * other symbol. With `all`: every cell where a try breaks within WHAT_IF_MAX_ROUNDS, fastest first.
+ */
+const whatIf: Finder = (s, all) => {
   const size = s.v.length;
+  if (all) {
+    const found: [number, DuoStep][] = [];
+    for (let i = 0; i < size; i++) {
+      if (s.v[i]) continue;
+      for (const sym of [DOT, TRI]) {
+        const t = s.clone();
+        t.v[i] = sym;
+        const k = roundsToContradiction(t, WHAT_IF_MAX_ROUNDS);
+        if (k >= 0) found.push([k, { tech: 'whatIf', place: [[i, other(sym)]], cells: [i] }]);
+      }
+    }
+    return found.sort((a, b) => a[0] - b[0]).map(([, st]) => st);
+  }
   let best: DuoStep | null = null;
   let bestRounds = WHAT_IF_MAX_ROUNDS + 1;
   for (let i = 0; i < size && bestRounds > 1; i++) {
@@ -357,6 +375,11 @@ const whatIf: Finder = (s) => {
 };
 
 const ALL: Finder[] = [pairs, gaps, clues, counting, cluePairs, lineCheck, whatIf];
+
+/** Every step one technique can make in this position (Learn: a lesson position must allow exactly one). */
+export function allDuoSteps(s: DuoState, tech: DuoTech): DuoStep[] {
+  return ALL[DUO_TECH_ORDER.indexOf(tech)](s, true);
+}
 
 /** The easiest step that makes progress, or null when the solver is stuck. */
 export function findDuoStep(s: DuoState): DuoStep | null {
