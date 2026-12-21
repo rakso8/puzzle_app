@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzles — Stage 8 mockups (lessons for Stars and Duo)</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:12px 28px 10px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:#3a3a3c}
+.sw button{font:600 13px -apple-system,system-ui,"Segoe UI",sans-serif;border:0;border-radius:99px;padding:7px 14px;background:#fff;color:#1d1d1f;cursor:pointer}
+.sw button.on{background:#1d1d1f;color:#fff}
+.intro{max-width:980px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:940px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px;line-height:1.4}
+.plabel b{color:#1d1d1f}
+
+/* ---------- tokens: SPEC §14.2, §14.11 tints, §14.12 Duo, §7.4 lesson colours ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--wrong:#E0362C;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--hint:#9A9488;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;
+  --given-bg:#EEE9DF;--clue:#857F73;--lhouse:#EBE4D6;--xmark:#A39D90;--cell-line:rgba(60,50,30,.10);
+  --st1:#E9D8B8;--st2:#CDE0C8;--st3:#DDCDE8;--st4:#EFCFC4;--st5:#C8D9EA;--st6:#E4E0B2;--st7:#C2E0DA;--st8:#EECAD6;--st9:#D8D3C7;--st10:#CFCDEE;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--key-shadow:0 1px 0 rgba(60,50,30,.07),0 1px 3px rgba(60,50,30,.04)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--wrong:#FF5A4F;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--hint:#807A6F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;
+  --given-bg:#2E2C28;--clue:#9C968A;--lhouse:#302D29;--xmark:#7A746A;--cell-line:rgba(255,255,255,.07);
+  --st1:#4C4030;--st2:#34473A;--st3:#463A52;--st4:#503A33;--st5:#31445A;--st6:#4A4730;--st7:#2E4A46;--st8:#4E3341;--st9:#3E3B35;--st10:#3B3A5A;
+  --board-shadow:none;--key-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces (match src/styles.css) ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:center;gap:10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:100px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+.nav .r{margin-left:auto;font-size:15px;color:var(--text2)}
+
+/* play home */
+.dlist{margin:0 10px}
+.dlist .row{border-radius:14px}
+.dlist .row.on{background:var(--card)}
+.row-t{flex:1}
+.row-sz{font-size:15px;color:var(--text2);margin-right:4px}
+.row-chk{width:20px;color:var(--accent)}
+.cont{margin:6px 16px 0;padding:18px;border-radius:24px;background:var(--text);color:var(--bg);display:flex;align-items:center;gap:14px}
+.cont .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.cont .t1{font-size:20px;font-weight:600;margin-top:4px}
+.cont .t2{font-size:14px;opacity:.65;margin-top:2px}
+.playbtn{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.need{display:flex;align-items:center;gap:4px;padding:10px 26px 2px;font-size:14px;font-weight:500;color:var(--text2)}
+.need b{color:var(--text);font-weight:600}
+.need.ring{outline:2px dashed var(--accent);outline-offset:2px;border-radius:12px;margin:0 16px;padding:8px 10px}
+.seg-note{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 24px 0;min-height:44px}
+
+/* learn overview */
+.l-intro{font-size:15px;line-height:1.45;color:var(--text2);padding:0 20px 4px}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 12px 11px 16px;width:100%}
+.lrow .t{flex:1;min-width:0}
+.lrow .t1{font-size:17px}
+.lrow .t2{font-size:13px;color:var(--text2);margin-top:2px;line-height:1.3;display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.lrow .chev{color:var(--text3)}
+.b-ic{width:34px;height:34px;border-radius:10px;background:var(--chip);display:grid;place-items:center;color:var(--text);flex:none}
+.lv-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;padding:20px 20px 8px;letter-spacing:-.01em}
+.lv-h .sz{font-size:15px;font-weight:400;color:var(--text2)}
+.lv-h small{margin-left:auto;font-size:13px;font-weight:400;color:var(--text2)}
+.lv-h.flash{background:linear-gradient(90deg,transparent,var(--nb-bg) 12%,var(--nb-bg) 88%,transparent)}
+
+/* lesson page */
+.ttl{padding:6px 20px 0}
+.ttl h1{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+.ttl .lvline{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--text2)}
+.prose{padding:12px 20px 0;font-size:16px;line-height:1.5}
+.prose p+p{margin-top:10px}
+.prose b{font-weight:600}
+.look{margin:14px 16px 0;padding:12px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:1.45}
+.look .k{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:3px}
+.bwrap{padding:0 12px;display:flex;justify-content:center}
+.sboard,.dboard{border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);display:block;flex:none}
+.stepbox{margin:12px 16px 0;min-height:92px;padding:13px 16px;border-radius:16px;background:var(--card);font-size:16px;line-height:1.45}
+.stepbox .sn{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.02em;margin-bottom:3px}
+.stepctl{display:flex;align-items:center;gap:10px;padding:12px 16px 0}
+.stepctl .b{height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:600;padding:0 18px}
+.stepctl .back{background:var(--chip);color:var(--text)}
+.stepctl .back.off{opacity:.35}
+.stepctl .next{background:var(--text);color:var(--bg);margin-left:auto;padding:0 20px 0 22px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--text3);opacity:.6}
+.dots i.on{background:var(--text);opacity:1}
+.sym{display:inline-block;vertical-align:-2px}
+
+/* your turn */
+.seg.sm{margin:0;width:120px;flex:none}
+.seg.sm span{padding:5px 0;font-size:13px}
+.fb{margin:0 16px 12px;padding:11px 14px;border-radius:16px;background:var(--card);display:flex;gap:11px;align-items:flex-start;font-size:15px;line-height:1.4;min-height:64px}
+.fb .fi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:-1px}
+.fb.ask .fi{background:var(--chip);color:var(--text2);font-weight:700;font-size:14px}
+.fb.good .fi{background:var(--text);color:var(--accent)}
+.fb.bad .fi{background:var(--lost-bg);color:var(--lost-fg)}
+.fb.done{background:var(--nb-bg)}
+.fb.done .fi{background:var(--accent);color:#fff}
+.fb b{font-weight:600}
+.fb .cnt{display:block;font-size:13px;color:var(--text2);margin-top:2px}
+.pad-l{font-size:12.5px;color:var(--text2);text-align:center;padding:12px 0 0;display:flex;justify-content:center;align-items:center;gap:5px}
+.spad{display:flex;gap:10px;padding:12px 16px 0}
+.spad span{flex:1;height:56px;border-radius:99px;background:var(--card);box-shadow:var(--key-shadow);display:grid;place-items:center}
+.spad span.off{opacity:.3}
+.spad span.on{background:var(--text)}
+.pbtns{display:flex;gap:10px;padding:14px 16px 0}
+.pbtns .btn2,.pbtns .btn{margin:0;flex:1;height:46px;font-size:16px}
+
+/* PC wide */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.pc .tabbar{position:absolute;height:56px;padding-top:4px}
+.pc .tab.on::after{top:40px}
+.pc-in{max-width:1120px;margin:0 auto;padding:0 32px}
+.pc-g{display:grid;grid-template-columns:1fr 560px;gap:40px;align-items:start}
+.pc .ttl,.pc .prose{padding-left:0;padding-right:0}
+.pc .look,.pc .stepbox,.pc .fb{margin-left:0;margin-right:0}
+.pc .stepctl,.pc .spad,.pc .pbtns{padding-left:0;padding-right:0}
+.pc .nav{padding-left:0}
+.pc .sec-h{padding-left:0}
+.kbd{font-size:13px;color:var(--text2);padding-top:14px}
+.kbd kbd{font:600 11px -apple-system,system-ui,'Segoe UI',sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+
+/* option cards */
+.optcard{background:#fff;border-radius:20px;padding:16px 18px;width:330px;font-size:13px;line-height:1.45;color:#3a3a3c}
+.optcard h4{font-size:15px;color:#1d1d1f;margin-bottom:6px}
+.optcard .rec{color:#C24C00;font-size:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="ph"><h1>Puzzles — Stage 8 mockups <small>lessons for Stars and Duo · design D · real positions from the puzzle bank</small></h1>
+  <div class="sw" id="sw1"></div><div class="sw" id="sw2"></div></div>
+
+<div class="intro">
+  <p>Stage 8 gives <b>Stars</b> and <b>Duo</b> the same kind of lessons Sudoku has: one page per technique, with a short explanation, an example board you step through with <b>Back / Next</b>, and <b>two practice positions</b>. Every board below is a <b>real position from the app's own puzzle bank</b>, taken at the moment the solver needed exactly that technique, and the step text and highlights are built from what the solver found there.</p>
+  <ul>
+    <li><b>Two choices:</b> how a Stars lesson board <b>points things out</b> (switch <b>1</b> at the top: A or B redraws every Stars board) and how you <b>answer on a Duo practice board</b> (switch <b>2</b>: A or B). Everything else is one proposal to approve or change.</li>
+    <li>Same layout as Sudoku's lessons (decided at the Stage 4 mockups): Learn tab with Basics, then techniques by level; technique page; Your turn with a 1 / 2 switch; "What you need for this level →" under the level list; two columns on the PC.</li>
+    <li>Nothing is saved: no progress, nothing in the database or the backup. Practice is never a game and doesn't show up in Statistics. Every technique page gets a fixed address inside the app, so the Stage 9 hints can link to it ("Learn this technique →").</li>
+  </ul>
+</div>
+<div class="intro" style="padding-top:12px"><p style="padding:10px 14px;background:#fff;border-radius:12px"><b>Chosen 2026-12-21:</b> Stars highlights <b>B</b> (spotlight) and Duo answering <b>A</b> (tap a cell, then a symbol). Everything else approved as shown. Recorded in SPEC §14.13.</p></div>
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ real positions (from scripts/find-stars-lessons.ts / find-duo-lessons.ts)
+// Stars cell: '0' ruled out (✕), '1' free, '2' star.  Duo givens/values: '0' empty, '1' ●, '2' ▲.  Duo clues: [a, b, '=' | 'x'].
+const D={"starsOne":{"n":8,"regions":"aaabbbbcaaaadbddaaeeddddaaeeeeddfeeeeeedfgghhhhhfggggghhfffggggg","cell":"0000000200000200110000000000002001111000111110001111100011111000","kills":[]},"starsOneP":{"n":8,"regions":"aabbccccaaabcdefdaabddefdaddddefddddeeefdddghhefhdhhhhhfhhhhhhhh","cell":"0020000000002000110000111100011110000111000200001000011110000110","kills":[]},"starsLfc":{"n":7,"regions":"aaabccdaaabcccaaebcccbaabcccbbbbccfggbbcffggggggf","cell":"0000002200000000200000000110010111001011100101110","kills":[5,12,19,26,32,33,34,35,36,37,38,39,41,46,47,48]},"starsPairs":{"n":9,"regions":"aaaabbbbbaacaabbbdaaccecbbfgaacccfffgahhccfffgahhiifffgahiiififghhiiiiifgggiiiiif","cell":"000000200000000002000020000111000010000002000111000010101100000110100000100100000","kills":[]},"starsWhat":{"n":10,"regions":"aaaaaaaaaababbbaaacdbbbbcccccdbbbefcccccbbbefffcccggeeeffcfcggeefffffcgggehhfffcgiiihhhfffiijjhhhhhh","cell":"0000000110001010000100100001010010000010000000200010101000001010000000000002000002000000000002000000","kills":[9,18,19,20,21,22,23,24,25,26,27,28,38,39,49,59,69,79,89,99]},"duoCP":{"n":6,"givens":"020201000000000100000001010000200000","values":"221211000020000100000201012100200000","clues":[[3,4,"x"],[4,10,"x"],[7,8,"x"],[14,20,"="],[25,26,"x"],[26,27,"x"]]},"duoCPP":{"n":6,"givens":"000100000002000020020010001120000000","values":"000120000012010020020010021120010010","clues":[[3,4,"x"],[7,8,"x"],[8,9,"="],[9,15,"x"],[12,18,"="],[14,15,"x"],[15,21,"x"],[24,30,"="]]},"duoPairs":{"n":6,"givens":"000002200021101000100110000100200000","values":"000002200021101000102112200100200000","clues":[[3,4,"="],[5,11,"x"],[11,17,"x"],[19,25,"x"],[20,26,"="],[27,33,"x"],[29,35,"="],[33,34,"="]]},"duoWhat":{"n":10,"givens":"0000000200100010000202000001002000000000002000100002000000000000000200000000000000000102100000202001","values":"2100000200112210021202000001202100000100002002121102000021200000000200000002010000000102100000212121","clues":[[1,11,"="],[3,4,"="],[18,28,"x"],[25,26,"x"],[27,37,"="],[33,34,"="],[33,43,"x"],[43,53,"x"],[46,56,"x"],[48,49,"="],[57,58,"x"],[63,64,"="],[66,76,"x"],[72,73,"="],[73,74,"x"],[75,85,"x"]],"trace":[[[50,1],[53,1],[32,1],[62,1]],[[33,2],[43,2],[34,2],[63,2],[64,2]]]}};
+// Tints per lesson board (region letter a, b, c … → tint 1–10). The regions a step talks about get easy-to-name tints.
+D.starsOne.tints=[1,3,6,2,8,7,4,5];        // h = blue
+D.starsOneP.tints=[1,3,6,5,8,7,4,2];       // h = green
+D.starsLfc.tints=[1,5,3,6,8,2,4];          // f = green
+D.starsPairs.tints=[5,1,3,6,7,2,8,4,9];    // a = blue, f = green
+D.starsWhat.tints=[1,3,5,2,8,7,4,9,6,10];  // c = blue
+
+// ------------------------------------------------------------------ icons
+const P={
+  games:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5Z"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  rules:'<path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const icFill=(n,s)=>ic(n,s,0).replace('fill="none"','fill="currentColor"');
+const STAR='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
+
+// ------------------------------------------------------------------ the two choices
+let HL='B';   // Stars lesson highlights: A shade + orange cells, B spotlight
+let INP='A';  // Duo practice input: A cell then symbol, B tap cycles like the game
+
+// ------------------------------------------------------------------ Stars board with lesson marks
+// o: size, focus (cells of the units the step talks about), key (key cells), x (cells this step rules out: red ✕),
+//    star (cell that gets a star: orange), ghost (a star we only suppose), hit (cells the ghost would rule out),
+//    found (practice: ✕ I found), mine (practice: my star), ring, finger, hl (override HL)
+function sboard(B,o={}){
+  const n=B.n,S=o.size||369,cs=S/n,mode=o.hl||HL;
+  const reg=i=>B.regions.charCodeAt(i)-97;
+  const focus=o.focus?new Set(o.focus):null, key=new Set(o.key||[]), xs=new Set(o.x||[]), found=new Set(o.found||[]), hit=new Set(o.hit||[]);
+  let s='';
+  for(let i=0;i<n*n;i++){const x=(i%n)*cs,y=Math.floor(i/n)*cs;
+    let fill=`var(--st${B.tints[reg(i)]})`;
+    if(mode==='A'&&key.has(i))fill='var(--same)';
+    s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${fill}"/>`;
+    if(mode==='A'&&focus&&focus.has(i)&&!key.has(i))s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--text)" opacity=".11"/>`;}
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--cell-line)" stroke-width="1"/>`;
+  let th='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){const i=r*n+c;
+    if(c<n-1&&reg(i)!==reg(i+1))th+=`M${(c+1)*cs} ${r*cs-1}V${(r+1)*cs+1}`;
+    if(r<n-1&&reg(i)!==reg(i+n))th+=`M${c*cs-1} ${(r+1)*cs}H${(c+1)*cs+1}`;}
+  s+=`<path d="${th}" stroke="var(--grid-thick)" stroke-width="2"/>`;
+  const st=cs*.64,off=(cs-st)/2;
+  const star=(i,fill,extra='')=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;return `<path d="${STAR}" transform="translate(${x+off} ${y+off}) scale(${st/24})" fill="${fill}" ${extra}/>`;};
+  const cross=(i,col,w,op=1)=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs,a=cs*.34,b=cs*.66;return `<path d="M${x+a} ${y+a}L${x+b} ${y+b}M${x+b} ${y+a}L${x+a} ${y+b}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op}"/>`;};
+  for(let i=0;i<n*n;i++){
+    if(B.cell[i]==='2')s+=star(i,'var(--text)');
+    else if(B.cell[i]==='0')s+=cross(i,'var(--xmark)',n>=10?1.6:1.8);}
+  // spotlight: everything the step doesn't talk about fades back
+  if(mode==='B'&&focus)for(let i=0;i<n*n;i++)if(!focus.has(i)){const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--card)" opacity=".72"/>`;}
+  if(mode==='B')key.forEach(i=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+3}" y="${y+3}" width="${cs-6}" height="${cs-6}" rx="${cs*.16}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;});
+  hit.forEach(i=>{if(!xs.has(i))s+=cross(i,'var(--accent)',2,.75);});
+  found.forEach(i=>s+=cross(i,'var(--text)',2.4));
+  xs.forEach(i=>s+=cross(i,'var(--wrong)',2.6));
+  if(o.star!=null)s+=star(o.star,'var(--accent)');
+  if(o.mine!=null)s+=star(o.mine,'var(--accent)');
+  if(o.ghost!=null)s+=star(o.ghost,'none',`stroke="var(--accent)" stroke-width="${1.7*24/st}" stroke-dasharray="${2.2*24/st} ${1.6*24/st}" stroke-linejoin="round"`);
+  if(o.ring!=null){const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  if(o.bad!=null){const i=o.bad,x=(i%n)*cs,y=Math.floor(i/n)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="6" fill="var(--lost-bg)" fill-opacity=".55" stroke="var(--wrong)" stroke-width="2.2"/>`;}
+  if(o.finger!=null){const i=o.finger,x=(i%n+.5)*cs,y=(Math.floor(i/n)+.5)*cs;s+=`<circle cx="${x}" cy="${y}" r="${cs*.55}" fill="var(--text)" opacity=".13"/><circle cx="${x}" cy="${y}" r="${cs*.28}" fill="var(--text)" opacity=".2"/>`;}
+  return `<svg class="sboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+const unitCells=(B,kind,k)=>{const n=B.n,out=[];for(let i=0;i<n*n;i++){const r=Math.floor(i/n),c=i%n;if(kind==='row'&&r===k||kind==='col'&&c===k||kind==='reg'&&B.regions[i]===k)out.push(i);}return out;};
+const freeOf=(B,cells)=>cells.filter(i=>B.cell[i]==='1');
+
+// ------------------------------------------------------------------ Duo board with lesson marks
+function symShape(v,cx,cy,s,col,hollow=false){
+  if(v===1)return hollow?`<circle cx="${cx}" cy="${cy}" r="${s*.36}" fill="none" stroke="${col}" stroke-width="${s*.12}"/>`:`<circle cx="${cx}" cy="${cy}" r="${s*.42}" fill="${col}"/>`;
+  const h=s*.43,y0=cy-h+s*.02,y1=cy+h*.78+s*.02;
+  if(hollow){const k=.82,hh=h*k,yy0=cy-hh+s*.04,yy1=cy+hh*.78+s*.04;return `<path d="M${cx} ${yy0}L${cx+hh} ${yy1}L${cx-hh} ${yy1}Z" fill="none" stroke="${col}" stroke-width="${s*.12}" stroke-linejoin="round"/>`;}
+  return `<path d="M${cx} ${y0}L${cx+h} ${y1}L${cx-h} ${y1}Z" fill="${col}" stroke="${col}" stroke-width="${s*.13}" stroke-linejoin="round"/>`;
+}
+const symCol=v=>v===1?'var(--text)':'var(--accent)';
+const symSvg=(v,s=15,col)=>`<svg class="sym" width="${s}" height="${s}" viewBox="0 0 24 24">${symShape(v,12,12,22,col||symCol(v))}</svg>`;
+const DOT=symSvg(1), TRI=symSvg(2);
+// o: size, line (cells shaded), key (reason cells: soft orange), clue (indexes lit in orange), place {cell:v} (the answer),
+//    trial {cell:v} (a symbol we only suppose), follow {cell:v} (what follows from it), bad (cells lit red), badClue (indexes),
+//    mine {cell:v} (practice: my right symbol), wrongSym {cell:v}, ring, finger, pend {cell:v} (practice B: not checked yet)
+function dboard(B,o={}){
+  const n=B.n,S=o.size||369,cs=S/n,ss=cs*.5;
+  const line=new Set(o.line||[]),key=new Set(o.key||[]),bad=new Set(o.bad||[]),clue=new Set(o.clue||[]),badClue=new Set(o.badClue||[]);
+  const over=Object.assign({},o.place||{},o.trial||{},o.follow||{},o.mine||{},o.wrongSym||{},o.pend||{});
+  let s=`<rect width="${S}" height="${S}" fill="var(--card)"/>`;
+  for(let i=0;i<n*n;i++){const x=(i%n)*cs,y=Math.floor(i/n)*cs;let fill=null;
+    if(B.givens[i]!=='0')fill='var(--given-bg)';
+    if(line.has(i))fill='var(--lhouse)';
+    if(key.has(i))fill='var(--same)';
+    if(bad.has(i))fill='var(--clash-bg)';
+    if(fill)s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${fill}"/>`;}
+  for(let k=1;k<n;k++)s+=`<path d="M${k*cs} 0V${S}M0 ${k*cs}H${S}" stroke="var(--grid-thin)" stroke-width="1"/>`;
+  for(let i=0;i<n*n;i++){const cx=(i%n+.5)*cs,cy=(Math.floor(i/n)+.5)*cs;
+    if(i in over)continue;
+    const v=+B.values[i];if(!v)continue;
+    s+=symShape(v,cx,cy,ss,bad.has(i)?'var(--clash-fg)':symCol(v));}
+  const ringAt=(i,col,dash='')=>{const x=(i%n)*cs,y=Math.floor(i/n)*cs;return `<rect x="${x+3}" y="${y+3}" width="${cs-6}" height="${cs-6}" rx="${cs*.16}" fill="none" stroke="${col}" stroke-width="2.4" ${dash}/>`;};
+  const at=(i)=>[(i%n+.5)*cs,(Math.floor(i/n)+.5)*cs];
+  for(const [k,v] of Object.entries(o.place||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,symCol(v))+ringAt(+k,'var(--accent)');}
+  for(const [k,v] of Object.entries(o.mine||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,symCol(v));}
+  for(const [k,v] of Object.entries(o.pend||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,symCol(v));}
+  for(const [k,v] of Object.entries(o.wrongSym||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,'var(--wrong)');}
+  for(const [k,v] of Object.entries(o.follow||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,bad.has(+k)?'var(--clash-fg)':symCol(v),true);}
+  for(const [k,v] of Object.entries(o.trial||{})){const[cx,cy]=at(+k);s+=symShape(v,cx,cy,ss,bad.has(+k)?'var(--clash-fg)':symCol(v),true)+ringAt(+k,'var(--accent)','stroke-dasharray="5 4"');}
+  B.clues.forEach(([a,b,t],k)=>{const ra=Math.floor(a/n),ca=a%n,rb=Math.floor(b/n),cb=b%n;
+    const lit=clue.has(k),br=badClue.has(k);
+    const x=((ca+cb)/2+.5)*cs,y=((ra+rb)/2+.5)*cs,r=Math.max(7.5,cs*.17)*(lit||br?1.25:1);
+    const fg=br?'var(--clash-fg)':lit?'var(--accent)':'var(--clue)',w=Math.max(1.5,r*.22);
+    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${br?'var(--clash-bg)':'var(--card)'}" ${lit?`stroke="var(--accent)" stroke-width="1.8"`:''}/>`;
+    if(t==='='){const d=r*.5,g=r*.24;s+=`<path d="M${x-d} ${y-g}H${x+d}M${x-d} ${y+g}H${x+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}
+    else{const d=r*.4;s+=`<path d="M${x-d} ${y-d}L${x+d} ${y+d}M${x+d} ${y-d}L${x-d} ${y+d}" stroke="${fg}" stroke-width="${w}" stroke-linecap="round"/>`;}});
+  if(o.ring!=null)s+=(()=>{const i=o.ring,x=(i%n)*cs,y=Math.floor(i/n)*cs;return `<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="7" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;})();
+  if(o.finger!=null){const[x,y]=at(o.finger);s+=`<circle cx="${x}" cy="${y}" r="${cs*.45}" fill="var(--text)" opacity=".13"/>`;}
+  return `<svg class="dboard" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">${s}</svg>`;
+}
+const dLine=(B,kind,k)=>Array.from({length:B.n},(_,j)=>kind==='row'?k*B.n+j:j*B.n+k);
+
+// ------------------------------------------------------------------ frames
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const spaceTabs=(on)=>`<nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const dots=(l,n=4)=>`<span class="lvl">${Array.from({length:n},(_,k)=>`<i class="${k<l?'f':''}"></i>`).join('')}</span>`;
+const scr=(inner,scroll=0,tab='Learn')=>`<div class="scr"><div style="margin-top:${-scroll}px">${inner}<div style="height:120px"></div></div></div>${spaceTabs(tab)}`;
+let gal;
+function section(h,n,items,cls='phones'){gal.insertAdjacentHTML('beforeend',`<section class="shot"><div class="shot-h">${h}</div><div class="shot-n">${n}</div><div class="${cls}">${items.join('')}</div></section>`)}
+
+// ------------------------------------------------------------------ Learn tabs
+const STARS_LEVELS=[
+  ['Easy','7×7',[['Last free cell','A row, column or region with one free cell left']]],
+  ['Medium','8×8',[['One row or column','A region whose free cells sit in one row claims it'],['Touching all','A cell that touches every free cell of a region']]],
+  ['Hard','9×9',[['Two by two','Two regions inside two rows claim both rows']]],
+  ['Expert','10×10',[['Bigger groups','The same with three or four regions'],['What if','A star here would leave a region with no room']]],
+];
+const DUO_LEVELS=[
+  ['Easy','6×6',[['Pairs',`${DOT}${DOT} side by side: ${TRI} on both ends`],['Gaps',`${DOT} _ ${DOT}: ${TRI} in the middle`],['Clues','An = or × next to a filled cell'],['Counting','Half of one symbol: the rest get the other']]],
+  ['Medium','6×6',[['Clue pairs','An = or × between two empty cells']]],
+  ['Hard','8×8',[['Line check','Try a symbol: can the row still be filled?']]],
+  ['Expert','10×10',[['What if','Try a symbol and follow it until a rule breaks']]],
+];
+function learnHome(game,{scroll=0,flash=null}={}){
+  const L=game==='Stars'?STARS_LEVELS:DUO_LEVELS;
+  const basics=game==='Stars'?[['rules','The rules','Rows, columns, regions, and no touching'],['phone','How this app works','Marking ✕ and ★, Auto-✕, Paper and Standard, hints']]
+    :[['rules','The rules','Two symbols, no three in a row, half and half, = and ×'],['phone','How this app works','Filling cells, Paper and Standard, hints']];
+  let s=`<div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div><h1 class="lt" style="padding-top:4px">Learn</h1>
+  <div class="l-intro">Start with the basics, then learn the techniques level by level. Each one has an example to step through and two positions to try.</div>
+  <h2 class="sec-h">Basics</h2><div class="card">${basics.map(([i,t,d])=>`<div class="lrow"><span class="b-ic">${ic(i,19,1.8)}</span><div class="t"><div class="t1">${t}</div><div class="t2">${d}</div></div><span class="chev">${ic('chevR',18,2)}</span></div>`).join('')}</div>
+  <h2 class="sec-h" style="padding-bottom:0">Techniques</h2><div class="sec-f" style="padding-top:4px">Each level adds the techniques listed under it. A puzzle never needs anything from a higher level.</div>`;
+  L.forEach(([name,sz,ts],k)=>{
+    s+=`<div class="lv-h ${flash===name?'flash':''}">${name}<span class="sz">${sz}</span>${dots(k+1)}<small>${ts.length} technique${ts.length>1?'s':''}</small></div><div class="card">${ts.map(([t,d])=>`<div class="lrow"><div class="t"><div class="t1">${t}</div><div class="t2">${d}</div></div><span class="chev">${ic('chevR',18,2)}</span></div>`).join('')}</div>`;
+  });
+  return scr(s,scroll);
+}
+
+// ------------------------------------------------------------------ Stars technique page: One row or column (Medium, 8×8)
+const SO=D.starsOne, SO_REG=unitCells(SO,'reg','h'), SO_ROW=unitCells(SO,'row',5), SO_KEY=freeOf(SO,SO_REG);
+const SO_X=freeOf(SO,SO_ROW).filter(i=>!SO_KEY.includes(i));
+const SO_STEPS=[
+  {t:'Look at the <b>blue region</b>. It still needs its star, and only two of its cells are free.',o:{focus:SO_REG,key:SO_KEY}},
+  {t:'Both free cells are in <b>row 6</b>. So wherever the blue region\'s star goes, it is in row 6.',o:{focus:[...SO_REG,...SO_ROW],key:SO_KEY}},
+  {t:'Row 6 only gets one star, and it will be the blue region\'s. So the rest of row 6 can\'t hold a star: these <b>3 cells</b> get ✕.',o:{focus:[...SO_REG,...SO_ROW],key:SO_KEY,x:SO_X}},
+];
+const SO_TEXT=`<div class="prose"><p>A region needs exactly one star. If all its free cells lie in <b>one row</b>, its star must be in that row. A row only gets one star too, so that row's star is the region's: the <b>rest of the row</b> can't hold a star.</p>
+<p>It also works the other way round: when all of a row's free cells lie inside one region, the rest of that region can't hold a star. And the same with columns.</p></div>
+<div class="look"><div class="k">Look for</div>A region whose free cells all sit in one row or column, or a row or column whose free cells all sit in one region.</div>`;
+function stepArea(steps,k){const st=steps[k],last=k===steps.length-1;
+  return `<div class="stepbox"><div class="sn">STEP ${k+1} OF ${steps.length}</div>${st.t}</div>
+  <div class="stepctl"><span class="b back ${k===0?'off':''}">${ic('chev',18,2.2)}Back</span><span class="dots">${steps.map((_,j)=>`<i class="${j===k?'on':''}"></i>`).join('')}</span><span class="b next">${last?'Start over':'Next'}${last?'':ic('chevR',18,2.2)}</span></div>`;}
+const lessonTop=(t,lv,name)=>`<div class="nav">${ic('chev',24,2.2)}<span>Learn</span></div><div class="ttl"><h1>${t}</h1><div class="lvline">${dots(lv)}${name}</div></div>`;
+function starsTech(k,{scroll=0,hl}={}){
+  const o={...SO_STEPS[k].o,hl};
+  return scr(`${lessonTop('One row or column',2,'Medium · 8×8')}${SO_TEXT}<h2 class="sec-h">Example</h2><div class="bwrap">${sboard(SO,o)}</div>${stepArea(SO_STEPS,k)}`,scroll);
+}
+
+// ------------------------------------------------------------------ Stars practice
+const LF=D.starsLfc, LF_REG=unitCells(LF,'reg','f'), LF_STAR=40;
+const OP=D.starsOneP, OP_ROW=unitCells(OP,'row',7), OP_REG=unitCells(OP,'reg','h'), OP_KEY=freeOf(OP,OP_ROW), OP_X=freeOf(OP,OP_REG).filter(i=>!OP_KEY.includes(i));
+function yourTurn(n,fb,board,below){
+  return `<h2 class="sec-h">Your turn<span class="seg sm" style="margin-left:auto"><span class="${n===1?'on':''}">1</span><span class="${n===2?'on':''}">2</span></span></h2>
+  <div class="fb ${fb[0]}"><span class="fi">${fb[1]}</span><span>${fb[2]}</span></div><div class="bwrap">${board}</div>${below}`;
+}
+const showBtn=`<div class="pbtns"><span class="btn2">${ic('eye',18,1.9)}Show answer</span></div>`;
+const doneBtns=next=>`<div class="pbtns"><span class="btn2">Try again</span><span class="btn">${next} ${ic('chevR',17,2.2)}</span></div>`;
+const STARS_PR={
+  lfAsk:()=>yourTurn(1,['ask','?','One row, column or region has just <b>one free cell</b> left. Tap the cell that gets the star.'],sboard(LF,{size:369}),`<div class="pad-l">Tap a cell</div>${showBtn}`),
+  lfBad:()=>yourTurn(1,['bad',ic('x',15,2.6),'<b>Not this one.</b> Its row, column and region all still have other free cells. Look for one with a single free cell.'],sboard(LF,{bad:32}),showBtn),
+  lfGood:()=>yourTurn(1,['done',ic('check',15,2.8),'<b>Right!</b> It was the green region\'s last free cell, so its star goes here.'],sboard(LF,{mine:LF_STAR,focus:LF_REG,key:[LF_STAR],x:LF.kills.filter(i=>LF.cell[i]==='1')}),doneBtns('Practice 2')),
+  opAsk:()=>yourTurn(1,['ask','?','Use <b>one row or column</b> to rule out cells. Tap each cell that can\'t hold a star.<span class="cnt">3 cells to find</span>'],sboard(OP,{}),showBtn),
+  opBad:()=>yourTurn(1,['bad',ic('x',15,2.6),'<b>Not this one.</b> Nothing rules this cell out yet. Look for a row whose free cells all sit in one region.<span class="cnt">1 of 3 found</span>'],sboard(OP,{found:[OP_X[0]],bad:31}),showBtn),
+  opGood:()=>yourTurn(1,['good',ic('check',15,2.8),'<b>Right!</b> This cell can\'t hold a star.<span class="cnt">2 of 3 found</span>'],sboard(OP,{found:OP_X.slice(0,2)}),showBtn),
+  opShow:()=>yourTurn(1,['ask','?','<b>The answer:</b> row 8\'s free cells are all in the green region, so row 8\'s star is the green region\'s. The rest of the green region can\'t hold a star.'],sboard(OP,{focus:[...OP_ROW,...OP_REG],key:OP_KEY,x:OP_X}),doneBtns('Next: Touching all')),
+};
+function starsPractice(st,{scroll=0}={}){return scr(STARS_PR[st](),scroll);}
+
+// ------------------------------------------------------------------ Duo technique page: Clue pairs (Medium, 6×6)
+const CP=D.duoCP, CP_COL=dLine(CP,'col',2);
+const CP_STEPS=[
+  {t:`Look at <b>column 3</b>. These two empty cells are joined by an <b>=</b>, so they hold the same symbol: both ${DOT} or both ${TRI}.`,o:{line:CP_COL,key:[14,20],clue:[3]}},
+  {t:`Right below them is a ${TRI}. If the pair were ${TRI}${TRI}, that would make <b>three ${TRI} in a row</b>.`,o:{line:CP_COL,key:[26],clue:[3],trial:{14:2,20:2},bad:[14,20,26]}},
+  {t:`So both cells must be ${DOT}.`,o:{line:CP_COL,key:[26],clue:[3],place:{14:1,20:1}}},
+];
+const CP_TEXT=`<div class="prose"><p>A clue between two <b>empty</b> cells already tells you something. An <b>=</b> pair is two of the same, so when a symbol sits right next to the pair in the same line, the pair must be the <b>other</b> symbol, or there would be three in a row.</p>
+<p>Clue pairs help with counting too: an <b>×</b> pair always holds one of each, and an = pair two of the same.</p></div>
+<div class="look"><div class="k">Look for</div>An = between two empty cells with a symbol right next to them in the same row or column.</div>`;
+function duoTech(k,{scroll=0}={}){
+  return scr(`${lessonTop('Clue pairs',2,'Medium · 6×6')}${CP_TEXT}<h2 class="sec-h">Example</h2><div class="bwrap">${dboard(CP,CP_STEPS[k].o)}</div>${stepArea(CP_STEPS,k)}`,scroll);
+}
+
+// ------------------------------------------------------------------ Duo practice (Clue pairs, practice 1): answer r2c3 = ▲, r2c4 = ▲
+const CQ=D.duoCPP;
+function spad(on,off){return `<div class="spad"><span class="${off?'off':''}${on===1?' on':''}">${symSvg(1,26,on===1?'var(--bg)':null)}</span><span class="${off?'off':''}${on===2?' on':''}">${symSvg(2,26)}</span></div>`;}
+const DUO_PR={
+  A:{
+    ask:()=>yourTurn(1,['ask','?','Use a <b>clue pair</b> to fill in cells.<span class="cnt">2 cells to fill · tap a cell, then a symbol</span>'],dboard(CQ,{}),`${spad(0,true)}<div class="pad-l">Tap a cell first</div>${showBtn}`),
+    sel:()=>yourTurn(1,['ask','?','Use a <b>clue pair</b> to fill in cells.<span class="cnt">2 cells to fill · tap a cell, then a symbol</span>'],dboard(CQ,{ring:8}),`${spad(0,false)}<div class="pad-l">Which symbol goes here?</div>${showBtn}`),
+    bad:()=>yourTurn(1,['bad',ic('x',15,2.6),`<b>Not ${DOT}.</b> The = would make the next cell ${DOT} too, and with the ${DOT} beside them that's three in a row.<span class="cnt">0 of 2 found</span>`],dboard(CQ,{ring:8}),`${spad(1,false)}<div class="pad-l">&nbsp;</div>${showBtn}`),
+    good:()=>yourTurn(1,['good',ic('check',15,2.8),`<b>Right!</b> ${TRI} goes here.<span class="cnt">1 of 2 found</span>`],dboard(CQ,{mine:{8:2},ring:8}),`${spad(0,false)}<div class="pad-l">Tap the next cell</div>${showBtn}`),
+    done:()=>yourTurn(1,['done',ic('check',15,2.8),`<b>Both found. Well done!</b> The = pair sits next to a ${DOT} in row 2, so it can't be ${DOT}${DOT}: both cells are ${TRI}.`],dboard(CQ,{mine:{8:2,9:2},line:dLine(CQ,'row',1),key:[10],clue:[2]}),`${spad(0,true)}${doneBtns('Practice 2')}`),
+  },
+  B:{
+    ask:()=>yourTurn(1,['ask','?',`Use a <b>clue pair</b> to fill in cells.<span class="cnt">2 cells to fill · tap a cell: ${DOT} → ${TRI} → empty</span>`],dboard(CQ,{}),`<div class="pad-l">Tap: ${symSvg(1,13)} → ${symSvg(2,13)} → empty</div>${showBtn}`),
+    sel:()=>yourTurn(1,['ask','?',`Tapped once: ${DOT}. It's checked when you move on to another cell.<span class="cnt">0 of 2 found</span>`],dboard(CQ,{pend:{8:1},ring:8}),`<div class="pad-l">Tap: ${symSvg(1,13)} → ${symSvg(2,13)} → empty</div>${showBtn}`),
+    bad:()=>yourTurn(1,['bad',ic('x',15,2.6),`<b>Not ${DOT}.</b> You moved on with ${DOT} in this cell. The = would make the next cell ${DOT} too: three in a row. The ${DOT} is taken back.<span class="cnt">0 of 2 found</span>`],dboard(CQ,{wrongSym:{8:1},ring:20}),`<div class="pad-l">Tap: ${symSvg(1,13)} → ${symSvg(2,13)} → empty</div>${showBtn}`),
+    good:()=>yourTurn(1,['good',ic('check',15,2.8),`<b>Right!</b> ${TRI} goes here.<span class="cnt">1 of 2 found</span>`],dboard(CQ,{mine:{8:2},ring:9}),`<div class="pad-l">Tap: ${symSvg(1,13)} → ${symSvg(2,13)} → empty</div>${showBtn}`),
+    done:()=>yourTurn(1,['done',ic('check',15,2.8),`<b>Both found. Well done!</b> The = pair sits next to a ${DOT} in row 2, so it can't be ${DOT}${DOT}: both cells are ${TRI}.`],dboard(CQ,{mine:{8:2,9:2},line:dLine(CQ,'row',1),key:[10],clue:[2]}),doneBtns('Practice 2')),
+  },
+};
+function duoPractice(st,{scroll=0,inp}={}){return scr(DUO_PR[inp||INP][st](),scroll);}
+
+// ------------------------------------------------------------------ the two "What if" pages (a supposed star / symbol)
+const SW=D.starsWhat, SW_REG=unitCells(SW,'reg','c'), SW_FREE=freeOf(SW,SW_REG), SW_CELL=29;
+const SW_STEPS=[
+  {t:'Look at the <b>blue region</b>. Only two of its cells are still free.',o:{focus:SW_REG,key:SW_FREE}},
+  {t:'Suppose this cell had a star. It would rule out its row, its column, its region and the 8 cells around it…',o:{focus:[...SW_REG,SW_CELL],ghost:SW_CELL,hit:SW.kills.filter(i=>SW.cell[i]==='1')}},
+  {t:'…and that includes <b>both</b> free cells of the blue region. The blue region would have nowhere left for its star.',o:{focus:[...SW_REG,SW_CELL],key:SW_FREE,ghost:SW_CELL,hit:SW_FREE}},
+  {t:'So this cell can\'t hold a star: it gets ✕.',o:{focus:[...SW_REG,SW_CELL],key:SW_FREE,x:[SW_CELL]}},
+];
+function starsWhat(k){return scr(`${lessonTop('What if',4,'Expert · 10×10')}<h2 class="sec-h">Example</h2><div class="bwrap">${sboard(SW,SW_STEPS[k].o)}</div>${stepArea(SW_STEPS,k)}`,0);}
+const DW=D.duoWhat, DW_CELL=52, R1=Object.fromEntries(DW.trace[0]), R2=Object.fromEntries(DW.trace[1]);
+const DW_STEPS=[
+  {t:`Try a symbol in this cell. Suppose it were ${TRI}.`,o:{trial:{[DW_CELL]:2}}},
+  {t:`Then the easy steps fill in these four cells…`,o:{trial:{[DW_CELL]:2},follow:R1}},
+  {t:`…and then these five.`,o:{trial:{[DW_CELL]:2},follow:{...R1,...R2}}},
+  {t:`Now the <b>×</b> between these two cells is broken: both are ${TRI}. So the guess was wrong.`,o:{trial:{[DW_CELL]:2},follow:{...R1,...R2},bad:[33,43],badClue:[6]}},
+  {t:`So this cell must be ${DOT}.`,o:{place:{[DW_CELL]:1}}},
+];
+function duoWhat(k){return scr(`${lessonTop('What if',4,'Expert · 10×10')}<h2 class="sec-h">Example</h2><div class="bwrap">${dboard(DW,DW_STEPS[k].o)}</div>${stepArea(DW_STEPS,k)}`,0);}
+
+// ------------------------------------------------------------------ New game link
+function playHome(game){
+  const L=game==='Stars'?[['Easy','7×7'],['Medium','8×8'],['Hard','9×9'],['Expert','10×10']]:[['Easy','6×6'],['Medium','6×6'],['Hard','8×8'],['Expert','10×10']];
+  const sel=2,name=L[sel-1][0];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div><div class="lt" style="padding-top:4px">${game}</div>
+    <div class="sec-h" style="padding-top:8px">New game</div>
+    <div class="dlist">${L.map(([l,sz],i)=>`<div class="row ${i+1===sel?'on':''}"><span class="row-t">${l}</span><span class="row-sz">${sz}</span>${dots(i+1)}<span class="row-chk">${i+1===sel?ic('check',18,2.4):''}</span></div>`).join('')}</div>
+    <div class="need ring">What you need for <b>&nbsp;${name}&nbsp;</b>${ic('chevR',15,2.2)}</div>
+    <div style="height:16px"></div><div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+    <div class="seg-note">Paper: no help, just like on paper.</div>
+    <div style="position:absolute;left:0;right:0;bottom:107px"><div class="btn">Start ${name} game</div></div></div>${spaceTabs('Play')}`;
+}
+
+// ------------------------------------------------------------------ PC
+function pcStars(theme){
+  const SP=D.starsPairs, A=unitCells(SP,'reg','a'), F=unitCells(SP,'reg','f'), R4=unitCells(SP,'row',3), R6=unitCells(SP,'row',5);
+  const key=[...freeOf(SP,A),...freeOf(SP,F)];
+  const steps=[
+    {t:'Look at the <b>blue</b> and <b>green</b> regions. Each still needs its star.',o:{focus:[...A,...F],key}},
+    {t:'All their free cells lie in <b>rows 4 and 6</b>. So both stars are in rows 4 and 6.',o:{focus:[...A,...F,...R4,...R6],key}},
+    {t:'Rows 4 and 6 need two stars between them, and these two regions take both. So the rest of rows 4 and 6 can\'t hold a star.',o:{focus:[...A,...F,...R4,...R6],key,x:[27,45,47]}},
+  ];
+  return `<div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+  <div style="height:710px;overflow:hidden"><div class="pc-in">
+    <div class="nav" style="margin-top:8px">${ic('chev',24,2)}Learn<span class="r">Stars · Hard</span></div>
+    <div class="pc-g" style="margin-top:8px">
+      <div><div class="ttl"><h1>Two by two</h1><div class="lvline">${dots(3)}Hard · 9×9</div></div>
+        <div class="prose"><p>The same idea as <b>one row or column</b>, with two at once. When two regions have all their free cells inside <b>two rows</b>, their two stars are in those rows. Two rows only hold two stars, so the <b>rest of both rows</b> is ruled out.</p><p>It works the other way round too (two rows inside two regions), and with columns, or two rows inside two columns.</p></div>
+        <div class="look"><div class="k">Look for</div>Two regions that together only have free cells in two rows (or two columns).</div>
+        <h2 class="sec-h" style="padding-top:28px">Example</h2>${stepArea(steps,1)}
+        <div class="kbd">Keys: <kbd>←</kbd> <kbd>→</kbd> step back and forward · in practice, click a cell</div></div>
+      <div style="padding-top:20px">${sboard(SP,{...steps[1].o,size:560})}</div>
+    </div></div></div>
+  <nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l==='Learn'?'on':''}">${ic(i,22,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+}
+function pcDuo(theme){
+  const P2=D.duoPairs;
+  return `<div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+  <div style="height:710px;overflow:hidden"><div class="pc-in">
+    <div class="nav" style="margin-top:8px">${ic('chev',24,2)}Learn<span class="r">Duo · Easy</span></div>
+    <div class="pc-g" style="margin-top:8px">
+      <div><div class="ttl"><h1>Pairs</h1><div class="lvline">${dots(1)}Easy · 6×6</div></div>
+        <h2 class="sec-h" style="padding-top:22px">Your turn<span class="seg sm" style="margin-left:auto"><span class="on">1</span><span>2</span></span></h2>
+        <div class="fb good"><span class="fi">${ic('check',15,2.8)}</span><span><b>Right!</b> ${TRI} goes here.<span class="cnt">1 of 2 found</span></span></div>
+        ${INP==='A'?spad(0,false):''}
+        <div class="kbd">Keys: arrows move the ring, ${INP==='A'?'<kbd>1</kbd> for '+DOT+' and <kbd>2</kbd> for '+TRI:'<kbd>1</kbd> / <kbd>2</kbd> or <kbd>Enter</kbd> to cycle'} · click a cell</div>
+        ${showBtn.replace('pbtns','pbtns" style="padding-left:0;padding-right:0')}</div>
+      <div style="padding-top:20px">${dboard(P2,{mine:{15:2},ring:15,size:560})}</div>
+    </div></div></div>
+  <nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l==='Learn'?'on':''}">${ic(i,22,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+}
+
+// ------------------------------------------------------------------ gallery
+function render(){
+gal=document.getElementById('gal');gal.innerHTML='';
+document.getElementById('sw1').innerHTML='1 · Stars highlights:'+['A','B'].map(k=>`<button class="${k===HL?'on':''}" onclick="HL='${k}';render()">${k}</button>`).join('');
+document.getElementById('sw2').innerHTML='2 · Duo answering:'+['A','B'].map(k=>`<button class="${k===INP?'on':''}" onclick="INP='${k}';render()">${k}</button>`).join('');
+
+section('1 · Stars: the Learn tab',
+  `Same as Sudoku's: an intro line, <b>Basics</b> (the two pages from Stage 6), then <b>Techniques</b> with one small header per level (name, grid size, level dots, "n techniques") and a card with only the techniques that level adds, in the solver's order. The dashed "Lessons coming later" box goes away.`,
+  [col(phone('light',learnHome('Stars')),'light · top'),col(phone('dark',learnHome('Stars',{scroll:330})),'dark · scrolled down')]);
+
+section('2 · Choice 1: how a Stars lesson board points things out',
+  `Sudoku's lessons shade a row in warm grey and colour key cells soft orange. On a Stars board every cell already has a region colour, so a grey shade is harder to see. Two ways to do it (switch <b>1</b> at the top redraws every Stars board on this page):`,
+  [`<div class="optcard"><h4>A · Shade, like Sudoku</h4>The rows, columns and regions the step talks about get a soft grey shade over their colour, and the key cells turn soft orange. The rest of the board stays as it is. Closest to Sudoku; on a busy 10×10 the shade can be faint.</div>`,
+   `<div class="optcard"><h4>B · Spotlight <span class="rec">(recommended)</span></h4>Everything the step <i>doesn't</i> talk about fades back to near paper, so the region and row it does talk about keep their full colour and stand out. Key cells get a thin orange ring. Region colours stay readable, so the text can say "the blue region".</div>`,
+   col(phone('light',starsTech(1,{scroll:400,hl:'A'})),'<b>A</b> · step 2 · light'),col(phone('light',starsTech(1,{scroll:400,hl:'B'})),'<b>B</b> · step 2 · light'),col(phone('dark',starsTech(1,{scroll:400,hl:'A'})),'<b>A</b> · dark'),col(phone('dark',starsTech(1,{scroll:400,hl:'B'})),'<b>B</b> · dark')]);
+
+section('3 · Stars: a technique page',
+  `<b>One row or column</b> (Medium, a real 8×8 position). Title and level, a few sentences on what it is and why it works, a <b>Look for</b> line, then the <b>Example</b>: the board as you would have it at that moment (stars and ✕ marks), a step card and <b>Back / dots / Next</b>. Cells the technique rules out get a <b>red ✕</b>; a star a technique places is <b>orange</b>. The board's colours are picked per lesson so the regions the text names are easy to tell apart.`,
+  [col(phone('light',starsTech(0)),'top of the page · step 1'),col(phone('light',starsTech(1,{scroll:400})),'step 2'),col(phone('dark',starsTech(2,{scroll:400})),'step 3: what gets ✕ (dark)')]);
+
+section('4 · Stars: Your turn',
+  `Two practice positions (switch <b>1 / 2</b>). <b>One tap = your answer</b> (no cycling through ✕ and ★ here). For <b>Last free cell</b> you tap the cell that gets the ★. For every other technique you tap the cells that <b>can't hold a star</b>, one by one; the prompt says how many there are. A wrong tap explains why and changes nothing; a right one puts the ✕. <b>Show answer</b> lights up the pattern and the cells that go.`,
+  [col(phone('light',starsPractice('lfAsk')),'Last free cell: the question'),col(phone('light',starsPractice('lfBad')),'a wrong tap'),col(phone('dark',starsPractice('lfGood')),'right: the star, and what it rules out (dark)'),
+   col(phone('light',starsPractice('opAsk')),'One row or column: tap each cell to ✕'),col(phone('light',starsPractice('opBad')),'a wrong tap (1 already found)'),col(phone('dark',starsPractice('opGood')),'2 of 3 (dark)'),col(phone('light',starsPractice('opShow')),'Show answer, then on to the next technique')]);
+
+section('5 · Duo: the Learn tab',
+  `The same layout. The one-line descriptions use the real symbols. Easy and Medium are both 6×6; the level header says so.`,
+  [col(phone('light',learnHome('Duo')),'light · top'),col(phone('dark',learnHome('Duo',{scroll:330})),'dark · scrolled down')]);
+
+section('6 · Duo: a technique page',
+  `<b>Clue pairs</b> (Medium, a real 6×6 position). The line the step talks about gets the warm grey from Sudoku's lessons, the cells it starts from turn soft orange, and the clue it uses gets an orange ring. A symbol we only <b>suppose</b> is drawn <b>hollow with a dashed ring</b>; a broken rule lights up red like Paper's clash marking; the answer gets a solid orange ring.`,
+  [col(phone('light',duoTech(0)),'top of the page · step 1'),col(phone('light',duoTech(1,{scroll:400})),'step 2: what if ▲▲?'),col(phone('dark',duoTech(2,{scroll:400})),'step 3: the answer (dark)')]);
+
+section('7 · Choice 2: how you answer on a Duo practice board',
+  `Every Duo technique fills in symbols, so practice always asks you to fill cells ("2 cells to fill"). Two ways to answer (switch <b>2</b> at the top):`,
+  [`<div class="optcard"><h4>A · Tap a cell, then a symbol <span class="rec">(recommended)</span></h4>Like Sudoku's practice: tap a cell (it gets the ring), then one of two big keys, ${DOT} or ${TRI}. Every key press is one clear answer, judged at once. On the PC, <b>1</b> and <b>2</b>.</div>`,
+   `<div class="optcard"><h4>B · Tap to cycle, like the game</h4>Tapping a cell goes empty → ${DOT} → ${TRI} → empty, as when playing. To reach ${TRI} you pass through ${DOT}, so (like Standard mode) the answer is only judged when you move on to another cell. Familiar, but slower and less clear what counts.</div>`,
+   col(phone('light',duoPractice('ask')),'the question'),col(phone('light',duoPractice('sel')),INP==='A'?'a cell picked':'tapped once'),col(phone('light',duoPractice('bad')),'a wrong answer'),col(phone('dark',duoPractice('good')),'a right one (dark)'),col(phone('light',duoPractice('done')),'both found')]);
+
+section('8 · "What if": a star or symbol we only suppose',
+  `The two Expert lessons reason from a guess, so they need a look for "only supposed". <b>Stars:</b> a dashed orange outline star, and orange ✕ on what it would rule out. <b>Duo:</b> hollow symbols, the first one with a dashed ring; the walk-through follows the easy steps <b>one round at a time</b> until a rule breaks. Positions are picked so the chain is short (2 rounds here).`,
+  [col(phone('light',starsWhat(1)),'Stars · step 2: suppose a star here'),col(phone('dark',starsWhat(2)),'Stars · step 3 (dark)'),col(phone('light',duoWhat(2)),'Duo · step 3: what follows'),col(phone('dark',duoWhat(3)),'Duo · step 4: a rule breaks (dark)')]);
+
+section('9 · "What you need for this level →" on the New game screens',
+  `As Sudoku chose (option B): one line right under the level list, following the chosen level (dashed outline only to point it out here). It opens Learn scrolled to that level's section, which flashes softly.`,
+  [col(phone('light',playHome('Stars')),'Stars · New game'),col(phone('dark',learnHome('Stars',{scroll:400,flash:'Medium'})),'after tapping it: Learn at Medium (dark)'),col(phone('light',playHome('Duo')),'Duo · New game')]);
+
+section('10 · On the PC (wide window)',
+  `From about 900 px wide: text and step card on the left, a large board on the right; ← → step through the example. Practice uses the same two columns, with a mouse click as a tap${INP==='A'?' and <b>1</b> / <b>2</b> for the symbols':''}.`,
+  [col(`<div class="pc" data-theme="light">${pcStars('light')}</div>`,'Stars · Two by two (Hard 9×9) · light'),col(`<div class="pc" data-theme="dark">${pcDuo('dark')}</div>`,'Duo · Pairs practice · dark')]);
+}
+render();
+</script>
+</body>
+</html>

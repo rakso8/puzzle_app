@@ -302,7 +302,7 @@ Definitions (always within the current filter):
 
 A tab for learning the rules and techniques, so I can get better.
 
-**In Puzzles every game has its own Learn tab** (game space tab bar: Play · Learn, §8), in the same lesson format: Basics (rules + how this game works in the app), then techniques by level, each with a step-by-step example board and 2 practice positions, checked automatically against that game's solver. Sudoku's lessons (below) are done. **Stars and Duo lessons come in Stage 8**, using the technique lists fixed when their graders are built (§4.2, §5.2). Until then their Learn tab shows the rules only (Basics) and a "Lessons coming later" line. The sections below describe Sudoku's Learn tab.
+**In Puzzles every game has its own Learn tab** (game space tab bar: Play · Learn, §8), in the same lesson format: Basics (rules + how this game works in the app), then techniques by level, each with a step-by-step example board and 2 practice positions, checked automatically against that game's solver. Sudoku's lessons (below) are done. **Stars and Duo lessons come in Stage 8**, using the technique lists fixed when their graders are built (§4.2, §5.2); how they look and how practice works for them was decided at the Stage 8 mockups (§14.13). Until then their Learn tab shows the rules only (Basics) and a "Lessons coming later" line. The sections below describe Sudoku's Learn tab.
 
 ### 7.1 Contents
 
@@ -528,6 +528,7 @@ Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until t
 
 ### Stage 8 — Lessons for Stars and Duo
 - Mockups first; then Learn per §7 for both games: technique pages with step-by-step example boards and 2 practice positions each, checked automatically against each game's solver; "What you need for this level →" links on their New game screens.
+- Mockups approved 2026-12-21 (§14.13): Stars highlights **B · spotlight**, Duo answering **A · cell, then symbol**.
 
 ### Stage 9 — Explaining hints (all three games)
 
@@ -749,3 +750,18 @@ From `design/stage7-mockups.html` (approved 2026-12-21: symbols **B**, Paper cla
 - **Settings:** no Duo group (Duo has no options of its own).
 - **Statistics:** Duo appears in the Overview (rows, weekly chart, legend) in `g3` grey once it has a finished game; its own page has four level tabs.
 - **PC wide:** the board (≈620 px) on the left; on the right "‹ Play" and the menu, title and timer, hints/mistakes, a small card on clicking (once ●, twice ▲, three times clear), Undo · Erase · Hint and the keyboard line (§5.4).
+
+### 14.13 Decided at the Stage 8 mockups
+
+From `design/stage8-mockups.html` (approved 2026-12-21: Stars highlights **B · spotlight**, Duo answering **A · tap a cell, then a symbol**; everything else as proposed). The Stars and Duo lessons follow Sudoku's lesson format (§7.2–7.4) with these additions:
+- **Learn tab** (both games): the intro line "Start with the basics, then learn the techniques level by level…", **Basics** (the pages from Stages 6–7), then **Techniques**: one small header per level with the level's name, **grid size** (in `text2`), level dots (four) and "n techniques", and a card listing only the techniques that level adds, in the solver's order, each with a one-line description (Duo's use the real ● and ▲). The "Lessons coming later" box goes away.
+- **Technique page** as Sudoku's: title + level dots + "Level · grid size", a few sentences, a **Look for** line, then **Example** (the board as it is at that moment, a step card, Back / dots / Next, the last Next = Start over). Stars boards show the solver's stars and ✕ marks; Duo boards show the printed symbols (shaded) and the symbols filled in so far (plain).
+- **Positions:** real solver states from each game's bank, taken from the level the technique belongs to (Stars: Easy 7×7 … Expert 10×10; Duo: Easy and Medium 6×6, Hard 8×8, Expert 10×10), at a moment when the solver needed exactly that technique and it can be used in exactly one way. Duo "What if" positions are picked so the chain is short (about 2 rounds).
+- **Stars highlights (B · spotlight):** everything the step doesn't talk about fades back towards paper (a `card` veil at about 70 %), so the rows, columns and regions it does talk about keep their full tint; key cells get a thin orange ring. Cells the technique rules out get a **red ✕**; a star it places is **orange**. A star we only **suppose** (What if, Touching all) is a **dashed orange outline**, and the cells it would rule out get an orange ✕. Each lesson board's tints are chosen so the regions the text names are easy to tell apart and name ("the blue region").
+- **Duo highlights:** the line the step talks about in Sudoku's warm grey (`#EBE4D6` / `#302D29`), the cells it starts from in `same` soft orange, the clue it uses with an orange ring. A symbol we only **suppose** is drawn **hollow**, the first one with a dashed orange ring; "What if" follows the easy steps **one round per step** until a rule breaks; a broken rule lights up like Paper's clash marking (`clash-bg`, clue badge in clash colours). The answer gets a solid orange ring.
+- **Your turn, Stars:** one tap = one answer (no cycling through ✕ and ★). **Last free cell:** tap the cell that gets the ★. Every other technique: tap each cell that can't hold a star; the prompt says how many ("3 cells to find", "1 of 3 found"). A wrong tap explains why and changes nothing; a right one puts an ink ✕ (or the orange ★). **Show answer** lights up the pattern and the cells that go.
+- **Your turn, Duo (A · cell, then symbol):** tap a cell (it gets the ring), then one of two big pill keys under the board, **●** or **▲** (faded until a cell is picked). Each key press is one answer, judged at once; the prompt says how many cells to fill. On the PC, **1** / **2** (and arrows move the ring).
+- **New game link:** "What you need for **<level>** →" under the level list on the Stars and Duo New game screens (as Sudoku's, option B); it opens that game's Learn at that level's section, which flashes softly.
+- **Stable addresses:** every technique page has a fixed route inside the app (game + technique), so Stage 9's "Learn this technique →" can open it.
+- **PC wide:** as Sudoku's lessons: text and step card on the left, a large board on the right; ← → step through the example; practice uses a click as a tap.
+- **Checks:** `npm run check-lessons` (also run by `npm run build`) re-checks every Stars and Duo example and practice position against that game's solver, as for Sudoku.

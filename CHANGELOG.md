@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 — Stage 8 mockups (lessons for Stars and Duo)
+
+- Added `design/stage8-mockups.html`: the Stars and Duo Learn tabs with the techniques by level, a technique page for each game (Stars "One row or column", Duo "Clue pairs") with the step-by-step example, "Your turn" practice for both games, the two "What if" lessons (a star or symbol we only suppose), the "What you need for this level →" link on both New game screens, and the PC layout. Every board is a real position from the puzzle bank.
+- Chosen: Stars highlights **B** (spotlight: what the step doesn't talk about fades back) and Duo answering **A** (tap a cell, then ● or ▲). Everything else approved as shown. Recorded in `SPEC.md` §14.13.
+- Design only; the app is unchanged.
+
 ## 2026-12-21 — Spec: explaining hints become Stage 9
 
 - `SPEC.md` §12: **Stage 9 is now "Explaining hints" for Sudoku, Stars and Duo.** A hint first gives a nudge (where to look), then "Show why" explains the step in plain words and marks the cells it affects, and "Do it" makes the move for you. If the board has a mistake, the hint points it out first. Every hint opened counts as one; moves made by "Do it" get the hinted look and are locked; a "Learn this technique →" link opens the lesson.
