@@ -52,6 +52,8 @@ html[data-theme='light'] {
   --art-r5: var(--st5);
   --xmark: #a39d90;
   --cell-line: rgba(60, 50, 30, 0.1);
+  --given-bg: #eee9df;
+  --clue: #857f73;
   --card-shadow: 0 1px 2px rgba(60, 50, 30, 0.05), 0 6px 18px -10px rgba(60, 50, 30, 0.18);
   --cont-sub: #9c968a;
   --cont-btn-fg: #ffffff;
@@ -111,6 +113,8 @@ html[data-theme='dark'] {
   --art-r5: var(--st5);
   --xmark: #7a746a;
   --cell-line: rgba(255, 255, 255, 0.07);
+  --given-bg: #2e2c28;
+  --clue: #9c968a;
   --card-shadow: none;
   --cont-sub: #7d776c;
   --cont-btn-fg: #141311;
@@ -2671,4 +2675,16 @@ html[data-theme='dark'] {
 }
 .legend .lg-star.wrong {
   background: var(--lost-fg);
+}
+
+/* ------------------------------------------------------------------ Duo (SPEC §5, §14.12) */
+
+.duo-soon {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+}
+.howcard .hc-syms {
+  display: flex;
+  gap: 3px;
 }

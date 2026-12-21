@@ -2,9 +2,11 @@ import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveActiveGame, saveLastChoice, saveSettings } from './data/repo';
 import { createGame, retryGame } from './game/newGame';
 import { createStarsGame, retryStarsGame } from './stars/newGame';
+import { createDuoGame, retryDuoGame } from './duo/newGame';
 import type { ActiveGame, Difficulty, GameId, GameRecord, LastChoice, Mode, Settings } from './game/types';
 import { Game } from './screens/Game';
 import { StarsGame } from './screens/StarsGame';
+import { DuoGame } from './screens/DuoGame';
 import { GamesHome } from './screens/GamesHome';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
@@ -17,6 +19,7 @@ import { SPACE_TABS, TOP_TABS, TabBar, type SpaceTab, type TopTab } from './ui/c
 // The Learn tab's content is loaded only when it is first opened.
 const LearnScreen = lazy(() => import('./screens/Learn'));
 const StarsLearnScreen = lazy(() => import('./screens/StarsLearn'));
+const DuoLearnScreen = lazy(() => import('./screens/DuoLearn'));
 
 type Route = { name: 'tabs' } | { name: 'game'; game: GameId } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
 
@@ -61,7 +64,7 @@ function useTheme(pref: Settings['theme'] | undefined) {
 
 /**
  * Two levels (SPEC §8.1): the top level (Games · Statistics · Settings) and, after tapping a game's
- * card, that game's own space (Play · Learn, "‹ Puzzles" back). Sudoku and Stars have one so far.
+ * card, that game's own space (Play · Learn, "‹ Puzzles" back).
  */
 export default function App() {
   const [installFirst] = useState(mustInstallFirst);
@@ -116,7 +119,9 @@ export default function App() {
         const current = await loadActiveGame(game);
         if (current) await finishActiveGame(current, 'gaveUp');
         void chooseLast(game, { difficulty, mode });
-        await startGame(game === 'stars' ? await createStarsGame(difficulty, mode) : await createGame(difficulty, mode));
+        await startGame(
+          game === 'stars' ? await createStarsGame(difficulty, mode) : game === 'duo' ? await createDuoGame(difficulty, mode) : await createGame(difficulty, mode),
+        );
       } finally {
         setBusy(false);
       }
@@ -155,6 +160,7 @@ export default function App() {
     };
     if (g?.game === 'sudoku') return <Game key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
     if (g?.game === 'stars') return <StarsGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
+    if (g?.game === 'duo') return <DuoGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
   }
 
   if (route.name === 'result') {
@@ -164,7 +170,7 @@ export default function App() {
         record={record}
         snapshot={route.snapshot}
         onNewGame={() => void startNew(record.game, record.difficulty, record.mode)}
-        onTryAgain={() => void startGame(record.game === 'stars' ? retryStarsGame(record) : retryGame(record))}
+        onTryAgain={() => void startGame(record.game === 'stars' ? retryStarsGame(record) : record.game === 'duo' ? retryDuoGame(record) : retryGame(record))}
         onHome={() => openSpace(record.game)}
         onStats={() => {
           setSpace(null);
@@ -176,7 +182,7 @@ export default function App() {
     );
   }
 
-  if (space === 'sudoku' || space === 'stars') {
+  if (space) {
     const game = space;
     const last = settings.last[game];
     return (
@@ -205,8 +211,10 @@ export default function App() {
           <Suspense fallback={<div className="screen" />}>
             {game === 'sudoku' ? (
               <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
-            ) : (
+            ) : game === 'stars' ? (
               <StarsLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
+            ) : (
+              <DuoLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
             )}
           </Suspense>
         )}

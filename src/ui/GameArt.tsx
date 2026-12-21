@@ -1,7 +1,8 @@
 // The small fixed board pictures on the Games start screen (SPEC §14.10, direction C).
-// They are drawings, not the live game. Duo's uses placeholder symbols until Stage 7 picks the real ones.
+// They are drawings, not the live game.
 
 import type { GameId } from '../game/types';
+import { symbolColor, symbolShape } from './DuoBoard';
 
 const STAR = 'M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
 
@@ -68,29 +69,32 @@ function StarsArt() {
   return <>{out}</>;
 }
 
-/** A 4×4 corner of a Duo board: both (placeholder) symbols and an = and a × clue. */
+/** A 4×4 corner of a Duo board: ● and ▲, and an = and a × clue badge (SPEC §14.12). */
 function DuoArt() {
-  const G = ['ab.a', '.ba.', 'b..a', 'a.b.'];
+  const G = ['12.1', '.21.', '2..1', '1.2.'];
   const out = [];
   for (let r = 0; r < 4; r++)
     for (let c = 0; c < 4; c++) {
       out.push(<rect key={`c${r}${c}`} x={c * 25} y={r * 25} width="25" height="25" fill="var(--card)" stroke="var(--grid-thin)" />);
       const v = G[r][c];
-      if (v === 'a') out.push(<circle key={`a${r}${c}`} cx={c * 25 + 12.5} cy={r * 25 + 12.5} r="6.5" fill="var(--text)" />);
-      if (v === 'b')
-        out.push(
-          <rect key={`b${r}${c}`} x={c * 25 + 6.5} y={r * 25 + 6.5} width="12" height="12" rx="2.5" fill="none" stroke="var(--accent)" strokeWidth="2.4" />,
-        );
+      if (v !== '.') out.push(symbolShape(+v, c * 25 + 12.5, r * 25 + 12.5, 12.5, symbolColor(+v), `s${r}${c}`));
     }
+  const badge = (x: number, y: number, same: boolean) => (
+    <g key={`b${x}${y}`}>
+      <circle cx={x} cy={y} r="5.2" fill="var(--card)" />
+      <path
+        d={same ? `M${x - 2.6} ${y - 1.3}h5.2M${x - 2.6} ${y + 1.3}h5.2` : `M${x - 2.1} ${y - 2.1}l4.2 4.2M${x + 2.1} ${y - 2.1}l-4.2 4.2`}
+        stroke="var(--clue)"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </g>
+  );
   return (
     <>
       {out}
-      <text x="50" y="41" fontSize="11" textAnchor="middle" fill="var(--text2)" fontWeight="600">
-        =
-      </text>
-      <text x="75" y="66" fontSize="11" textAnchor="middle" fill="var(--text2)">
-        ×
-      </text>
+      {badge(50, 37.5, true)}
+      {badge(62.5, 75, false)}
     </>
   );
 }

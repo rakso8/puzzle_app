@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modeStats, type ModeStats } from '../data/repo';
 import { isGiven, isHinted, valueAt } from '../game/logic';
-import { GAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type GameRecord, type StarsActive, type SudokuActive } from '../game/types';
+import { GAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type DuoActive, type GameRecord, type StarsActive, type SudokuActive } from '../game/types';
+import * as Duo from '../duo/logic';
+import { DuoBoard, DuoSymbol } from '../ui/DuoBoard';
 import { markAt, puzzleOf } from '../stars/logic';
 import { solutionCells } from '../stars/grid';
 import { StarsBoard, type CellLook } from '../ui/StarsBoard';
@@ -36,6 +38,7 @@ export function ResultScreen(props: Props) {
   if (props.record.result === 'won') return <WonScreen {...props} />;
   if (props.record.result === 'lost') return <LostScreen {...props} />;
   if (props.snapshot.game === 'stars') return <StarsGaveUpScreen {...props} snapshot={props.snapshot} />;
+  if (props.snapshot.game === 'duo') return <DuoGaveUpScreen {...props} snapshot={props.snapshot} />;
   return <GaveUpScreen {...props} snapshot={props.snapshot as SudokuActive} />;
 }
 
@@ -262,6 +265,71 @@ function StarsGaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Pro
               Wrong stars ({wrong.length})
             </span>
           )}
+        </div>
+        <StatsLink onClick={onStats} />
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="btn2 press" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Duo: the solution, with my symbols as they were, the cells I hadn't filled faded, and cells I'd got
+ * wrong showing the right symbol on a red tint (SPEC §14.12).
+ */
+function DuoGaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props & { snapshot: DuoActive }) {
+  const puzzle = Duo.puzzleOf(snapshot);
+  const { values, red, faded, hinted } = useMemo(() => {
+    const values = [...record.solution].map(Number);
+    const red = new Set<number>();
+    const faded = new Set<number>();
+    for (let i = 0; i < values.length; i++) {
+      if (Duo.isGiven(snapshot, i) || Duo.isHinted(snapshot, i)) continue;
+      const mine = Duo.valueAt(snapshot, i);
+      if (!mine) faded.add(i);
+      else if (mine !== values[i]) red.add(i);
+    }
+    return { values, red, faded, hinted: new Set(snapshot.hinted) };
+  }, [record, snapshot]);
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        <h1 className="win-h" style={{ marginTop: 22 }}>
+          Solution
+        </h1>
+        <div className="win-sub">
+          {titleOf(record)} · Gave up · {formatTime(record.durationMs)}
+        </div>
+        <div className="board-box reveal-board">
+          <DuoBoard puzzle={puzzle} values={values} redCells={red} faded={faded} hinted={hinted} label="Solution" />
+        </div>
+        <div className="legend">
+          {red.size > 0 && (
+            <span>
+              <i style={{ background: 'var(--lost-bg)' }} />
+              Your wrong symbols ({red.size}), corrected
+            </span>
+          )}
+          {faded.size > 0 && (
+            <span>
+              <span style={{ opacity: 0.3, display: 'inline-flex' }}>
+                <DuoSymbol v={1} size={12} />
+              </span>
+              Cells you hadn't filled ({faded.size})
+            </span>
+          )}
+          <span>
+            <i style={{ background: 'var(--given-bg)' }} />
+            Printed
+          </span>
         </div>
         <StatsLink onClick={onStats} />
         <div className="spacer" />

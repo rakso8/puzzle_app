@@ -13,7 +13,7 @@ export const GAME_IDS: GameId[] = ['sudoku', 'stars', 'duo'];
 export interface GameInfo {
   id: GameId;
   name: string;
-  /** Playable in this version (Duo arrives in Stage 7). */
+  /** Playable in this version. */
   built: boolean;
   /** Level names, index 1 = level 1. */
   levels: readonly string[];
@@ -22,7 +22,7 @@ export interface GameInfo {
 export const GAMES: Record<GameId, GameInfo> = {
   sudoku: { id: 'sudoku', name: 'Sudoku', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert', 'Master', 'Extreme'] },
   stars: { id: 'stars', name: 'Stars', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
-  duo: { id: 'duo', name: 'Duo', built: false, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
+  duo: { id: 'duo', name: 'Duo', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
 };
 
 /** Sudoku's level names (index 1 = Easy). */
@@ -104,7 +104,25 @@ export interface StarsActive extends ActiveBase {
   auto: number[];
 }
 
-export type ActiveGame = SudokuActive | StarsActive;
+/**
+ * Duo's game in progress (SPEC §5.4, §9). `givens` = the puzzle as played (n² characters: printed
+ * symbols and = / × clues, src/duo/grid.ts), `solution` = n² of '1' (●) / '2' (▲).
+ * History entries store per cell v = its value before the move.
+ */
+export interface DuoActive extends ActiveBase {
+  id: 'duo';
+  game: 'duo';
+  /** n² chars: '0' empty, '1' ●, '2' ▲. Includes printed and hinted symbols. */
+  values: string;
+  /**
+   * Standard mode: the cell changed last, not judged yet. Tapping cycles through both symbols, so a
+   * symbol is only judged (red + mistake, or locked when right) once I move on to another cell or
+   * button, or the board is full. Always null in Paper.
+   */
+  pending: number | null;
+}
+
+export type ActiveGame = SudokuActive | StarsActive | DuoActive;
 
 /** The level and mode last picked on a game's New game screen. */
 export interface LastChoice {

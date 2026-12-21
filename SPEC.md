@@ -217,17 +217,23 @@ Four levels, graded by the hardest technique needed:
 
 10×10 is the comfortable maximum for tapping on an iPhone.
 
-**Draft technique list** (final list fixed in Stage 7, lessons in Stage 8):
-- **Pairs** — two of the same side by side → the opposite symbol on both ends.
-- **Gaps** — same _ same → the opposite symbol in the middle.
-- **= and × clues** — follow a clue from a known cell.
-- **Counting** — a row/column that already has all of one symbol → the rest is the other symbol.
-- **Advanced counting** — a placement that would force three in a row (or break the balance) later is ruled out.
+**Techniques** (fixed when the grader was built in Stage 7, `src/duo/techniques.ts`; every technique gets a lesson in Stage 8). A level's puzzles need at least one technique from that level and nothing from a higher one; the solver always uses the easiest technique that makes progress:
+
+| Level | Techniques introduced |
+|---|---|
+| 1 Easy (6×6) | **Pairs** — two of the same side by side → the other symbol on both ends. **Gaps** — same _ same → the other symbol in the middle. **Clues** — an = or × next to a filled cell → the cell on its other side follows. **Counting** — a row or column that already has half of one symbol → the rest get the other. |
+| 2 Medium (6×6) | **Clue pairs** — a clue between two *empty* cells: an = pair next to a symbol (along the same line) must be the other symbol, or it would make three; and when counting a row or column, an × pair holds one of each and an = pair two of the same (only clue pairs that don't overlap another clue pair count). |
+| 3 Hard (8×8) | **Line check** (the draft's "advanced counting") — try a symbol in an empty cell: if the rest of that row or column could no longer be filled in following the rules and its clues, the cell gets the other symbol. |
+| 4 Expert (10×10) | **What if** — try a symbol in an empty cell and follow the Easy and Medium steps: if a rule breaks within **4 rounds** (one round = every easy step visible at that moment, all at once), the cell gets the other symbol. The solver picks the try that breaks fastest, so the chains stay short enough to follow in your head. |
+
+- The grader uses **only these techniques**. The generator makes a puzzle with a few clues and as few printed symbols as keep the solution unique, grades it, and if it is harder than wanted puts printed symbols back one at a time until it grades exactly at the level (otherwise it is thrown away).
+- Every bank puzzle grades at its level **in all 8 rotations/mirrors and with the symbols swapped**, so the reshuffled game is always the same level.
+- Typical puzzle: Easy ≈ 5 printed symbols and 4–9 clues on 6×6, Medium ≈ 3, Hard (8×8, 6–12 clues) ≈ 6, Expert (10×10, 8–16 clues) ≈ 9.
 
 ### 5.3 Puzzle bank
 
-- **1,500 puzzles per level**, generated and graded like the others, shipped in the app.
-- At game start a puzzle is **reshuffled**: rotated/mirrored and the two **symbols swapped** at random.
+- **1,500 puzzles per level**, generated and graded like the others, shipped in the app. Generator: `scripts/generate-duo.ts` (`npm run generate-duo`); checks: `npm run check-duo`. Easy and Medium (both 6×6) never share a puzzle. Bank format: §10.
+- At game start a puzzle is **reshuffled**: rotated/mirrored (8 ways) and the two **symbols swapped** at random.
 - **No repeats** per level until every base puzzle has been played.
 
 ### 5.4 Filling cells
@@ -241,7 +247,7 @@ Four levels, graded by the hardest technique needed:
 
 - **Paper** (default) and **Standard**, as in Sudoku (§3.3).
 - **Paper:** no feedback, except a placement that breaks a rule **against what's printed on the board** is marked — e.g. it makes three in a row with printed symbols, or contradicts an = / × clue next to a printed symbol (the printed symbol or clue lights up). **A broken clue always lights up, also between two of my own symbols**, because the clue itself is printed (decided at the Stage 7 mockups, option B). Three in a row made only of my own symbols, or a row with too many of one symbol, shows nothing. Full but wrong board → "Not solved yet" with Keep going / Give up.
-- **Standard:** a wrong symbol (compared with the solution) turns **red**, counts as a mistake; **3 mistakes → Lost**.
+- **Standard:** a wrong symbol (compared with the solution) turns **red**, counts as a mistake; **3 mistakes → Lost**. Because a tap cycles ● → ▲, a symbol is **judged when I move on** (tap another cell, move the ring with the keys, press Erase/Hint/Undo/pause or the menu) or when the board is full, not while I'm still tapping that cell; so tapping through ● on the way to ▲ is never a mistake (decided while building Stage 7). Keyboard **1** / **2** are judged at once. A right symbol locks once judged. Undoing a symbol that hasn't been judged yet counts nothing.
 - Everything else as §4.6.
 
 ---
@@ -396,8 +402,8 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | `mode` | `'paper' \| 'standard'` | |
 | `basePuzzleId` | string | which bank puzzle it came from (for no-repeats); **[Puzzles]** prefixed with the game, e.g. `"sudoku-4-123"`, `"stars-2-17"` |
 | `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo) |
-| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map, n² letters `a`–`j` row by row; the letter is also the region's tint (a = tint 1 … j = tint 10). Duo: given symbols + edge clues (encoding fixed in Stage 7) |
-| `solution` | string | Sudoku: 81 chars. Stars: n digits, the star's column in each row; Duo: full grid |
+| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map, n² letters `a`–`j` row by row; the letter is also the region's tint (a = tint 1 … j = tint 10). Duo (Stage 7): n² characters, one per cell, from `.abcdefghijklmnopqrstuvwxyz` with code = given·9 + right·3 + down (given 0 none / 1 ● / 2 ▲; right/down = the clue on the cell's right/bottom edge, 0 none / 1 = / 2 ×), so `.` is an empty cell with no clue |
+| `solution` | string | Sudoku: 81 chars. Stars: n digits, the star's column in each row; Duo: n² chars, `1` ● / `2` ▲ |
 | `result` | `'won' \| 'lost' \| 'gaveUp'` | |
 | `startedAt` | ISO date-time | |
 | `finishedAt` | ISO date-time | |
@@ -412,7 +418,7 @@ Indexes: `id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, u
 
 ### `activeGame` — the game in progress (device-only, **not** in backup)
 
-**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; **Stars** (Stage 6): `marks` n² chars `0` empty / `1` ✕ / `2` ★, `auto` = the cells whose ✕ came from Auto-✕, plus hinted, mistakes, hints and history, where each undo step stores per cell its mark and whether that ✕ was automatic; Duo: placed symbols). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
+**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; **Stars** (Stage 6): `marks` n² chars `0` empty / `1` ✕ / `2` ★, `auto` = the cells whose ✕ came from Auto-✕, plus hinted, mistakes, hints and history, where each undo step stores per cell its mark and whether that ✕ was automatic; **Duo** (Stage 7): `values` n² chars `0` empty / `1` ● / `2` ▲ (printed and hinted symbols included), `pending` = the cell changed last and not judged yet in Standard (null in Paper, §5.5), plus hinted, mistakes, hints and history (per cell its value before the move)). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
 
 ### `settings` (in backup)
 
@@ -432,6 +438,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 - **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/`, one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats are written here (Duo's in Stage 7).
 - **Stars** (Stage 6): `src/puzzles/stars/<level>.txt`, levels 1–4 (Easy 7×7 … Expert 10×10), 1,500 lines each. One puzzle per line: the **region map**, n² letters `a`–`j` row by row, in order of first appearance (cell 0 is always `a`). No solution in the file: the app works it out at game start. `basePuzzleId` = `"stars-<level>-<line number>"`. Generated by `scripts/generate-stars.ts` (append-only; no puzzle twice, also not as a rotation or mirror of another). `npm run check-stars` re-checks the engine and a sample of the bank. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
+- **Duo** (Stage 7): `src/puzzles/duo/<level>.txt`, levels 1–4 (Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10), 1,500 lines each. One puzzle per line in the `givens` encoding of §9 (n² characters: printed symbols and clues). No solution in the file: the app works it out at game start. `basePuzzleId` = `"duo-<level>-<line number>"`. Generated by `scripts/generate-duo.ts` (append-only; no puzzle twice, also not as a rotation, mirror or symbol swap of another). `npm run check-duo` re-checks the engine and a sample of the bank.
 - Sudoku: `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
 - Generated by `scripts/generate-puzzles.ts`, which also verifies uniqueness and grades each puzzle with the technique solver. The same solver/grader code is reused in the app for hints.
 - Each level's file is loaded only when needed and precached by the service worker for offline use.
@@ -722,6 +729,7 @@ From `design/stage7-mockups.html` (approved 2026-12-21: symbols **B**, Paper cla
 - **Play home:** Continue card, then **New game**: Easy 6×6 · Medium 6×6 · Hard 8×8 · Expert 10×10, each with its grid size and four level dots; Paper / Standard; "Start <level> game". No "What you need for this level" link until Stage 8.
 - **Start screen:** the Duo card becomes playable; its picture (a 4×4 corner with ● and ▲ and an = and a × badge) is redrawn with the chosen symbols.
 - **App icon:** Duo's tile shows a **paper ● and ▲ side by side** (replacing the placeholder circle of §14.10).
+- **Standard judging** (added while building): a symbol is judged when I move on, not while I'm still tapping its cell (§5.5).
 - **Learn:** an intro line, **Basics** with *The rules* (stepped through on a small board: two symbols, no three in a row, half and half, = and ×, one solution) and *How this app works* (plain text), then **Techniques** with the dashed "Lessons coming later" box.
 - **Settings:** no Duo group (Duo has no options of its own).
 - **Statistics:** Duo appears in the Overview (rows, weekly chart, legend) in `g3` grey once it has a finished game; its own page has four level tabs.

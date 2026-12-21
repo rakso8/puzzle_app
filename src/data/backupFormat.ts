@@ -6,6 +6,7 @@
 
 import { DEFAULT_SETTINGS, GAMES, GAME_IDS, type Difficulty, type GameId, type GameRecord, type LastChoice, type Settings } from '../game/types';
 import { isRegionMap } from '../stars/grid';
+import { isDuoPuzzle, isDuoSolution } from '../duo/grid';
 
 export const BACKUP_APP = 'puzzles';
 /** The newest backup format this version of the app writes and can read. */
@@ -33,14 +34,14 @@ const isMode = (x: unknown) => x === 'paper' || x === 'standard';
 /** A level that exists for this game (1–6 Sudoku, 1–4 Stars and Duo). */
 const isLevel = (game: GameId, x: unknown) => Number.isInteger(x) && (x as number) >= 1 && (x as number) < GAMES[game].levels.length;
 
-/** Grid size and puzzle strings that fit the game (SPEC §9). Duo's encoding is fixed in Stage 7. */
+/** Grid size and puzzle strings that fit the game (SPEC §9). */
 function fitsGame(game: GameId, size: unknown, givens: unknown, solution: unknown): boolean {
   if (game === 'sudoku') return size === 9 && isGrid(givens) && isGrid(solution);
   // Stars: the region map (n² letters a–j) and the star's column in each row (n digits).
   if (game === 'stars')
     return Number.isInteger(size) && isRegionMap(givens, size as number) && typeof solution === 'string' && new RegExp(`^[0-9]{${size}}$`).test(solution);
-  const [lo, hi] = [6, 10];
-  return Number.isInteger(size) && (size as number) >= lo && (size as number) <= hi && typeof givens === 'string' && typeof solution === 'string';
+  // Duo: printed symbols + clues (n² characters) and the full grid (n² of 1/2).
+  return Number.isInteger(size) && isDuoPuzzle(givens, size as number) && isDuoSolution(solution, size as number);
 }
 
 /** A checked copy of one game record (only the known fields), or null if anything is wrong. */

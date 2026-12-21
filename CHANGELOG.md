@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-21 — Stage 7: Duo
+
+- **Duo is playable** (SPEC §5): fill every cell with ● or ▲, never three of the same in a row, every row and column half and half, and the = / × clues on the cell edges true. Four levels: **Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10**, in Paper and Standard.
+- **Filling cells:** tap cycles empty → ● → ▲ → empty; printed symbols sit on a shaded cell and can't change. The last cell touched has a thin ring and **Erase** empties it. **Undo** steps back one move. **Hints** fill one correct symbol (keeps its colour, with the orange dot).
+- **Paper:** no feedback, except that a rule broken against the board lights up in red: three in a row with a printed symbol, and any broken = or × clue (also between two of my own symbols, option B). A full but wrong board says "Not solved yet".
+- **Standard:** a wrong symbol turns red and counts as a mistake, judged once you move on to another cell or button, so tapping through ● on the way to ▲ never counts. 3 mistakes and the game is lost; right symbols lock. Result screens as for the other games; **Gave up** shows the solution with your wrong symbols corrected on a red tint and unfilled cells faded.
+- **Puzzle bank:** 1,500 puzzles per level in `src/puzzles/duo/`, each with exactly one solution and graded by the hardest technique it needs (Pairs, Gaps, Clues, Counting · Clue pairs · Line check · What if; SPEC §5.2), the same level in every rotation, mirror and symbol swap. Made by the new `npm run generate-duo`. At game start each puzzle is rotated/mirrored and the symbols may swap. No repeats per level until the bank is used up. Precached for offline play.
+- **Duo Play home** (four levels with grid sizes and level dots, Paper/Standard), **Duo Learn** (The rules, stepped through on a board; How this app works; "Lessons coming later").
+- **Start screen and icon:** the Duo card is playable, and its picture and the Duo tile in the app icon now show the real ● and ▲ (icons regenerated).
+- **Statistics:** Duo games are recorded with `game: 'duo'` and appear in the Overview and on their own page (four level tabs), in grey.
+- **PC:** big board on the left, a clicking card, Undo · Erase · Hint and the keyboard line on the right. Keyboard: arrows move the ring, 1 ●, 2 ▲ (again to clear), Enter cycles, Backspace erase, Ctrl+Z undo, H hint, Space pause.
+- **Data:** no new tables or database version. Duo games and the Duo game in progress use the fields that have existed since Stage 5 (encodings in SPEC §9). Backup import now checks that Duo games have a valid puzzle and solution.
+- `npm run check-duo` checks the Duo rules and a sample of the bank.
+
 ## 2026-12-21 — Stage 7 mockups (Duo)
 
 - Added `design/stage7-mockups.html`: three options for Duo's two symbols (with the start-screen picture and app icon for each), the board with = and × clue badges and shaded printed symbols, tap cycling, ring + Erase, Paper's clash marking, Standard's red symbol, hints, "Not solved yet", the result screens, the Duo Play home and New game (Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10), the start screen with Duo playable, the Duo Learn tab (Basics + "Lessons coming later"), Duo in Statistics, and the PC layout with the keyboard.

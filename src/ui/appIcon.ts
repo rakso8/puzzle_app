@@ -1,6 +1,6 @@
 // The Puzzles app icon, direction C "the games" (SPEC §14.10): an ink square with four rounded
-// dark tiles — a paper 7 (Sudoku), a paper ★ (Stars), a paper placeholder circle (Duo, until
-// Stage 7 picks its symbol) and one orange tile. One drawing for the favicon, the home-screen
+// dark tiles — a paper 7 (Sudoku), a paper ★ (Stars), a paper ● and ▲ side by side (Duo, SPEC §14.12)
+// and one orange tile. One drawing for the favicon, the home-screen
 // icons (scripts/make-icons.ts) and the Install first screen, so they always match.
 // The 7 is drawn as a path, not text, so it looks the same everywhere (no font needed).
 
@@ -23,7 +23,8 @@ export function appIconSvg({ radius = 22.5, scale = 1, size }: { radius?: number
     `<rect x="52" y="18" width="30" height="30" rx="7" fill="${TILE}"/>` +
     `<path d="${STAR}" transform="translate(56 21.5) scale(.92)" fill="${PAPER}"/>` +
     `<rect x="18" y="52" width="30" height="30" rx="7" fill="${TILE}"/>` +
-    `<circle cx="33" cy="67" r="7.5" fill="${PAPER}"/>` +
+    `<circle cx="26.6" cy="67" r="4.62" fill="${PAPER}"/>` +
+    `<path d="M39.4 62.49L44.13 70.91L34.67 70.91Z" fill="${PAPER}" stroke="${PAPER}" stroke-width="1.43" stroke-linejoin="round"/>` +
     `<rect x="52" y="52" width="30" height="30" rx="7" fill="${ORANGE}"/>`;
   const body = scale === 1 ? tiles : `<g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${tiles}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"${wh}><rect width="100" height="100" rx="${radius}" fill="${INK}"/>${body}</svg>`;

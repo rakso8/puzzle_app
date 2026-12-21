@@ -1,9 +1,10 @@
 // A game's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (level and mode).
-// Sudoku and Stars share it; Stars shows each level's grid size and has no Learn link yet (Stage 8).
+// All three games share it; Stars and Duo show each level's grid size and have no Learn link yet (Stage 8).
 
 import { useState } from 'react';
 import { GAMES, MODE_NAMES, type ActiveGame, type Difficulty, type GameId, type LastChoice, type Mode } from '../game/types';
 import { STARS_SIZE } from '../puzzles/stars/bank';
+import { DUO_SIZE } from '../puzzles/duo/bank';
 import { Icon } from '../ui/Icon';
 import { BackBar, LevelDots, Segmented, Sheet, formatTime } from '../ui/common';
 
@@ -32,14 +33,15 @@ const MODE_NOTES: Record<GameId, Record<Mode, string>> = {
     standard: 'Standard: a star in a wrong cell turns red right away. Three mistakes and the game is lost.',
   },
   duo: {
-    paper: 'Paper: no help, just like on paper.',
-    standard: 'Standard: wrong symbols turn red right away. Three mistakes and the game is lost.',
+    paper: 'Paper: no help, just like on paper. Only rules broken against the printed symbols and clues are shown.',
+    standard: 'Standard: a wrong symbol turns red when you move on. Three mistakes and the game is lost.',
   },
 };
 
 /** "34 of 81 cells filled" / "3 of 8 stars placed". */
 function progress(a: ActiveGame): string {
   if (a.game === 'stars') return `${[...a.marks].filter((c) => c === '2').length} of ${a.size} stars placed`;
+  if (a.game === 'duo') return `${[...a.values].filter((c) => c !== '0').length} of ${a.size * a.size} cells filled`;
   return `${[...a.values].filter((c) => c !== '0').length} of 81 cells filled`;
 }
 
@@ -83,9 +85,9 @@ export function PlayHome({ game, active, difficulty, mode, onChoose, onContinue,
               onClick={() => onChoose({ difficulty: d })}
             >
               <span className="row-t">{NAMES[d]}</span>
-              {game === 'stars' && (
+              {game !== 'sudoku' && (
                 <span className="row-sz">
-                  {STARS_SIZE[d]}×{STARS_SIZE[d]}
+                  {(game === 'stars' ? STARS_SIZE : DUO_SIZE)[d]}×{(game === 'stars' ? STARS_SIZE : DUO_SIZE)[d]}
                 </span>
               )}
               <LevelDots level={d} of={levels.length} />
