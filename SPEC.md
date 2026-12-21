@@ -20,7 +20,7 @@
 ### Non-goals
 
 - No accounts, server, ads, push notifications, sound or vibration.
-- No daily challenge or smart "explaining" hints for now (possible later, see Stage 9). Play is unlimited from a puzzle bank.
+- No daily challenge for now (possible later, see Stage 10). Play is unlimited from a puzzle bank. (Hints that explain the next step come in Stage 9.)
 - No backup reminder banner (see §11).
 - No two-stars-per-region version of Stars (for now).
 
@@ -100,7 +100,7 @@ Picked on the **New game** screen together with the difficulty. The last choice 
 - **Highlighting:** the selected cell's row, column and box; plus all cells with the same number (setting, default on).
 - **Numbers-left count** on each number button; the button disappears when all nine of that number are on the board. (In Paper mode it counts every placed number, right or wrong, so it reveals nothing. In Standard mode red numbers don't count.)
 - Tapping the number a cell already has takes it out again.
-- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked. The hint works from the starting numbers plus my *correct* numbers (so my mistakes never steer it) and prefers the selected cell if it can be deduced. Hints fill empty cells; only in Standard mode, when no empty cell is left, a hint may fix a red cell. A hint can't be undone, and Undo never changes a hinted cell.
+- **Hints:** unlimited; each hint fills one correct cell (the one easiest to deduce), counted per game. Hinted cells look different and are locked. The hint works from the starting numbers plus my *correct* numbers (so my mistakes never steer it) and prefers the selected cell if it can be deduced. Hints fill empty cells; only in Standard mode, when no empty cell is left, a hint may fix a red cell. A hint can't be undone, and Undo never changes a hinted cell. **From Stage 9 hints explain the next step instead (§12 Stage 9).**
 - **Timer:** counts only while the game is visible and not paused. Shown as mm:ss (can be hidden in Settings; time is still recorded).
 - **Pause:** tapping the timer / pause button pauses and **hides the board** until I continue. Leaving the app pauses automatically.
 
@@ -183,7 +183,7 @@ Four levels, each graded by the **hardest technique** the solver needs (same app
 ### 4.6 Shared with Sudoku (Stars and Duo)
 
 - **Undo** and **Erase**.
-- **Hints:** unlimited, counted; a hint places one correct star (Stars) or one correct symbol (Duo), working from the printed clues plus my *correct* placements. In Paper mode hints only go into **empty** cells. Hinted cells look different and are locked.
+- **Hints:** unlimited, counted; a hint places one correct star (Stars) or one correct symbol (Duo), working from the printed clues plus my *correct* placements. In Paper mode hints only go into **empty** cells. Hinted cells look different and are locked. **From Stage 9 hints explain the next step instead (§12 Stage 9).**
 - **Timer** and **Pause** (hides the board), **Give up** (shows the solution with my wrong cells marked), lifecycle and results **Won / Lost / Gave up** exactly as §3.5; starting a new game mid-game = **Gave up** (with confirm).
 - **Win / Lost / Gave up screens** as §3.6 (best time, average, streak for that game + level + mode; "See statistics →").
 - **One game in progress per game type**, saved after every move.
@@ -480,7 +480,7 @@ The rest of this section was written for the Sudoku-only app and still applies:
 
 ## 12. Delivery stages
 
-Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until the Stage 5 rename). Stages 5–9 turn it into Puzzles. Every stage starts with mockups, then the build.
+Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until the Stage 5 rename). Stages 5–8 turn it into Puzzles, Stage 9 adds explaining hints to all three games, and Stage 10 collects later ideas. Every stage starts with mockups, then the build.
 
 ### Stage 1 — Play
 - Project setup (Vite, React, TS, Dexie, PWA, `.gitignore`, GitHub Actions → Pages, `CHANGELOG.md`).
@@ -529,8 +529,23 @@ Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until t
 ### Stage 8 — Lessons for Stars and Duo
 - Mockups first; then Learn per §7 for both games: technique pages with step-by-step example boards and 2 practice positions each, checked automatically against each game's solver; "What you need for this level →" links on their New game screens.
 
-### Stage 9 — Later ideas (not promised)
-- Smart hints that explain the technique ("only one spot for 7 in row 4"), linking to the matching Learn page — for all three games.
+### Stage 9 — Explaining hints (all three games)
+
+Decided 2026-12-21 (grilled after Stage 7; first raised for Stars, whose hint today just places a missing star). Today's hints (§3.4, §4.6) only give an answer; from Stage 9 a hint in **Sudoku, Stars and Duo** shows **how to get to the next step and why**, using the same technique solver that grades the puzzles and builds the lessons. Our own design (not a copy of LinkedIn's or any other app's hints). Mockups first, then the build.
+
+- **Two levels per hint:**
+  1. **Nudge** (the first tap on Hint): only *where to look*. The board lights up the rows, columns, boxes or regions that make the pattern, with one short line, e.g. "Look at the green region." Nothing is placed or ruled out yet.
+  2. **Show why** (a button on the nudge): the full explanation in plain words, e.g. "The green region only has free cells in row 4, so its star must be in row 4. That rules out the rest of row 4." The cells the step affects are marked (cells to rule out, or the cell that gets a star / number / symbol).
+- **Do it** (a button on the explanation): the app makes the move for you (puts the ✕ marks, places the star / number / symbol, or removes the Sudoku notes). Or close the hint and make the move yourself.
+- **The step shown** is the next step the technique solver finds from **my board as it is** (my correct stars / numbers / symbols and my ✕ marks or notes), always the easiest technique that makes progress. A step may only rule cells out; that is fine and often the point. The selected / ringed cell is preferred when a step can be found for it (as today).
+- **Mistakes first:** if my board has a mistake (a wrong star / number / symbol, a ✕ on a cell that needs a star, a Sudoku note that removed the right number), the hint says **"Something here is wrong"** and marks the wrong cell, so I can fix it before going on. In Paper mode this reveals a mistake, but only when I ask for a hint.
+- **Counting:** every tap on Hint counts as **one hint**, also if I only looked at the nudge. Opening "Show why" or "Do it" for the same hint doesn't count again. (So a perfect win still means no hint opened.)
+- **Look of "Do it" moves:** stars, numbers and symbols placed by "Do it" get today's **hinted look** (small orange dot) and are **locked** (can't be changed or undone). ✕ marks and removed notes from "Do it" look like my own. Moves I make myself after reading a hint are just my own.
+- **"Learn this technique →"** under the explanation opens that technique's Learn page (Sudoku since Stage 4, Stars and Duo from Stage 8); the game pauses until I come back.
+- The text and highlights are built from what the solver found, so they always match the board (same rule as the lesson walk-throughs, §7.4).
+- Layout, colours and where the hint card sits (under the board, in place of the controls, or as a sheet) are decided at the Stage 9 mockups.
+
+### Stage 10 — Later ideas (not promised)
 - Daily puzzle (for any of the games).
 - Two-stars-per-region Stars.
 - Anything else that comes up.

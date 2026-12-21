@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 — Spec: explaining hints become Stage 9
+
+- `SPEC.md` §12: **Stage 9 is now "Explaining hints" for Sudoku, Stars and Duo.** A hint first gives a nudge (where to look), then "Show why" explains the step in plain words and marks the cells it affects, and "Do it" makes the move for you. If the board has a mistake, the hint points it out first. Every hint opened counts as one; moves made by "Do it" get the hinted look and are locked; a "Learn this technique →" link opens the lesson.
+- Stage 8 (lessons for Stars and Duo) is unchanged. The other later ideas (daily puzzle, two-stars-per-region Stars) move to a new Stage 10.
+- Spec only; the app is unchanged.
+
 ## 2026-12-21 — Stage 7: Duo
 
 - **Duo is playable** (SPEC §5): fill every cell with ● or ▲, never three of the same in a row, every row and column half and half, and the = / × clues on the cell edges true. Four levels: **Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10**, in Paper and Standard.
