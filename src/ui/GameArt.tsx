@@ -99,7 +99,32 @@ function DuoArt() {
   );
 }
 
-const ART = { sudoku: SudokuArt, stars: StarsArt, duo: DuoArt };
+/** A 5×5 corner of a Mines field: an opened corner with coloured numbers, closed cells and one flag (SPEC §14.15). */
+function MinesArt() {
+  const N = [0, 0, 1, -1, -1, 0, 1, 2, -1, -1, 1, 2, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1];
+  const out = [];
+  for (let i = 0; i < 25; i++) {
+    const x = (i % 5) * 20,
+      y = Math.floor(i / 5) * 20;
+    out.push(<rect key={`c${i}`} x={x} y={y} width="20" height="20" fill={N[i] < 0 ? 'var(--m-closed)' : 'var(--card)'} stroke="var(--grid-thin)" strokeWidth=".6" />);
+    if (N[i] > 0)
+      out.push(
+        <text key={`t${i}`} x={x + 10} y={y + 14.5} fontSize="12" textAnchor="middle" fill={`var(--n${N[i]})`} fontWeight="600">
+          {N[i]}
+        </text>,
+      );
+  }
+  // the flag on the cell next to the 2s
+  out.push(
+    <g key="flag">
+      <path d="M47.4 44.4V55M45.2 55h6.2" stroke="var(--text)" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M47.4 44.4l7.6 3-7.6 3Z" fill="var(--accent)" stroke="var(--accent)" strokeWidth=".8" strokeLinejoin="round" />
+    </g>,
+  );
+  return <>{out}</>;
+}
+
+const ART = { sudoku: SudokuArt, stars: StarsArt, duo: DuoArt, mines: MinesArt };
 
 export function GameArt({ game, size = 100 }: { game: GameId; size?: number }) {
   const Art = ART[game];

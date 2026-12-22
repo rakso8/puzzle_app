@@ -14,7 +14,9 @@
     "icons": "tsx scripts/make-icons.ts",
     "generate-duo": "tsx scripts/generate-duo.ts",
     "check-duo": "tsx scripts/check-duo.ts",
-    "check-hints": "tsx scripts/check-hints.ts"
+    "check-hints": "tsx scripts/check-hints.ts",
+    "generate-mines": "tsx scripts/generate-mines.ts",
+    "check-mines": "tsx scripts/check-mines.ts"
   },
   "dependencies": {
     "chart.js": "^4.6.3",

@@ -1,12 +1,15 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveActiveGame, saveLastChoice, saveSettings } from './data/repo';
+import { clearActiveGame, finishActiveGame, loadActiveGame, loadActiveGames, loadSettings, saveActiveGame, saveLastChoice, saveSettings } from './data/repo';
 import { createGame, retryGame } from './game/newGame';
 import { createStarsGame, retryStarsGame } from './stars/newGame';
 import { createDuoGame, retryDuoGame } from './duo/newGame';
+import { createMinesGame } from './mines/newGame';
+import { started as minesStarted } from './mines/logic';
 import { GAMES, type ActiveGame, type Difficulty, type GameId, type GameRecord, type LastChoice, type Mode, type Settings } from './game/types';
 import { Game } from './screens/Game';
 import { StarsGame } from './screens/StarsGame';
 import { DuoGame } from './screens/DuoGame';
+import { MinesGame } from './screens/MinesGame';
 import { GamesHome } from './screens/GamesHome';
 import { PlayHome } from './screens/PlayHome';
 import { ResultScreen } from './screens/Results';
@@ -20,6 +23,7 @@ import { SPACE_TABS, TOP_TABS, TabBar, type SpaceTab, type TopTab } from './ui/c
 const LearnScreen = lazy(() => import('./screens/Learn'));
 const StarsLearnScreen = lazy(() => import('./screens/StarsLearn'));
 const DuoLearnScreen = lazy(() => import('./screens/DuoLearn'));
+const MinesLearnScreen = lazy(() => import('./screens/MinesLearn'));
 
 type Route = { name: 'tabs' } | { name: 'game'; game: GameId } | { name: 'result'; record: GameRecord; snapshot: ActiveGame };
 
@@ -119,10 +123,18 @@ export default function App() {
       setBusy(true);
       try {
         const current = await loadActiveGame(game);
-        if (current) await finishActiveGame(current, 'gaveUp');
+        // A Mines game before its first tap has no field: nothing to record.
+        if (current?.game === 'mines' && !minesStarted(current)) await clearActiveGame('mines');
+        else if (current) await finishActiveGame(current, 'gaveUp');
         void chooseLast(game, { difficulty, mode });
         await startGame(
-          game === 'stars' ? await createStarsGame(difficulty, mode) : game === 'duo' ? await createDuoGame(difficulty, mode) : await createGame(difficulty, mode),
+          game === 'stars'
+            ? await createStarsGame(difficulty, mode)
+            : game === 'duo'
+              ? await createDuoGame(difficulty, mode)
+              : game === 'mines'
+                ? await createMinesGame(difficulty, mode)
+                : await createGame(difficulty, mode),
         );
       } finally {
         setBusy(false);
@@ -176,6 +188,7 @@ export default function App() {
     if (g?.game === 'sudoku') return <Game key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
     if (g?.game === 'stars') return <StarsGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
     if (g?.game === 'duo') return <DuoGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} onLearn={onLearn} />;
+    if (g?.game === 'mines') return <MinesGame key={g.gameId} initial={g} settings={settings} onExit={onExit} onFinished={onFinished} />;
   }
 
   if (route.name === 'result') {
@@ -185,7 +198,10 @@ export default function App() {
         record={record}
         snapshot={route.snapshot}
         onNewGame={() => void startNew(record.game, record.difficulty, record.mode)}
-        onTryAgain={() => void startGame(record.game === 'stars' ? retryStarsGame(record) : record.game === 'duo' ? retryDuoGame(record) : retryGame(record))}
+        // Mines has no Try again (SPEC §14.15): its result screens don't offer it.
+        onTryAgain={() =>
+          record.game !== 'mines' && void startGame(record.game === 'stars' ? retryStarsGame(record) : record.game === 'duo' ? retryDuoGame(record) : retryGame(record))
+        }
         onHome={() => openSpace(record.game)}
         onStats={() => {
           setSpace(null);
@@ -230,6 +246,8 @@ export default function App() {
               <LearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
             ) : game === 'stars' ? (
               <StarsLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
+            ) : game === 'mines' ? (
+              <MinesLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} />
             ) : (
               <DuoLearnScreen route={learnRoute} onRoute={setLearnRoute} onExit={leaveSpace} fromGame={fromGame} />
             )}

@@ -7,6 +7,7 @@
 import { DEFAULT_SETTINGS, GAMES, GAME_IDS, type Difficulty, type GameId, type GameRecord, type LastChoice, type Settings } from '../game/types';
 import { isRegionMap } from '../stars/grid';
 import { isDuoPuzzle, isDuoSolution } from '../duo/grid';
+import { MINES_SIZES, isMineString } from '../mines/field';
 
 export const BACKUP_APP = 'puzzles';
 /** The newest backup format this version of the app writes and can read. */
@@ -31,15 +32,22 @@ const isCount = (x: unknown): x is number => typeof x === 'number' && Number.isF
 
 const isGameId = (x: unknown): x is GameId => GAME_IDS.includes(x as GameId);
 const isMode = (x: unknown) => x === 'paper' || x === 'standard';
-/** A level that exists for this game (1–6 Sudoku, 1–4 Stars and Duo). */
+/** A level that exists for this game (1–6 Sudoku, 1–4 Stars and Duo, sizes 1–3 Mines). */
 const isLevel = (game: GameId, x: unknown) => Number.isInteger(x) && (x as number) >= 1 && (x as number) < GAMES[game].levels.length;
 
 /** Grid size and puzzle strings that fit the game (SPEC §9). */
-function fitsGame(game: GameId, size: unknown, givens: unknown, solution: unknown): boolean {
+function fitsGame(game: GameId, difficulty: unknown, size: unknown, givens: unknown, solution: unknown): boolean {
   if (game === 'sudoku') return size === 9 && isGrid(givens) && isGrid(solution);
   // Stars: the region map (n² letters a–j) and the star's column in each row (n digits).
   if (game === 'stars')
     return Number.isInteger(size) && isRegionMap(givens, size as number) && typeof solution === 'string' && new RegExp(`^[0-9]{${size}}$`).test(solution);
+  // Mines: the field as played (w × h of 0/1, the size's number of mines) and the start cell, a safe cell.
+  if (game === 'mines') {
+    const sz = MINES_SIZES[difficulty as number];
+    if (!sz || size !== sz.w || !isMineString(givens, sz.w, sz.h, sz.mines) || typeof solution !== 'string' || !/^[0-9]+$/.test(solution)) return false;
+    const start = Number(solution);
+    return start < sz.w * sz.h && givens[start] === '0';
+  }
   // Duo: printed symbols + clues (n² characters) and the full grid (n² of 1/2).
   return Number.isInteger(size) && isDuoPuzzle(givens, size as number) && isDuoSolution(solution, size as number);
 }
@@ -55,7 +63,7 @@ function checkGame(g: unknown): GameRecord | null {
     isMode(g.mode) &&
     typeof g.basePuzzleId === 'string' &&
     g.basePuzzleId.startsWith(`${game}-`) &&
-    fitsGame(game, g.size, g.givens, g.solution) &&
+    fitsGame(game, g.difficulty, g.size, g.givens, g.solution) &&
     (g.result === 'won' || g.result === 'lost' || g.result === 'gaveUp') &&
     isDate(g.startedAt) &&
     isDate(g.finishedAt) &&
@@ -106,6 +114,8 @@ function checkSettings(s: unknown): Settings | null {
   if (!ok) return null;
   const last = { ...DEFAULT_SETTINGS.last };
   for (const id of GAME_IDS) {
+    // A backup from before a game existed has no choice for it: keep the default.
+    if (s.last[id] === undefined) continue;
     const c = checkLast(id, s.last[id]);
     if (!c) return null;
     last[id] = c;

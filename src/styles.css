@@ -2339,6 +2339,35 @@ html[data-theme='dark'] {
   --game-stars: var(--accent);
   --game-duo: var(--g3);
 }
+/* Mines (SPEC §14.15): closed cells, the line between two closed cells, the quiet number colours, its game colour */
+html[data-theme='light'] {
+  --m-closed: #e6e0d3;
+  --m-pressed: #d5cec0;
+  --m-line: #d5cec0;
+  --n1: #3f68a8;
+  --n2: #3e7f4c;
+  --n3: #b0472f;
+  --n4: #6e4a93;
+  --n5: #8a5527;
+  --n6: #2f7f7b;
+  --n7: #141311;
+  --n8: #857f73;
+  --game-mines: #f5b07a;
+}
+html[data-theme='dark'] {
+  --m-closed: #36332e;
+  --m-pressed: #45413b;
+  --m-line: #45413b;
+  --n1: #8fb0e8;
+  --n2: #8cc79a;
+  --n3: #f0907a;
+  --n4: #bfa0e4;
+  --n5: #d9a26e;
+  --n6: #7fcfc9;
+  --n7: #f2eee6;
+  --n8: #9c968a;
+  --game-mines: #a55f2c;
+}
 
 /* Games start screen (direction C: board pictures) */
 .gcards {
@@ -2912,4 +2941,185 @@ html[data-theme='dark'] {
   display: grid;
   place-items: center;
   flex: none;
+}
+
+/* ------------------------------------------------------------------ Mines (SPEC §5A, §14.15) */
+
+/* The board fills the space between the info row and the controls; it zooms and scrolls inside. */
+.mines-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 4px 12px;
+}
+.mbox {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mvp {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: var(--board-shadow);
+  background: var(--card);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  flex: none;
+  cursor: pointer;
+}
+.mcontent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.mboard-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mpress {
+  position: absolute;
+  background: var(--m-pressed);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+html[data-theme='dark'] .mpress {
+  mix-blend-mode: screen;
+  background: rgba(255, 255, 255, 0.1);
+}
+.mpress-ring {
+  position: absolute;
+  left: -40%;
+  top: -40%;
+  width: 180%;
+  height: 180%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  mix-blend-mode: normal;
+}
+.mpress-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  animation: mhold 0.4s linear 0.08s forwards;
+}
+@keyframes mhold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.mmap {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+.mmap svg {
+  display: block;
+  border-radius: 3px;
+}
+.mfit {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--card);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+}
+.mines-paused {
+  flex: 1;
+  position: relative;
+}
+.mines-game:not(.wide) .lower {
+  padding-bottom: 8px;
+}
+/* Undo · the Open | Flag pill · Hint */
+.mctrls {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 16px 0;
+}
+.mswitch {
+  display: flex;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--chip);
+  height: 52px;
+  width: 196px;
+  flex: none;
+}
+.mswitch button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text2);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+.mswitch button.on {
+  background: var(--text);
+  color: var(--bg);
+}
+.mswitch small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.wide .mctrls {
+  justify-content: space-between;
+  padding: 0;
+}
+.mines-pc-board {
+  position: relative;
+  flex: none;
+}
+.mines-pc-board .mvp {
+  width: 100% !important;
+  height: 100% !important;
+}
+.mines-large .wide-right {
+  width: 300px;
+}
+.mines-large .wide-body {
+  gap: 36px;
+  padding: 24px 36px;
+}
+.mines-lboard,
+.mines-end-board {
+  display: flex;
+  justify-content: center;
+}
+.mines-end-board {
+  margin: 18px 0 6px;
 }

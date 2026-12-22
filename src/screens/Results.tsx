@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { modeStats, type ModeStats } from '../data/repo';
 import { isGiven, isHinted, valueAt } from '../game/logic';
-import { GAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type DuoActive, type GameRecord, type StarsActive, type SudokuActive } from '../game/types';
+import { GAMES, MAX_MISTAKES, MODE_NAMES, type ActiveGame, type DuoActive, type GameRecord, type MinesActive, type StarsActive, type SudokuActive } from '../game/types';
+import { clearedPercent, fieldOf, sizeOf } from '../mines/logic';
+import { MinesBoard } from '../ui/MinesBoard';
 import * as Duo from '../duo/logic';
 import { DuoBoard, DuoSymbol } from '../ui/DuoBoard';
 import { markAt, puzzleOf } from '../stars/logic';
@@ -11,7 +13,7 @@ import { solutionCells } from '../stars/grid';
 import { StarsBoard, type CellLook } from '../ui/StarsBoard';
 import { Board, type CellView } from '../ui/Board';
 import { Icon } from '../ui/Icon';
-import { formatTime } from '../ui/common';
+import { formatTime, useWide } from '../ui/common';
 
 interface Props {
   record: GameRecord;
@@ -36,6 +38,7 @@ const titleOf = (r: GameRecord) => `${GAMES[r.game].levels[r.difficulty]} · ${M
 
 export function ResultScreen(props: Props) {
   if (props.record.result === 'won') return <WonScreen {...props} />;
+  if (props.snapshot.game === 'mines') return <MinesEndScreen {...props} snapshot={props.snapshot} />;
   if (props.record.result === 'lost') return <LostScreen {...props} />;
   if (props.snapshot.game === 'stars') return <StarsGaveUpScreen {...props} snapshot={props.snapshot} />;
   if (props.snapshot.game === 'duo') return <DuoGaveUpScreen {...props} snapshot={props.snapshot} />;
@@ -56,7 +59,7 @@ function WonScreen({ record, onNewGame, onHome, onStats }: Props) {
         <div className="win-ic" style={{ marginTop: 28 }}>
           <Icon name="check" size={32} stroke={2.4} />
         </div>
-        <h1 className="win-h">Solved</h1>
+        <h1 className="win-h">{record.game === 'mines' ? 'Cleared' : 'Solved'}</h1>
         <div className="win-sub">{titleOf(record)}</div>
         <div className="win-time">{formatTime(record.durationMs)}</div>
         {newBest && (
@@ -70,7 +73,7 @@ function WonScreen({ record, onNewGame, onHome, onStats }: Props) {
             <div className="prev">Previous best {formatTime(prev!)}</div>
           </>
         )}
-        {stats && prev === null && <div className="prev">Your first win at this level and mode.</div>}
+        {stats && prev === null && <div className="prev">Your first win at this {record.game === 'mines' ? 'size' : 'level'} and mode.</div>}
         {stats && prev !== null && !newBest && <div className="prev">Best time {formatTime(prev)}</div>}
         <div className="card stats">
           <div className="st">
@@ -330,6 +333,84 @@ function DuoGaveUpScreen({ record, snapshot, onNewGame, onHome, onStats }: Props
             <i style={{ background: 'var(--given-bg)' }} />
             Printed
           </span>
+        </div>
+        <StatsLink onClick={onStats} />
+        <div className="spacer" />
+        <div className="result-btns">
+          <button className="btn press" onClick={onNewGame}>
+            New game
+          </button>
+          <button className="btn2 press" onClick={onHome}>
+            Home
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Mines, lost or given up (SPEC §14.15): the whole field, with the mine that went off in red, the
+ * mines I hadn't found in grey and my wrong flags crossed out; how much I'd cleared. No Try again:
+ * once the mines are seen, the same field is no puzzle any more.
+ */
+function MinesEndScreen({ record, snapshot, onNewGame, onHome, onStats }: Props & { snapshot: MinesActive }) {
+  const wide = useWide();
+  const { w, h } = sizeOf(snapshot);
+  const upright = !wide && w > h;
+  const field = fieldOf(snapshot);
+  const { found, missed, wrong } = useMemo(() => {
+    let found = 0,
+      missed = 0,
+      wrong = 0;
+    for (let i = 0; i < w * h; i++) {
+      const ch = snapshot.cells[i];
+      if (field.mine[i]) {
+        if (ch === '2') found++;
+        else if (ch !== '3') missed++;
+      } else if (ch === '2') wrong++;
+    }
+    return { found, missed, wrong };
+  }, [snapshot, field, w, h]);
+  const lost = record.result === 'lost';
+  const width = Math.min(window.innerWidth - 40, upright ? 340 : wide ? (w > h ? 640 : 420) : 360);
+  return (
+    <div className="screen scroll result slide-up">
+      <div className="col">
+        {lost && (
+          <div className="win-ic lost" style={{ marginTop: 22 }}>
+            <Icon name="x" size={30} stroke={2.4} />
+          </div>
+        )}
+        <h1 className="win-h" style={lost ? undefined : { marginTop: 22 }}>
+          {lost ? 'Game over' : 'Field'}
+        </h1>
+        <div className="win-sub">
+          {titleOf(record)} · {lost ? formatTime(record.durationMs) : `Gave up · ${formatTime(record.durationMs)}`}
+        </div>
+        {lost && (
+          <p className="lost-msg">
+            {record.mode === 'paper' ? 'You opened a mine.' : `${MAX_MISTAKES} mistakes, so this game is lost.`} Cleared {clearedPercent(snapshot)}% of the field.
+          </p>
+        )}
+        {!lost && <div className="prev">Cleared {clearedPercent(snapshot)}% of the field.</div>}
+        <div className="mines-end-board">
+          <MinesBoard w={w} h={h} cells={snapshot.cells} field={field} hinted={snapshot.hinted} reveal upright={upright} width={width} label="The field" />
+        </div>
+        <div className="legend">
+          {found > 0 && <span>Mines you flagged ({found})</span>}
+          {missed > 0 && (
+            <span>
+              <i style={{ background: 'var(--text2)', borderRadius: 99 }} />
+              Mines not found ({missed})
+            </span>
+          )}
+          {wrong > 0 && (
+            <span>
+              <i style={{ background: 'var(--lost-bg)' }} />
+              Wrong flags ({wrong})
+            </span>
+          )}
         </div>
         <StatsLink onClick={onStats} />
         <div className="spacer" />

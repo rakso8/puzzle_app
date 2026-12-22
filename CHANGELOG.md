@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-22 — Stage 10: Mines
+
+- **A fourth game, Mines** (SPEC §5A, §14.15): a Minesweeper-style game in our own look that **never needs a guess**. No levels, three sizes: **Small** 9×9 with 10 mines, **Medium** 16×16 with 40, **Large** 30×16 with 99. Paper (opening a mine ends the game) and Standard (an opened mine or a wrong flag is a mistake; three lose the game).
+- **Tap any cell to start:** the board starts all closed; the first tap picks an unplayed field from the bank (turned or mirrored) where that cell opens an area, and from there the whole field can be solved by logic. The timer starts with that tap.
+- **Playing:** the **Open | Flag** switch under the board (with the mines left on the Flag side); **holding** a cell ≈0.4 s does the other action (a thin orange ring fills); a tap acts when the finger lifts; tapping a number whose flags are complete opens the rest. Undo takes back flags.
+- **Phone:** Medium and Large zoom with a pinch and scroll with a drag; while the field is bigger than the screen a small map shows where you are, and a round button zooms back out. **Large stands upright** (16 × 30). **PC:** a click does what the switch says, a right-click does the other; arrow keys move a ring, Enter / O open, F flag, Ctrl+Z undo, H hint, Space pause. Large is 30 wide on the PC.
+- **Explaining hints** from day one: Count is full, All must be mines, Overlap, Mines left and What if, with the board's spotlight; a wrong flag is pointed out first. Do it opens the safe cells or puts locked flags with the hint dot.
+- **Results:** a win says "Cleared"; a lost or given-up game shows the whole field (the mine that went off in red, mines not found in grey, wrong flags crossed out) and how much was cleared. No "Try again" in Mines.
+- **Everywhere else:** a fourth card on the start screen, Mines in Statistics (soft orange in the Overview, its own page with Small · Medium · Large tabs), in Delete games and in backups (older backups still import). Learn: The rules (stepped on a small field) and How this app works; technique lessons come in Stage 11. The orange tile of the app icon now has a paper flag.
+- **Bank:** 1,500 fields per size in `src/puzzles/mines/` (254 KB), made by `npm run generate-mines`; `npm run check-mines` checks every field from every good start and plays sample games to the end by hints.
+- **Data:** Mines games are stored like the other games (`game: 'mines'`, `difficulty` = the size). No database change; backups from this version can hold Mines games, which an older version of the app can't read.
+
 ## 2026-12-22 — Stage 10 mockups (Mines)
 
 - Added `design/stage10-mockups.html`: Mines in design D, light and dark: every cell state, the first tap, long-press and the chord, zoom with a small map on Medium, Large upright, Paper loss and Standard mistakes, result screens, Play home and New game with sizes, the start screen with four cards, Learn basics, Settings and Delete games, Statistics, an explaining hint and the PC layout with mouse and keys. The boards are real fields from a small prototype generator, solved by logic from the first tap.

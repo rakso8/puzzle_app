@@ -3,19 +3,19 @@
 export type Mode = 'paper' | 'standard';
 export type Result = 'won' | 'lost' | 'gaveUp';
 export type ThemePref = 'system' | 'light' | 'dark';
-/** A level: 1–6 for Sudoku, 1–4 for Stars and Duo. */
+/** A level: 1–6 for Sudoku, 1–4 for Stars and Duo; for Mines the size, 1–3 (SPEC §5A.2). */
 export type Difficulty = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** The three games in Puzzles (SPEC §1). */
-export type GameId = 'sudoku' | 'stars' | 'duo';
-export const GAME_IDS: GameId[] = ['sudoku', 'stars', 'duo'];
+/** The games in Puzzles (SPEC §1). */
+export type GameId = 'sudoku' | 'stars' | 'duo' | 'mines';
+export const GAME_IDS: GameId[] = ['sudoku', 'stars', 'duo', 'mines'];
 
 export interface GameInfo {
   id: GameId;
   name: string;
   /** Playable in this version. */
   built: boolean;
-  /** Level names, index 1 = level 1. */
+  /** Level names, index 1 = level 1 (Mines: its sizes). */
   levels: readonly string[];
 }
 
@@ -23,6 +23,7 @@ export const GAMES: Record<GameId, GameInfo> = {
   sudoku: { id: 'sudoku', name: 'Sudoku', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert', 'Master', 'Extreme'] },
   stars: { id: 'stars', name: 'Stars', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
   duo: { id: 'duo', name: 'Duo', built: true, levels: ['', 'Easy', 'Medium', 'Hard', 'Expert'] },
+  mines: { id: 'mines', name: 'Mines', built: true, levels: ['', 'Small', 'Medium', 'Large'] },
 };
 
 /** Sudoku's level names (index 1 = Easy). */
@@ -39,7 +40,7 @@ export interface GameRecord {
   mode: Mode;
   /** The bank puzzle it came from, prefixed with the game: "sudoku-4-123". */
   basePuzzleId: string;
-  /** Grid size: 9 for Sudoku; 7–10 Stars; 6–10 Duo. */
+  /** Grid size: 9 for Sudoku; 7–10 Stars; 6–10 Duo; Mines: the width (9, 16, 30). */
   size: number;
   givens: string;
   solution: string;
@@ -122,7 +123,20 @@ export interface DuoActive extends ActiveBase {
   pending: number | null;
 }
 
-export type ActiveGame = SudokuActive | StarsActive | DuoActive;
+/**
+ * Mines' game in progress (SPEC §5A, §9). Before the first tap there is no field yet: `givens` and
+ * `solution` are '' (and `basePuzzleId` too). After it, `givens` = the field as played (w × h of
+ * '0' / '1' = mine, row by row, Large 30 wide) and `solution` = the start cell, as a number.
+ * History entries (flags only) store per cell v = its state before the move.
+ */
+export interface MinesActive extends ActiveBase {
+  id: 'mines';
+  game: 'mines';
+  /** w × h chars: '0' closed, '1' open, '2' flag, '3' an opened mine (shown; counts as found). */
+  cells: string;
+}
+
+export type ActiveGame = SudokuActive | StarsActive | DuoActive | MinesActive;
 
 /** The level and mode last picked on a game's New game screen. */
 export interface LastChoice {
@@ -157,6 +171,7 @@ export const DEFAULT_SETTINGS: Settings = {
     sudoku: { difficulty: 1, mode: 'paper' },
     stars: { difficulty: 1, mode: 'paper' },
     duo: { difficulty: 1, mode: 'paper' },
+    mines: { difficulty: 1, mode: 'paper' },
   },
   updatedAt: new Date(0).toISOString(),
 };

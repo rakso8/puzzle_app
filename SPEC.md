@@ -299,15 +299,15 @@ Decided 2026-12-22: **a bank, and my first tap can be anywhere.**
 
 ### 5A.6 Techniques, hints and Learn
 
-- A **technique solver** for Mines, used to check that a field (from each good start cell) needs no guess, for the hints and for the lessons. **Draft techniques** (final list fixed when the solver is built in Stage 10):
-  - **Count is full** — a number that already touches that many flagged mines: its other closed neighbours are safe.
-  - **All must be mines** — a number whose closed neighbours exactly match the mines it still needs: they are all mines.
-  - **Overlap (1-2 patterns)** — one number's closed neighbours lie inside another's, so the difference is safe or all mines.
-  - **Mines left** — near the end, the mine counter decides the last cells.
-  - **What if** — a cell is safe if a mine there would make some number impossible.
+- A **technique solver** for Mines (`src/mines/solver.ts`), used to check that a field (from each good start cell) needs no guess, for the hints and for the lessons. **Final list** (Stage 10), easiest first:
+  - **Count is full** — a number that already touches that many found mines (flags, or mines opened in Standard): its other closed neighbours are safe.
+  - **All must be mines** — a number with exactly as many closed neighbours left as mines it still needs: they are all mines.
+  - **Overlap** — two numbers (at most 2 cells apart) share closed cells. If B still needs as many more mines than A as B has cells A doesn't touch, those cells are all mines and A's own other cells are safe. This covers the 1-1 case (one number's closed cells all lie inside another's) and the 1-2 pattern.
+  - **Mines left** — the mines still to find decide closed cells: none left (all safe), as many as closed cells (all mines), or numbers that don't share closed cells and need exactly the mines left between them (every other closed cell is safe).
+  - **What if** — supposing a closed cell next to a number is a mine (or safe) leads, by the first three techniques, to a number with too many mines or too few cells left (or to a mine count that can't be right); so it's the other way round. Only one supposition at a time.
   The solver is not used to grade levels (there are none), only to guarantee "no guessing" and to explain.
 - **Hints:** the **explaining hints** of Stage 9 from day one (nudge → Show why → Do it; mistakes first; every hint opened counts). "Do it" opens a safe cell or puts a flag; a flag placed by "Do it" gets the hinted look and is locked.
-- **Learn:** Basics (rules, how Mines works in the app) in Stage 10; technique lessons in Stage 11. Techniques are listed in order from easiest, not by level.
+- **Learn:** Basics (rules, how Mines works in the app) in Stage 10; technique lessons in Stage 11. Techniques are listed in order from easiest, not by level. Until then the Mines hint card has no "Learn this technique →" and no level dots.
 
 ### 5A.7 Shared with the other games
 
@@ -468,9 +468,9 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | `difficulty` | 1–6 (Sudoku) / 1–4 (Stars, Duo) / 1–3 = size (Mines: Small, Medium, Large) | |
 | `mode` | `'paper' \| 'standard'` | |
 | `basePuzzleId` | string | which bank puzzle it came from (for no-repeats); **[Puzzles]** prefixed with the game, e.g. `"sudoku-4-123"`, `"stars-2-17"` |
-| `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo) |
-| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map, n² letters `a`–`j` row by row; the letter is also the region's tint (a = tint 1 … j = tint 10). Duo (Stage 7): n² characters, one per cell, from `.abcdefghijklmnopqrstuvwxyz` with code = given·9 + right·3 + down (given 0 none / 1 ● / 2 ▲; right/down = the clue on the cell's right/bottom edge, 0 none / 1 = / 2 ×), so `.` is an empty cell with no clue |
-| `solution` | string | Sudoku: 81 chars. Stars: n digits, the star's column in each row; Duo: n² chars, `1` ● / `2` ▲ |
+| `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo; Mines: the width, 9 / 16 / 30) |
+| `givens` | string | the shuffled puzzle as played. Sudoku: 81 chars, `0` = empty. **[Puzzles]** Stars: the region map, n² letters `a`–`j` row by row; the letter is also the region's tint (a = tint 1 … j = tint 10). Duo (Stage 7): n² characters, one per cell, from `.abcdefghijklmnopqrstuvwxyz` with code = given·9 + right·3 + down (given 0 none / 1 ● / 2 ▲; right/down = the clue on the cell's right/bottom edge, 0 none / 1 = / 2 ×), so `.` is an empty cell with no clue. Mines (Stage 10): the field as played, w × h of `0` / `1` (= mine) row by row, Large 30 wide (also when it was drawn upright) |
+| `solution` | string | Sudoku: 81 chars. Stars: n digits, the star's column in each row; Duo: n² chars, `1` ● / `2` ▲; Mines: the start cell (the first tap), as a number |
 | `result` | `'won' \| 'lost' \| 'gaveUp'` | |
 | `startedAt` | ISO date-time | |
 | `finishedAt` | ISO date-time | |
@@ -485,11 +485,11 @@ Indexes: `id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, u
 
 ### `activeGame` — the game in progress (device-only, **not** in backup)
 
-**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo'` (so each game keeps its own game in progress). Same fields for every game, with game-specific state (Sudoku below; **Stars** (Stage 6): `marks` n² chars `0` empty / `1` ✕ / `2` ★, `auto` = the cells whose ✕ came from Auto-✕, plus hinted, mistakes, hints and history, where each undo step stores per cell its mark and whether that ✕ was automatic; **Duo** (Stage 7): `values` n² chars `0` empty / `1` ● / `2` ▲ (printed and hinted symbols included), `pending` = the cell changed last and not judged yet in Standard (null in Paper, §5.5), plus hinted, mistakes, hints and history (per cell its value before the move)). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
+**[Puzzles]** **One record per game**, `id = 'sudoku' | 'stars' | 'duo' | 'mines'` (so each game keeps its own game in progress). **Mines** (Stage 10): `cells` w × h chars `0` closed / `1` open / `2` flag / `3` an opened mine, plus hinted (flags placed by a hint), mistakes, hints and history (flags only; per cell its state before the move). Before the first tap there is no field yet: `givens`, `solution` and `basePuzzleId` are empty; such a game is never recorded (starting another or giving up just drops it). Same fields for every game, with game-specific state (Sudoku below; **Stars** (Stage 6): `marks` n² chars `0` empty / `1` ✕ / `2` ★, `auto` = the cells whose ✕ came from Auto-✕, plus hinted, mistakes, hints and history, where each undo step stores per cell its mark and whether that ✕ was automatic; **Duo** (Stage 7): `values` n² chars `0` empty / `1` ● / `2` ▲ (printed and hinted symbols included), `pending` = the cell changed last and not judged yet in Standard (null in Paper, §5.5), plus hinted, mistakes, hints and history (per cell its value before the move)). Sudoku record: gameId (the id it will get in `games`), difficulty, mode, basePuzzleId, givens, solution, current values (81), notes (81 small sets), hinted cells, mistakes, hints, elapsedMs, startedAt, undo history, retryOf, updatedAt. Written after every move (and every few seconds while the timer runs).
 
 ### `settings` (in backup)
 
-Single record `id = 'settings'`: theme, showTimer, **Sudoku:** highlightSameNumbers, autoRemoveNotes; **[Puzzles] Stars:** autoX; **last choices per game:** lastDifficulty and lastMode for each of sudoku / stars / duo; updatedAt.
+Single record `id = 'settings'`: theme, showTimer, **Sudoku:** highlightSameNumbers, autoRemoveNotes; **[Puzzles] Stars:** autoX; **last choices per game:** lastDifficulty and lastMode for each of sudoku / stars / duo / mines; updatedAt. (A backup from before a game existed has no choice for it; import keeps the default.)
 
 ### `meta` — device-only
 
@@ -506,6 +506,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 - **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/` (and `src/puzzles/mines/` from Stage 10, one file per size, each field with its good start cells), one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats are written here (Duo's in Stage 7).
 - **Stars** (Stage 6): `src/puzzles/stars/<level>.txt`, levels 1–4 (Easy 7×7 … Expert 10×10), 1,500 lines each. One puzzle per line: the **region map**, n² letters `a`–`j` row by row, in order of first appearance (cell 0 is always `a`). No solution in the file: the app works it out at game start. `basePuzzleId` = `"stars-<level>-<line number>"`. Generated by `scripts/generate-stars.ts` (append-only; no puzzle twice, also not as a rotation or mirror of another). `npm run check-stars` re-checks the engine and a sample of the bank. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
 - **Duo** (Stage 7): `src/puzzles/duo/<level>.txt`, levels 1–4 (Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10), 1,500 lines each. One puzzle per line in the `givens` encoding of §9 (n² characters: printed symbols and clues). No solution in the file: the app works it out at game start. `basePuzzleId` = `"duo-<level>-<line number>"`. Generated by `scripts/generate-duo.ts` (append-only; no puzzle twice, also not as a rotation, mirror or symbol swap of another). `npm run check-duo` re-checks the engine and a sample of the bank.
+- **Mines** (Stage 10): `src/puzzles/mines/<size>.txt`, sizes 1–3 (Small 9×9 / 10, Medium 16×16 / 40, Large 30×16 / 99), 1,500 lines each. One field per line: `<mines> <starts>`. `<mines>` = the mine map, 6 cells per character in base64url (`A–Z a–z 0–9 - _`, the first cell is the highest bit), row by row; `<starts>` = one cell per good start area, 2 base-36 characters each (`00`–`zz`): every cell of the 0-area that cell lies in is a good start. `basePuzzleId` = `"mines-<size>-<line number>"`. Generated by `scripts/generate-mines.ts` (append-only; no field twice, also not turned or mirrored): random mines, then every 0-area that doesn't open more than half the safe cells at once is tried as a start with the technique solver; a field is kept if at least one area clears it with no guess. In the first bank every cell of every size is a good start in hundreds of fields (Small ≥ 664, Medium ≥ 2,064, Large ≥ 398, counting turns and mirrors). `npm run check-mines` re-checks every line and plays sample games to the end by hints.
 - Sudoku: `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
 - Generated by `scripts/generate-puzzles.ts`, which also verifies uniqueness and grades each puzzle with the technique solver. The same solver/grader code is reused in the app for hints.
 - Each level's file is loaded only when needed and precached by the service worker for offline use.
@@ -623,6 +624,7 @@ Decided 2026-12-21 (grilled after Stage 7; first raised for Stars, whose hint to
 - **Explaining hints** from day one (Stage 9 system).
 - Learn tab: rules (Basics) + "Lessons coming later".
 - A data-layer change (a fourth game in games, active game and backups): **ask for a fresh iPhone backup before pushing** (§13).
+- **Built 2026-12-22:** `src/mines/` (field and bank line format, solver, rules, new game), `src/puzzles/mines/` (1,500 fields per size, 254 KB in all), `src/screens/MinesGame.tsx`, `src/ui/MinesBoard.tsx` (zoom, scroll, hold), `src/hints/mines.ts` (explaining hints; `buildMinesSteps` is meant for the Stage 11 lessons too), `src/screens/MinesLearn.tsx`; Results, Statistics, Play home, the start screen, backups and the app icon know Mines. `npm run check-mines` passes (every field from every good start, and games played to the end by hints). The first tap picks a field among the least-played ones that, turned or mirrored, has a good start exactly there.
 - Mockups approved 2026-12-22 (§14.15): cells **B · shaded grid**, numbers in **B's quiet colours at A's weight**, switch **A · Open | Flag pill**, Mines' colour **A · soft orange**, Settings **A · no Mines group**.
 
 ### Stage 11 — Lessons for Mines

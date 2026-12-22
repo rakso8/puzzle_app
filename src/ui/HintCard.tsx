@@ -19,7 +19,8 @@ export interface HintActions {
   onStep: (k: number) => void;
   onDo: () => void;
   onClear: () => void;
-  onLearn: () => void;
+  /** Learn this technique → (left out where a game has no lessons yet: Mines until Stage 11). */
+  onLearn?: () => void;
 }
 
 /** The step Show why opens on: the one after the nudge (the last, for a two-step walk-through). */
@@ -82,7 +83,7 @@ export function HintCard({ view, ...a }: { view: HintView } & HintActions) {
           <Icon name="bulb" size={14} stroke={2} />
         </span>
         <span className="hc-t">{view.name}</span>
-        <LevelDots level={view.level} of={view.levels} />
+        {view.levels > 0 && <LevelDots level={view.level} of={view.levels} />}
         <span className="hc-n">
           {k + 1} of {n}
         </span>
@@ -90,10 +91,12 @@ export function HintCard({ view, ...a }: { view: HintView } & HintActions) {
       <div className="hc-tx">
         <Rich text={texts[k]} />
       </div>
-      <button className="hc-learn" onClick={a.onLearn}>
-        Learn this technique
-        <Icon name="chevR" size={14} stroke={2.4} />
-      </button>
+      {a.onLearn && (
+        <button className="hc-learn" onClick={a.onLearn}>
+          Learn this technique
+          <Icon name="chevR" size={14} stroke={2.4} />
+        </button>
+      )}
       <div className="hc-b">
         <button className="hc-r press" disabled={k === 0} {...press(() => k > 0 && a.onStep(k - 1))} aria-label="Back">
           <Icon name="chev" size={18} stroke={2.4} />
@@ -128,7 +131,7 @@ export function hintKey(e: KeyboardEvent, view: HintView, a: HintActions): boole
   if (view.stage === 'why') {
     if (key === 'ArrowLeft') return use(e, () => view.k > 0 && a.onStep(view.k - 1));
     if (key === 'ArrowRight') return use(e, () => view.k < view.texts.length - 1 && a.onStep(view.k + 1));
-    if (key.toLowerCase() === 'l') return use(e, a.onLearn);
+    if (key.toLowerCase() === 'l' && a.onLearn) return use(e, a.onLearn);
   }
   return false;
 }

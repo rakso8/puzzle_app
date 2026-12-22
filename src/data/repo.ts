@@ -38,7 +38,7 @@ class PuzzlesDB extends Dexie {
     // Version 1 — the full layout for three games from SPEC §9.
     this.version(1).stores({
       games: 'id, game, [game+difficulty], mode, result, finishedAt, basePuzzleId, updatedAt',
-      activeGame: 'id', // one record per game: 'sudoku' | 'stars' | 'duo'
+      activeGame: 'id', // one record per game: 'sudoku' | 'stars' | 'duo' | 'mines'
       settings: 'id',
       meta: 'key',
     });
@@ -112,6 +112,11 @@ export async function loadActiveGames(): Promise<Partial<Record<GameId, ActiveGa
 
 export async function saveActiveGame(game: ActiveGame): Promise<void> {
   await db.activeGame.put({ ...game, id: game.game, updatedAt: now() } as ActiveGame);
+}
+
+/** Drops a game in progress without recording it (a Mines game left before its first tap has nothing to record). */
+export async function clearActiveGame(game: GameId): Promise<void> {
+  await db.activeGame.delete(game);
 }
 
 /** Ends a game in progress: records it in `games` and clears that game's `activeGame`, in one transaction. */

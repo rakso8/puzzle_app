@@ -326,7 +326,7 @@ function GameStats({ game, games: allGames, lastDifficulty, onPlay }: { game: Ga
         {wins.length === 0 ? (
           <div className="ch-empty">
             <b>No wins yet</b>
-            Your solve time shows up here after your first win at this level{mode === 'all' ? '' : ' and mode'}.
+            Your solve time shows up here after your first win at this {game === 'mines' ? 'size' : 'level'}{mode === 'all' ? '' : ' and mode'}.
           </div>
         ) : (
           <>

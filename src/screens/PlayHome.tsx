@@ -1,10 +1,13 @@
 // A game's Play home (SPEC §8.2): "‹ Puzzles", Continue card + New game (level and mode).
-// All three games share it; Stars and Duo show each level's grid size. Every game has the Learn link (Stars and Duo since Stage 8).
+// Every game shares it; Stars and Duo show each level's grid size. Mines has sizes instead of levels
+// (grid and mines, no dots, no "What you need" link: SPEC §5A.2). The other games have the Learn link.
 
 import { useState } from 'react';
 import { GAMES, MODE_NAMES, type ActiveGame, type Difficulty, type GameId, type LastChoice, type Mode } from '../game/types';
 import { STARS_SIZE } from '../puzzles/stars/bank';
 import { DUO_SIZE } from '../puzzles/duo/bank';
+import { MINES_SIZES } from '../mines/field';
+import { clearedPercent, started } from '../mines/logic';
 import { Icon } from '../ui/Icon';
 import { BackBar, LevelDots, Segmented, Sheet, formatTime } from '../ui/common';
 
@@ -36,11 +39,16 @@ const MODE_NOTES: Record<GameId, Record<Mode, string>> = {
     paper: 'Paper: no help, just like on paper. Only rules broken against the printed symbols and clues are shown.',
     standard: 'Standard: a wrong symbol turns red when you move on. Three mistakes and the game is lost.',
   },
+  mines: {
+    paper: 'Paper: opening a mine ends the game at once, like the classic game. Flags are never checked.',
+    standard: 'Standard: opening a mine or a wrong flag counts as a mistake, and you play on. Three mistakes and the game is lost.',
+  },
 };
 
 /** "34 of 81 cells filled" / "3 of 8 stars placed". */
 function progress(a: ActiveGame): string {
   if (a.game === 'stars') return `${[...a.marks].filter((c) => c === '2').length} of ${a.size} stars placed`;
+  if (a.game === 'mines') return started(a) ? `${clearedPercent(a)}% cleared` : 'Not started yet';
   if (a.game === 'duo') return `${[...a.values].filter((c) => c !== '0').length} of ${a.size * a.size} cells filled`;
   return `${[...a.values].filter((c) => c !== '0').length} of 81 cells filled`;
 }
@@ -51,7 +59,8 @@ export function PlayHome({ game, active, difficulty, mode, onChoose, onContinue,
   const NAMES = info.levels;
   const levels = Array.from({ length: NAMES.length - 1 }, (_, k) => (k + 1) as Difficulty);
 
-  const start = () => (active ? setConfirm(true) : onStart(difficulty, mode));
+  // A Mines game not started yet (no first tap) has nothing to give up: it just goes.
+  const start = () => (active && !(active.game === 'mines' && !started(active)) ? setConfirm(true) : onStart(difficulty, mode));
 
   return (
     <div className="screen scroll tabbed">
@@ -75,7 +84,7 @@ export function PlayHome({ game, active, difficulty, mode, onChoose, onContinue,
           </button>
         )}
         <h2 className="sec-h">New game</h2>
-        <div className="dlist" role="radiogroup" aria-label="Difficulty">
+        <div className="dlist" role="radiogroup" aria-label={game === 'mines' ? 'Size' : 'Difficulty'}>
           {levels.map((d) => (
             <button
               key={d}
@@ -85,17 +94,22 @@ export function PlayHome({ game, active, difficulty, mode, onChoose, onContinue,
               onClick={() => onChoose({ difficulty: d })}
             >
               <span className="row-t">{NAMES[d]}</span>
-              {game !== 'sudoku' && (
+              {game === 'mines' && (
+                <span className="row-sz">
+                  {MINES_SIZES[d].w}×{MINES_SIZES[d].h} · {MINES_SIZES[d].mines} mines
+                </span>
+              )}
+              {(game === 'stars' || game === 'duo') && (
                 <span className="row-sz">
                   {(game === 'stars' ? STARS_SIZE : DUO_SIZE)[d]}×{(game === 'stars' ? STARS_SIZE : DUO_SIZE)[d]}
                 </span>
               )}
-              <LevelDots level={d} of={levels.length} />
+              {game !== 'mines' && <LevelDots level={d} of={levels.length} />}
               <span className="row-chk">{d === difficulty && <Icon name="check" size={19} stroke={2.2} />}</span>
             </button>
           ))}
         </div>
-        {onLearn ? (
+        {onLearn && game !== 'mines' ? (
           <button className="need press" onClick={() => onLearn(difficulty)}>
             What you need for <b>{NAMES[difficulty]}</b>
             <Icon name="chevR" size={15} stroke={2.2} />

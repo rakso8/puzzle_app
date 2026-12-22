@@ -116,7 +116,7 @@ export function gamesPerWeek(games: GameRecord[], n = 8, today = new Date()): We
     w.setDate(w.getDate() - 7 * (n - 1 - i));
     return w;
   });
-  const counts = { sudoku: new Array<number>(n).fill(0), stars: new Array<number>(n).fill(0), duo: new Array<number>(n).fill(0) };
+  const counts = Object.fromEntries(GAME_IDS.map((id) => [id, new Array<number>(n).fill(0)])) as Record<GameId, number[]>;
   for (const g of games) {
     if (g.deleted) continue;
     const ws = weekStart(new Date(g.finishedAt)).getTime();
