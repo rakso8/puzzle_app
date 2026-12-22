@@ -6,21 +6,22 @@
 
 ## 1. Goals
 
-- A personal, **ad-free puzzle** app for my iPhone (and Windows PC), installed as a PWA, with three games:
+- A personal, **ad-free puzzle** app for my iPhone (and Windows PC), installed as a PWA, with four games:
   - **Sudoku** (§3) — six difficulties.
   - **Stars** (§4) — a Star Battle-style puzzle: one star per row, column and region; stars never touch. Four difficulties.
   - **Duo** (§5) — a Binairo-style puzzle: two symbols, balanced rows and columns, = and × clues. Four difficulties.
-- Difficulty labels that can be trusted, graded by the solving techniques a puzzle needs.
+  - **Mines** (§5A, from Stage 10) — a Minesweeper-style game that **never needs a guess**. Three classic sizes, no difficulty levels.
+- Difficulty labels that can be trusted, graded by the solving techniques a puzzle needs (Sudoku, Stars, Duo; Mines has sizes instead).
 - Two ways to play every game: **Paper** (no help, like on paper; the default) and **Standard** (mistakes shown, 3 and you lose).
 - A shared **Statistics** page (§6): an overview comparing the games, and detailed numbers per game, so I can see how I'm doing and whether I'm getting faster.
 - A **Learn** tab in every game (§7) that teaches the rules and every solving technique the app uses, with step-by-step examples and practice, so I can get better.
 - Works fully **offline**. **My data never leaves the device.**
-- Stars and Duo are **our own versions of classic puzzle types** (Star Battle, Binairo/Takuzu) with our own names, look and puzzles — not copies of LinkedIn's Queens and Tango (no names, art or levels from them; Duo's symbols are not a sun and a moon).
+- Stars and Duo are **our own versions of classic puzzle types** (Star Battle, Binairo/Takuzu) with our own names, look and puzzles — not copies of LinkedIn's Queens and Tango (no names, art or levels from them; Duo's symbols are not a sun and a moon). **Mines** is likewise our own version of Minesweeper: our name and design D, not the Windows look (no grey bevels, smiley face or red digital counters).
 
 ### Non-goals
 
 - No accounts, server, ads, push notifications, sound or vibration.
-- No daily challenge for now (possible later, see Stage 10). Play is unlimited from a puzzle bank. (Hints that explain the next step come in Stage 9.)
+- No daily challenge for now (possible later, see Stage 12). Play is unlimited from a puzzle bank. (Hints that explain the next step come in Stage 9.)
 - No backup reminder banner (see §11).
 - No two-stars-per-region version of Stars (for now).
 
@@ -250,6 +251,72 @@ Four levels, graded by the hardest technique needed:
 - **Standard:** a wrong symbol (compared with the solution) turns **red**, counts as a mistake; **3 mistakes → Lost**. Because a tap cycles ● → ▲, a symbol is **judged when I move on** (tap another cell, move the ring with the keys, press Erase/Hint/Undo/pause or the menu) or when the board is full, not while I'm still tapping that cell; so tapping through ● on the way to ▲ is never a mistake (decided while building Stage 7). Keyboard **1** / **2** are judged at once. A right symbol locks once judged. Undoing a symbol that hasn't been judged yet counts nothing.
 - Everything else as §4.6.
 
+## 5A. Mines
+
+A **Minesweeper-style** game, added 2026-12-22 (grilled after Stage 9). Our own name and look (§1). Built in Stage 10, lessons in Stage 11.
+
+### 5A.1 Rules
+
+- A grid of closed cells; some hide a **mine**. Opening a safe cell shows a **number**: how many of its 8 neighbours are mines. A cell with 0 opens its neighbours automatically (and so on, the usual flood).
+- Put a **flag** on a cell I think is a mine. A counter shows **mines left = mines − flags** (it can go negative).
+- **Won** when every safe cell is open (flags are not needed to win).
+- **No guessing, ever:** every field can be solved by logic alone from the first opened area.
+
+### 5A.2 Sizes (no difficulty levels)
+
+Mines has **no difficulty levels, only sizes** (decided 2026-12-22). The classic three:
+
+| # | Size | Grid | Mines |
+|---|---|---|---|
+| 1 | Small | 9×9 | 10 |
+| 2 | Medium | 16×16 | 40 |
+| 3 | Large | 30×16 | 99 |
+
+- The **New game** screen offers the three sizes (with grid and mine count, no level dots) and Paper / Standard. There is no "What you need for this level →" link.
+- Best time, average, streaks and the Statistics filters are **per size** (and mode), in place of levels. Exact names and labels can be tuned at the Stage 10 mockups.
+
+### 5A.3 How a field is made
+
+Decided 2026-12-22: **a bank, and my first tap can be anywhere.**
+
+- **Puzzle bank** like the other games (§10): a generator script on the dev machine makes about **1,500 fields per size**, each checked with the Mines technique solver (§5A.6). The bank ships in the app, works offline and follows the **no repeats** rule per size.
+- Each field is stored with its **good start cells**: cells whose opening (the cell and its neighbours are never mines, so it opens an area) lets the solver open every safe cell **without guessing**.
+- **The first tap can be anywhere.** Before it, the board is just closed cells. After it, the app picks an unplayed field for that size and a turn/mirror of it (Small and Medium: 8 ways; Large: 4, keeping its shape) in which **the tapped cell is a good start**, then opens from there. This is instant; nothing is built on the phone. The generator makes sure every cell of the board is a good start in enough fields, so a match is always found.
+- The field as played is stored with the game, so Give up, the result screens and the backup can show it. The timer starts at the first tap.
+
+### 5A.4 Input
+
+- An **Open / Flag switch** under the board decides what a **tap** does; a **long-press** always does the other one.
+- Tapping an **opened number** that already has exactly that many flags around it **opens its other closed neighbours** (the classic "chord").
+- **Zoom:** pinch to zoom and drag to scroll on Medium and Large on the iPhone (Small fits without zoom). **Large is shown upright on the iPhone: 16 wide × 30 tall** (decided 2026-12-22), and 30 wide on the PC.
+- Keyboard and mouse on PC (e.g. right-click = flag) are decided at the Stage 10 mockups.
+
+### 5A.5 Modes
+
+- **Paper** (default): **opening a mine ends the game at once as Lost** (classic; also when a chord opens a mine). Flags are never checked. The result screen shows all mines, with my wrong flags marked.
+- **Standard:** opening a mine **shows it, counts as a mistake, and I play on**; a **wrong flag turns red** and counts as a mistake too; **3 mistakes → Lost**.
+- (So in Mines, unlike the other games, Paper can end as Lost.)
+
+### 5A.6 Techniques, hints and Learn
+
+- A **technique solver** for Mines, used to check that a field (from each good start cell) needs no guess, for the hints and for the lessons. **Draft techniques** (final list fixed when the solver is built in Stage 10):
+  - **Count is full** — a number that already touches that many flagged mines: its other closed neighbours are safe.
+  - **All must be mines** — a number whose closed neighbours exactly match the mines it still needs: they are all mines.
+  - **Overlap (1-2 patterns)** — one number's closed neighbours lie inside another's, so the difference is safe or all mines.
+  - **Mines left** — near the end, the mine counter decides the last cells.
+  - **What if** — a cell is safe if a mine there would make some number impossible.
+  The solver is not used to grade levels (there are none), only to guarantee "no guessing" and to explain.
+- **Hints:** the **explaining hints** of Stage 9 from day one (nudge → Show why → Do it; mistakes first; every hint opened counts). "Do it" opens a safe cell or puts a flag; a flag placed by "Do it" gets the hinted look and is locked.
+- **Learn:** Basics (rules, how Mines works in the app) in Stage 10; technique lessons in Stage 11. Techniques are listed in order from easiest, not by level.
+
+### 5A.7 Shared with the other games
+
+- **Undo** takes back flags only (an opened cell can't be closed again). No Erase.
+- **Timer** and **Pause** (hides the board), **Give up** (shows the field with my wrong flags marked), results **Won / Lost / Gave up** and result screens as §3.5–3.6 (best time, average, streak for that size + mode; "See statistics →"). Starting a new game mid-game = Gave up (with confirm). One game in progress, saved after every move.
+- **Settings:** a **Mines** group if any option turns out useful (e.g. long-press behaviour); decided at the Stage 10 mockups.
+- **Statistics:** Mines appears in the Overview with a **fourth game colour** (no new bright colours; chosen at the Stage 10 mockups); its own page has **size tabs** instead of level tabs.
+- **Start screen:** a fourth card, **Mines**, with a small picture of its field (§14.10 style).
+
 ---
 
 ## 6. Statistics
@@ -354,7 +421,7 @@ From `design/stage4-mockups.html` (approved 2026-12-20, link option B):
 Two levels, like a building: the lobby has its own signs, each room has its own.
 
 - **Top level** — bottom tab bar **Games · Statistics · Settings**.
-  - **Games** (the start screen): three big cards — **Sudoku, Stars, Duo** — each with a **small picture of that game's board** (Stage 5 mockups, direction C), the game's name, and **"Continue · Level · 4:12"** when that game has a game in progress. Nothing more on the cards.
+  - **Games** (the start screen): big cards — **Sudoku, Stars, Duo** (and **Mines** from Stage 10) — each with a **small picture of that game's board** (Stage 5 mockups, direction C), the game's name, and **"Continue · Level · 4:12"** when that game has a game in progress. Nothing more on the cards.
   - **Statistics**: the shared page (§6.0).
   - **Settings**: shared (§8.3).
 - **Game space** — tapping a card opens that game's own space with a bottom tab bar **Play · Learn** and a **"‹ Puzzles"** back button at the top.
@@ -397,8 +464,8 @@ All access goes through one repository module (`src/data/repo.ts`); the rest of 
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string (UUID) | primary key |
-| `game` | `'sudoku' \| 'stars' \| 'duo'` | **[Puzzles]** which game |
-| `difficulty` | 1–6 (Sudoku) / 1–4 (Stars, Duo) | |
+| `game` | `'sudoku' \| 'stars' \| 'duo' \| 'mines'` | **[Puzzles]** which game (`'mines'` from Stage 10) |
+| `difficulty` | 1–6 (Sudoku) / 1–4 (Stars, Duo) / 1–3 = size (Mines: Small, Medium, Large) | |
 | `mode` | `'paper' \| 'standard'` | |
 | `basePuzzleId` | string | which bank puzzle it came from (for no-repeats); **[Puzzles]** prefixed with the game, e.g. `"sudoku-4-123"`, `"stars-2-17"` |
 | `size` | number | **[Puzzles]** grid size (9 for Sudoku; 7–10 Stars; 6–10 Duo) |
@@ -436,7 +503,7 @@ Schema changes only via new `db.version(n).stores(...).upgrade(...)` steps that 
 
 ## 10. Puzzle bank format
 
-- **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/`, one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats are written here (Duo's in Stage 7).
+- **[Puzzles]** One folder per game: `src/puzzles/sudoku/`, `src/puzzles/stars/`, `src/puzzles/duo/` (and `src/puzzles/mines/` from Stage 10, one file per size, each field with its good start cells), one file per level. `basePuzzleId` = `"<game>-<level>-<line number>"`. Each game has its own generator + grader script (Stars in Stage 6, Duo in Stage 7); the line formats are written here (Duo's in Stage 7).
 - **Stars** (Stage 6): `src/puzzles/stars/<level>.txt`, levels 1–4 (Easy 7×7 … Expert 10×10), 1,500 lines each. One puzzle per line: the **region map**, n² letters `a`–`j` row by row, in order of first appearance (cell 0 is always `a`). No solution in the file: the app works it out at game start. `basePuzzleId` = `"stars-<level>-<line number>"`. Generated by `scripts/generate-stars.ts` (append-only; no puzzle twice, also not as a rotation or mirror of another). `npm run check-stars` re-checks the engine and a sample of the bank. Same rules for all: append-only files, uniqueness verified, graded by technique, solver reused for hints and lessons, loaded per level when needed and precached for offline use. The Sudoku notes below still apply (paths move into `sudoku/`).
 - **Duo** (Stage 7): `src/puzzles/duo/<level>.txt`, levels 1–4 (Easy 6×6, Medium 6×6, Hard 8×8, Expert 10×10), 1,500 lines each. One puzzle per line in the `givens` encoding of §9 (n² characters: printed symbols and clues). No solution in the file: the app works it out at game start. `basePuzzleId` = `"duo-<level>-<line number>"`. Generated by `scripts/generate-duo.ts` (append-only; no puzzle twice, also not as a rotation, mirror or symbol swap of another). `npm run check-duo` re-checks the engine and a sample of the bank.
 - Sudoku: `src/puzzles/<level>.txt`: one base puzzle per line, 81 characters, `0` = empty; `basePuzzleId` = `"<level>-<line number>"` (1-based), e.g. `"4-123"`. The files are **append-only**: never reorder or delete lines once the app is in use, or the no-repeat history breaks.
@@ -480,7 +547,7 @@ The rest of this section was written for the Sudoku-only app and still applies:
 
 ## 12. Delivery stages
 
-Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until the Stage 5 rename). Stages 5–8 turn it into Puzzles, Stage 9 adds explaining hints to all three games, and Stage 10 collects later ideas. Every stage starts with mockups, then the build.
+Stages 1–4 built the Sudoku-only app (all done, live at `/sudoku_app/` until the Stage 5 rename). Stages 5–8 turn it into Puzzles, Stage 9 adds explaining hints to all three games, Stages 10–11 add a fourth game, Mines, and Stage 12 collects later ideas. Every stage starts with mockups, then the build.
 
 ### Stage 1 — Play
 - Project setup (Vite, React, TS, Dexie, PWA, `.gitignore`, GitHub Actions → Pages, `CHANGELOG.md`).
@@ -549,7 +616,18 @@ Decided 2026-12-21 (grilled after Stage 7; first raised for Stars, whose hint to
 - **Built 2026-12-22:** explaining hints in all three games (`src/hints/` works out the step from each game's technique solver and reuses the lesson walk-throughs; `src/ui/HintCard.tsx` is the card). `npm run check-hints` plays a sample of bank puzzles of every level to the end using only hints, with planted mistakes. No data change.
 - Mockups approved 2026-12-22 (§14.14): the card sits **B · in place of the controls**, Show why reads **B · step by step**, and a Sudoku step on cells without notes uses **A · Do it writes notes only where the step changes something**.
 
-### Stage 10 — Later ideas (not promised)
+### Stage 10 — Mines
+- Mockups first: the start screen with four cards, the Mines board in design D (closed / open / number / flag / mine cells, zoom and scrolling on Medium and Large, Large upright on the phone), the Open / Flag switch and long-press, Paper loss and Standard mistakes, result screens, New game with sizes, the fourth game colour, Settings (if any), PC layout + keyboard/mouse.
+- The Mines technique solver (final list → §5A.6) and the generator: **1,500 fields per size**, each with its good start cells, **no guessing ever**; first tap anywhere, matched to a field at game start (§5A.3); no repeats per size.
+- Play: both modes, chord, flags, undo, timer, pause, give up, results; recorded games (`game: 'mines'`, `difficulty` = size); appears in Statistics (overview + per-size page) and in backups (import accepts Mines games).
+- **Explaining hints** from day one (Stage 9 system).
+- Learn tab: rules (Basics) + "Lessons coming later".
+- A data-layer change (a fourth game in games, active game and backups): **ask for a fresh iPhone backup before pushing** (§13).
+
+### Stage 11 — Lessons for Mines
+- Mockups first; then Learn per §7 for Mines: one lesson per technique (listed from easiest, no levels) with a step-by-step example board and 2 practice positions, checked automatically against the Mines solver; the Stage 9 hint "Learn this technique →" links to them.
+
+### Stage 12 — Later ideas (not promised)
 - Daily puzzle (for any of the games).
 - Two-stars-per-region Stars.
 - Anything else that comes up.

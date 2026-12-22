@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-22 — Spec: a fourth game, Mines
+
+- New `SPEC.md` §5A **Mines**: a Minesweeper-style game in our own name and look that **never needs a guess**. No difficulty levels, only the three classic sizes (Small 9×9 / 10 mines, Medium 16×16 / 40, Large 30×16 / 99). Fields come from a **puzzle bank** like the other games (1,500 per size, made on the PC, offline, no repeats), and **the first tap can be anywhere**: each field knows its good start cells, and after the first tap the app picks a field (turned or mirrored) that starts exactly there, so the game can be solved by logic alone from that tap.
+- Open / Flag switch plus long-press for the other action, and tapping a number opens its neighbours when its flags are complete. Pinch-zoom on the bigger sizes; Large stands upright on the phone.
+- Paper: opening a mine ends the game. Standard: a mine or a wrong flag counts as a mistake, and 3 lose the game. Explaining hints from day one.
+- New stages: **10 Mines**, **11 Lessons for Mines**; later ideas move to Stage 12.
+- Spec only; the app is unchanged.
+
 ## 2026-12-22 — Stage 9: explaining hints
 
 - **Hints explain the next step** in Sudoku, Stars and Duo (SPEC §12 Stage 9, §14.14). The first tap on Hint gives a **nudge**: where to look, with one short line, and the board lights up that part. **Show why** walks through the step one sentence at a time (‹ ›), with the board showing what each sentence talks about, the technique's name and level, and **Learn this technique →**. **Do it** makes the move; or tap the board, close the card and make it yourself.
