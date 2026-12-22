@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22 — Stage 10 mockups (Mines)
+
+- Added `design/stage10-mockups.html`: Mines in design D, light and dark: every cell state, the first tap, long-press and the chord, zoom with a small map on Medium, Large upright, Paper loss and Standard mistakes, result screens, Play home and New game with sizes, the start screen with four cards, Learn basics, Settings and Delete games, Statistics, an explaining hint and the PC layout with mouse and keys. The boards are real fields from a small prototype generator, solved by logic from the first tap.
+- Added `design/stage10-decide.html`: the last two choices on small phones.
+- Chosen: cells **B · shaded grid**, numbers in **B's quiet colours at A's weight**, the **A · Open | Flag** switch, Mines' colour **A · soft orange**, Settings **A · no Mines group**. Everything else approved as shown (no "Try again" after a lost Mines game, taps act on lift, ≈0.4 s long-press, right-click = the other action on the PC, a flag on the orange app-icon tile). Recorded in `SPEC.md` §14.15.
+- Design only; the app is unchanged.
+
 ## 2026-12-22 — Spec: a fourth game, Mines
 
 - New `SPEC.md` §5A **Mines**: a Minesweeper-style game in our own name and look that **never needs a guess**. No difficulty levels, only the three classic sizes (Small 9×9 / 10 mines, Medium 16×16 / 40, Large 30×16 / 99). Fields come from a **puzzle bank** like the other games (1,500 per size, made on the PC, offline, no repeats), and **the first tap can be anywhere**: each field knows its good start cells, and after the first tap the app picks a field (turned or mirrored) that starts exactly there, so the game can be solved by logic alone from that tap.

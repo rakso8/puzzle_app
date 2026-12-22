@@ -289,7 +289,7 @@ Decided 2026-12-22: **a bank, and my first tap can be anywhere.**
 - An **Open / Flag switch** under the board decides what a **tap** does; a **long-press** always does the other one.
 - Tapping an **opened number** that already has exactly that many flags around it **opens its other closed neighbours** (the classic "chord").
 - **Zoom:** pinch to zoom and drag to scroll on Medium and Large on the iPhone (Small fits without zoom). **Large is shown upright on the iPhone: 16 wide × 30 tall** (decided 2026-12-22), and 30 wide on the PC.
-- Keyboard and mouse on PC (e.g. right-click = flag) are decided at the Stage 10 mockups.
+- Keyboard and mouse on PC: click = tap, **right-click = the other action** (like a long-press), clicking a number whose flags are complete = chord; arrow keys move a ring, **Enter / O** open (or chord), **F** flag, **Ctrl+Z** undo a flag, **H** hint, **Space** pause (decided at the Stage 10 mockups, §14.15).
 
 ### 5A.5 Modes
 
@@ -313,8 +313,8 @@ Decided 2026-12-22: **a bank, and my first tap can be anywhere.**
 
 - **Undo** takes back flags only (an opened cell can't be closed again). No Erase.
 - **Timer** and **Pause** (hides the board), **Give up** (shows the field with my wrong flags marked), results **Won / Lost / Gave up** and result screens as §3.5–3.6 (best time, average, streak for that size + mode; "See statistics →"). Starting a new game mid-game = Gave up (with confirm). One game in progress, saved after every move.
-- **Settings:** a **Mines** group if any option turns out useful (e.g. long-press behaviour); decided at the Stage 10 mockups.
-- **Statistics:** Mines appears in the Overview with a **fourth game colour** (no new bright colours; chosen at the Stage 10 mockups); its own page has **size tabs** instead of level tabs.
+- **Settings:** **no Mines group** (decided at the Stage 10 mockups, §14.15); a long-press always takes about 0.4 s. The Backup footnote and the Delete games sheet name Mines too.
+- **Statistics:** Mines appears in the Overview with a **fourth game colour, soft orange** (chosen at the Stage 10 mockups, §14.15); its own page has **size tabs** instead of level tabs.
 - **Start screen:** a fourth card, **Mines**, with a small picture of its field (§14.10 style).
 
 ---
@@ -623,6 +623,7 @@ Decided 2026-12-21 (grilled after Stage 7; first raised for Stars, whose hint to
 - **Explaining hints** from day one (Stage 9 system).
 - Learn tab: rules (Basics) + "Lessons coming later".
 - A data-layer change (a fourth game in games, active game and backups): **ask for a fresh iPhone backup before pushing** (§13).
+- Mockups approved 2026-12-22 (§14.15): cells **B · shaded grid**, numbers in **B's quiet colours at A's weight**, switch **A · Open | Flag pill**, Mines' colour **A · soft orange**, Settings **A · no Mines group**.
 
 ### Stage 11 — Lessons for Mines
 - Mockups first; then Learn per §7 for Mines: one lesson per technique (listed from easiest, no levels) with a step-by-step example board and 2 practice positions, checked automatically against the Mines solver; the Stage 9 hint "Learn this technique →" links to them.
@@ -869,3 +870,24 @@ From `design/stage9-mockups.html` (approved 2026-12-22: card **B · in place of 
 - **PC:** the card takes the place of the number pad / clicking card and controls in the right-hand column. Keys: **H** opens a hint (Sudoku too, new); while it's open **Enter** presses the card's main button (Show why → Do it; Clear it), **← →** step through Show why, **L** opens Learn this technique, **Esc** closes it. Clicking the board closes it. The keyboard line under the controls mentions H.
 - **No data change:** an open hint lives in memory only (not in the database or the backup); the hint count and hinted cells use the existing fields.
 
+### 14.15 Decided at the Stage 10 mockups
+
+From `design/stage10-mockups.html` and `design/stage10-decide.html` (approved 2026-12-22: cells **B**, numbers **B's colours at A's weight**, switch **A**, colour **A**, Settings **A**; everything else as proposed):
+- **Cells (B · shaded grid):** the board is a flat grid with thin `grid-thin` lines like Sudoku and Duo, no box lines. **Closed** cells are a warm grey (`--m-closed` light `#E6E0D3` / dark `#36332E`); a **pressed** cell (finger down) is a shade darker (`#D5CEC0` / `#45413B`); **open** cells are `card`. Empty open cells (0) are plain card.
+- **Numbers (B's colours, A's weight):** each number has its own quiet colour, in weight 600 like Sudoku's printed numbers. Light: 1 `#3F68A8` slate blue, 2 `#3E7F4C` green, 3 `#B0472F` brick, 4 `#6E4A93` plum, 5 `#8A5527` brown, 6 `#2F7F7B` teal, 7 `#141311` ink, 8 `#857F73` grey. Dark: 1 `#8FB0E8`, 2 `#8CC79A`, 3 `#F0907A`, 4 `#BFA0E4`, 5 `#D9A26E`, 6 `#7FCFC9`, 7 `#F2EEE6`, 8 `#9C968A`.
+- **Flags and mines:** a flag is an ink pole with an orange pennant. A flag placed by a hint's Do it has the small orange corner dot and is locked. A wrong flag in Standard is drawn all red (`wrong`). A mine is a round spiky ink shape. At the end of a game (lost, gave up): the mine that went off is red on a `lost` tint, mines I hadn't found are grey, and a wrong flag is a grey flag with a red ✕ on a `lost` tint.
+- **The switch (A · Open | Flag pill):** one wide pill between **Undo** and **Hint**, two halves "Open" and "Flag"; the chosen half is ink with card text. The Flag half shows **mines left** (mines − flags, can go negative). A short line above it says what a long-press does ("Hold a cell to flag" / "Hold a cell to open").
+- **Taps act on lift:** in Mines a tap acts when the finger lifts (unlike the other games), so a long-press or pinch never opens a cell by mistake. **Long-press ≈ 0.4 s:** a thin orange ring fills around the finger, then the other action happens; moving the finger cancels.
+- **Chord:** tapping an open number whose flags are complete opens its other closed neighbours (also in Flag mode).
+- **First tap:** before it the board is all closed with "Tap any cell to start"; the timer starts at the first tap.
+- **Zoom (phone):** Small fits. Medium opens fitted (cells ≈23 px); pinch to zoom up to ≈46 px cells, drag to scroll. While zoomed in, a **small map** in a corner shows the whole field (closed cells darker) with the visible part outlined in orange, and a round **fit** button zooms back out. **Large stands upright** (16 × 30), fitted to the width, and scrolls up and down; pinch zoom works there too. The zoom is kept per game while it's in progress.
+- **Paper loss:** opening a mine ends the game at once: the board shows the mine that went off for a moment, then the result screen.
+- **Standard mistakes:** an opened mine shows red on a `lost` tint and counts as a found mine (it stays and counts in mines left); a wrong flag turns red; Mistakes n/3 in the info row; 3 → Lost.
+- **Results:** Won says **"Cleared"** with the time (best time, average, streak for that size + mode). Lost and Gave up show the whole field (as above) and how much was cleared ("Cleared 78%"). **No "Try again" in Mines** (once the mines are seen the field is no puzzle any more): only **New game** and **Home**.
+- **Play home / New game:** the Continue card, then the three sizes ("Small · 9×9 · 10 mines" etc., no dots), Paper / Standard (Paper preselected, last choice remembered), "Start Small game". No "What you need" link.
+- **Start screen:** a fourth card **Mines** with a small picture of a field corner (numbers, closed cells and a flag) in the chosen look; four cards fit without scrolling. **App icon:** the orange tile gets a small paper flag.
+- **Learn:** Basics with *The rules* (stepped on a small board) and *How this app works*, then "Lessons coming later" (Stage 11).
+- **Settings (A):** no Mines group. The Backup footnote names all four games; the Delete games sheet lists Mines.
+- **Mines' colour (A · soft orange):** `--game-mines` light `#F5B07A` / dark `#A55F2C`, used for the dot in the Overview table and Mines' bar in "Games per week". The Mines statistics page has **size tabs** Small · Medium · Large.
+- **Hints:** as §14.14, with the Stars-style **spotlight**: the numbers and cells the sentence talks about stay bright, the rest of the board fades back; the key numbers get an orange ring, cells to open an orange circle, mines a dashed flag. Do it opens the safe cells or puts locked hinted flags. "Something here is wrong" for a wrong flag: "This flag isn't right." (Clear it removes the flag).
+- **PC:** the wide layout of the other games. Medium board 620 px (cells ≈39 px); **Large 30 × 16** (cells 28 px) with a narrower right column; no zoom. Right column: title and timer, Hints / Mines left / Mistakes, a small card on the mouse, the switch with Undo and Hint, the keyboard line. Mouse and keys as §5A.4.

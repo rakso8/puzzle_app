@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mines: 2 things left to decide</title>
+<style>
+/* ---------- gallery chrome (not part of the app) ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",sans-serif;background:#E7E7EB;color:#1d1d1f;-webkit-font-smoothing:antialiased}
+.ph{position:sticky;top:0;z-index:50;background:rgba(231,231,235,.85);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.08);padding:10px 28px 10px;display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ph h1 small{font-weight:500;color:#6e6e73;font-size:14px;margin-left:8px}
+.symsw{display:flex;align-items:center;gap:6px;font-size:13px;color:#3a3a3c}
+.symsw button{font:600 13px -apple-system,system-ui,"Segoe UI",sans-serif;border:0;border-radius:99px;padding:6px 12px;background:#fff;color:#1d1d1f;cursor:pointer}
+.symsw button.on{background:#1d1d1f;color:#fff}
+.intro{max-width:1000px;padding:20px 28px 0;font-size:15px;line-height:1.5;color:#3a3a3c}
+.intro b{color:#1d1d1f}
+.intro ul{margin:8px 0 0 20px}
+.gal{padding:0 28px 80px}
+.shot{margin-top:40px}
+.shot-h{font-size:17px;font-weight:650;letter-spacing:-.01em}
+.shot-n{font-size:13.5px;color:#6e6e73;margin:3px 0 16px;max-width:980px;line-height:1.45}
+.shot-n b{color:#1d1d1f;font-weight:600}
+.phones{display:flex;flex-wrap:wrap;gap:30px 40px;align-items:flex-start;padding-left:12px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+.plabel{font-size:12px;color:#6e6e73;font-weight:500;text-align:center;max-width:393px;line-height:1.4}
+.plabel b{color:#1d1d1f}
+.optcard{background:#fff;border-radius:20px;padding:18px 20px;width:330px;display:flex;flex-direction:column;gap:14px}
+.optcard h4{font-size:15px;color:#1d1d1f}
+.optcard p{font-size:12.5px;color:#6e6e73;line-height:1.45}
+.rec{color:#C24C00;font-size:12px}
+
+/* ---------- tokens: SPEC §14.2 + Mines additions ---------- */
+[data-theme=light]{--bg:#F6F3EC;--card:#FFFDF8;--chip:#ECE7DC;--text:#141311;--text2:#857F73;--text3:#BDB6A8;--sep:#E6E0D3;--accent:#FF6A00;--grid-thick:#A9A396;--grid-thin:#E8E3D8;--peer:#F3EEE4;--same:#FCDCC0;--wrong:#E0362C;--bar:rgba(246,243,236,.86);--bar-edge:rgba(60,50,30,.09);--tab-off:#A39D90;--lost-bg:#F8DCD6;--lost-fg:#B82A21;--nb-bg:#FFEBDA;--nb-fg:#C24C00;--toggle-off:#E3DDD0;--g3:#B5AEA1;--hint:#9A9488;--clash-bg:#F5C9C4;--clash-fg:#CC2F25;--lhouse:#EBE4D6;--given-bg:#EEE9DF;--clue:#857F73;
+  --m-closed:#E4DDCF;--m-closed-lo:#CFC7B7;--m-closed-b:#E6E0D3;--m-line-closed:#D5CEC0;--m-well:#EEE9DF;--m-dot:#C9C2B4;
+  --n1:#3F68A8;--n2:#3E7F4C;--n3:#B0472F;--n4:#6E4A93;--n5:#8A5527;--n6:#2F7F7B;--n7:#141311;--n8:#857F73;
+  --c4a:#F5B07A;--c4b:#857F73;
+  --board-shadow:0 1px 2px rgba(60,50,30,.06),0 4px 14px -6px rgba(60,50,30,.16);--card-shadow:0 1px 2px rgba(60,50,30,.05),0 6px 18px -10px rgba(60,50,30,.18);--key-shadow:0 1px 1.5px rgba(60,50,30,.10)}
+[data-theme=dark]{--bg:#191816;--card:#23211E;--chip:#2D2B27;--text:#F2EEE6;--text2:#9C968A;--text3:#5F5A52;--sep:#34312C;--accent:#FF8A33;--grid-thick:#6A655C;--grid-thin:#34312C;--peer:#2A2824;--same:#4E2F16;--wrong:#FF5A4F;--bar:rgba(25,24,22,.84);--bar-edge:rgba(255,255,255,.07);--tab-off:#6E695F;--lost-bg:#4B2520;--lost-fg:#FF7B6E;--nb-bg:#3E2612;--nb-fg:#FFA05C;--toggle-off:#3A3732;--g3:#7D776D;--hint:#807A6F;--clash-bg:#5C1D19;--clash-fg:#FF7B6E;--lhouse:#302D29;--given-bg:#2E2C28;--clue:#9C968A;
+  --m-closed:#3A3732;--m-closed-lo:#141311;--m-closed-b:#36332E;--m-line-closed:#45413B;--m-well:#1C1B19;--m-dot:#5F5A52;
+  --n1:#8FB0E8;--n2:#8CC79A;--n3:#F0907A;--n4:#BFA0E4;--n5:#D9A26E;--n6:#7FCFC9;--n7:#F2EEE6;--n8:#9C968A;
+  --c4a:#A55F2C;--c4b:#B3AC9F;
+  --board-shadow:none;--card-shadow:none;--key-shadow:none}
+
+/* ---------- phone frame ---------- */
+.phone{position:relative;width:393px;height:852px;border-radius:55px;overflow:hidden;background:var(--bg);color:var(--text);flex:none;font-variant-numeric:lining-nums tabular-nums;
+  box-shadow:0 0 0 9px #0d0d0f,0 0 0 10.5px #3b3b40,0 28px 60px -12px rgba(0,0,0,.4);margin:11px}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 52px;font-weight:600;font-size:17px;z-index:20;background:var(--bg)}
+.island{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;background:#000;border-radius:20px;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;margin-left:-69px;height:5px;border-radius:3px;background:var(--text);z-index:60;opacity:.92}
+.scr{position:absolute;inset:0;padding-top:54px;overflow:hidden}
+.ic{display:block;flex:none}
+
+/* ---------- app pieces ---------- */
+.lt{font-size:32px;font-weight:600;letter-spacing:-.025em;line-height:1.1;padding:18px 20px 14px}
+.sec-h{font-size:20px;font-weight:600;letter-spacing:-.015em;padding:26px 20px 10px;display:flex;align-items:baseline;gap:10px}
+.sec-f{font-size:13px;line-height:1.4;color:var(--text2);padding:8px 20px 0}
+.card{margin:0 16px;background:var(--card);border-radius:20px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 16px;font-size:17px;width:100%}
+.btn,.btn2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 16px;height:52px;border-radius:99px;font-size:17px;font-weight:600;width:calc(100% - 32px)}
+.btn{background:var(--text);color:var(--bg)}
+.btn2{background:var(--chip);color:var(--text)}
+.link{text-align:center;font-size:15px;color:var(--text2);padding:14px 0 0;width:100%;display:flex;justify-content:center;align-items:center;gap:2px}
+.seg{display:flex;margin:0 16px;padding:2px;border-radius:99px;background:var(--chip)}
+.seg span{flex:1;text-align:center;padding:7px 0;font-size:14px;font-weight:500;border-radius:99px;white-space:nowrap}
+.seg span.on{background:var(--text);color:var(--card);font-weight:600}
+.seg span.off{color:var(--text3)}
+.seg.sm span{font-size:13px;padding:6px 0}
+.lvl{display:inline-flex;gap:3px}
+.lvl i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.55}
+.lvl i.f{background:var(--accent);opacity:1}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:83px;padding:6px 8px 0;display:flex;justify-content:space-around;background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--bar-edge);z-index:10}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;width:100px;font-size:10px;font-weight:500;color:var(--tab-off);position:relative}
+.tab.on{color:var(--text)}
+.tab.on::after{content:'';position:absolute;top:46px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.nav{height:44px;display:flex;align-items:center;padding:0 12px 0 8px;font-size:17px;gap:2px}
+
+/* game screen */
+.topbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 8px}
+.tb-back{display:flex;align-items:center;gap:2px;font-size:17px;min-width:90px}
+.tb-title{font-size:16px;font-weight:600}
+.tb-more{min-width:90px;display:flex;justify-content:flex-end}
+.tb-more span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.info{display:flex;align-items:center;justify-content:space-between;padding:4px 22px 0;height:50px}
+.inf{width:90px;font-size:12px;color:var(--text2)}
+.inf.r{text-align:right}
+.inf-v{font-size:17px;font-weight:600;color:var(--text);margin-top:1px}
+.inf-v.mis{color:var(--wrong)}
+.inf-v.up{color:var(--accent)}
+.timer{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 12px;font-size:22px;font-weight:300;letter-spacing:-.01em}
+.timer .ic{color:var(--text2)}
+.barea{position:absolute;left:0;right:0;top:148px;display:flex;align-items:center;justify-content:center}
+.mboard{border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow);display:block;flex:none}
+.zoomwrap{position:relative;border-radius:14px;overflow:hidden;box-shadow:var(--board-shadow)}
+.zoomwrap .mboard{border-radius:0;box-shadow:none}
+.minimap{position:absolute;top:8px;right:8px;border-radius:8px;background:var(--card);padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.94}
+.fitbtn{position:absolute;bottom:10px;right:10px;width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.scrollbar{position:absolute;right:3px;width:4px;border-radius:2px;background:var(--text);opacity:.35}
+.lower{position:absolute;left:0;right:0;bottom:44px}
+.ctrls{display:flex;justify-content:space-around;padding:0 48px;align-items:flex-start}
+.ctl{display:flex;flex-direction:column;align-items:center;gap:4px;width:70px;font-size:11.5px;font-weight:500;color:var(--text2);position:relative}
+.ctl .ib{width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:var(--chip);color:var(--text);position:relative}
+.ctl .ib.inv{background:var(--text);color:var(--bg)}
+.ctl .badge{position:absolute;top:-3px;right:-5px;background:var(--accent);color:#fff;font-size:9.5px;font-weight:800;padding:2px 5px;border-radius:99px;letter-spacing:.03em}
+.ctl .cnt{position:absolute;top:-4px;right:-8px;background:var(--card);color:var(--text);font-size:12px;font-weight:600;min-width:22px;height:22px;padding:0 5px;border-radius:99px;display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--bg)}
+.mhint{text-align:center;font-size:12.5px;color:var(--text2);padding:0 0 14px;display:flex;justify-content:center;align-items:center;gap:6px}
+/* switch A: segmented open/flag between undo and hint */
+.swrow{display:flex;align-items:flex-start;justify-content:center;gap:14px;padding:0 16px}
+.swA{display:flex;padding:3px;border-radius:99px;background:var(--chip);height:52px;width:196px;flex:none}
+.swA span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:99px;font-size:15px;font-weight:600;color:var(--text2)}
+.swA span.on{background:var(--text);color:var(--bg)}
+.swA span small{font-size:12px;font-weight:600;opacity:.75}
+/* switch C: two pill keys */
+.swC{display:flex;gap:8px;padding:0 12px 14px}
+.swC span{flex:1;height:58px;border-radius:99px;background:var(--card);box-shadow:var(--key-shadow);display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600}
+.swC span.on{background:var(--text);color:var(--bg)}
+.swC span small{font-size:13px;opacity:.7;font-weight:600}
+
+/* hint card (Stage 9, placement B) */
+.hc{background:var(--card);border-radius:22px;padding:12px 14px 12px;margin:0 12px;position:relative}
+.hc .hh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.01em;min-height:24px;padding-right:34px}
+.hc .hh .bulb{width:24px;height:24px;border-radius:50%;background:var(--nb-bg);color:var(--accent);display:grid;place-items:center;flex:none}
+.hc .hh .bad{width:24px;height:24px;border-radius:50%;background:var(--lost-bg);color:var(--lost-fg);display:grid;place-items:center;flex:none}
+.hc .hh .tn{color:var(--text)}
+.hc .hh .stp{margin-left:auto;font-weight:500}
+.hc .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--text2)}
+.hc .tx{font-size:15.5px;line-height:1.42;margin-top:6px}
+.hc .tx b{font-weight:600}
+.hc .tx.big{font-size:17px}
+.hc .learn{display:inline-flex;align-items:center;gap:3px;font-size:14px;font-weight:600;color:var(--accent);margin-top:6px}
+.hc .hb{display:flex;gap:10px;margin-top:10px;align-items:center}
+.hc .hb .b1,.hc .hb .b2{flex:1;height:46px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:600}
+.hc .hb .b1{background:var(--text);color:var(--bg)}
+.hc .hb .b2{background:var(--chip);color:var(--text)}
+.hc .hb .rb{width:46px;height:46px;flex:none;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--text)}
+.hc .hb .rb.off{opacity:.35}
+.hc .sdots{display:flex;gap:5px;justify-content:center;flex:none;padding:0 2px}
+.hc .sdots i{width:6px;height:6px;border-radius:50%;background:var(--text3);opacity:.6}
+.hc .sdots i.on{background:var(--text);opacity:1}
+
+/* sheet */
+.dim-ov{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:30px 30px 0 0;z-index:31;padding:10px 0 40px}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--text3);margin:0 auto 18px;opacity:.6}
+.sheet h2{text-align:center;font-size:22px;font-weight:600;letter-spacing:-.01em}
+.sheet p{text-align:center;font-size:15px;line-height:1.45;color:var(--text2);padding:6px 28px 18px}
+
+/* results */
+.res{text-align:center;padding:52px 0 0}
+.win-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:var(--text);color:var(--bg)}
+.win-ic.lost{background:var(--lost-bg);color:var(--lost-fg)}
+.win-ic.sm{width:48px;height:48px;margin-bottom:10px}
+.win-h{font-size:34px;font-weight:600;letter-spacing:-.025em}
+.win-sub{font-size:15px;color:var(--text2);margin-top:4px}
+.win-time{font-size:64px;font-weight:300;letter-spacing:-.03em;margin-top:18px;line-height:1}
+.nb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:99px;background:var(--nb-bg);color:var(--nb-fg);font-size:14px;font-weight:650}
+.prev{font-size:13px;color:var(--text2);margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:30px !important}
+.st{padding:14px 16px;text-align:left}
+.st-k{font-size:13px;color:var(--text2)}
+.st-v{font-size:26px;font-weight:300;margin-top:3px}
+.lost-msg{font-size:15px;line-height:1.45;color:var(--text2);margin:8px 28px 0}
+.legend{display:flex;justify-content:center;gap:12px;font-size:12.5px;color:var(--text2);margin-top:12px;flex-wrap:wrap;padding:0 16px;align-items:center}
+.legend span{display:flex;align-items:center;gap:5px}
+
+/* play home */
+.cont{margin:6px 16px 0;padding:18px;border-radius:24px;background:var(--text);color:var(--bg);display:flex;align-items:center;gap:14px}
+.cont .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.cont .t1{font-size:20px;font-weight:600;margin-top:4px}
+.cont .t2{font-size:14px;opacity:.65;margin-top:2px}
+.playbtn{width:46px;height:46px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none}
+.dlist{margin:0 10px}
+.dlist .row{border-radius:14px;min-height:56px}
+.dlist .row.on{background:var(--card)}
+.row-t{flex:1}
+.row-sz{font-size:15px;color:var(--text2);margin-right:4px;text-align:right}
+.row-chk{width:20px;color:var(--accent)}
+
+/* games start */
+.acard{margin:0 16px 12px;background:var(--card);border-radius:22px;box-shadow:var(--card-shadow);display:flex;gap:16px;padding:14px;align-items:center}
+.acard .art{flex:none;border-radius:12px;overflow:hidden;display:block}
+.acard .t{flex:1}
+.acard .n{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.acard .s{font-size:14px;color:var(--text2);margin-top:6px}
+.acard .s b{color:var(--accent);font-weight:600}
+
+/* learn */
+.lrow{display:flex;align-items:center;padding:11px 16px;gap:12px}
+.lrow .a{font-size:17px}
+.lrow .b{font-size:13px;color:var(--text2);margin-top:2px}
+.soonbox{margin:0 16px;padding:18px 18px;border-radius:20px;border:1.5px dashed var(--sep);color:var(--text2);font-size:15px;line-height:1.45;display:flex;gap:14px;align-items:flex-start}
+.soonbox b{color:var(--text);font-weight:600;display:block;margin-bottom:2px}
+.stepcard{margin:14px 16px 0;padding:14px 16px;background:var(--card);border-radius:16px;font-size:15px;line-height:1.45}
+.stepcard .k{font-size:12px;color:var(--text2);font-weight:600;margin-bottom:4px}
+.stepnav{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}
+.stepnav .b{height:44px;padding:0 20px;border-radius:99px;background:var(--chip);display:flex;align-items:center;font-weight:600;font-size:15px}
+.stepnav .b.p{background:var(--text);color:var(--bg)}
+.stepnav .d{display:flex;gap:6px}
+.stepnav .d i{width:7px;height:7px;border-radius:50%;background:var(--text3)}
+.stepnav .d i.on{background:var(--text)}
+
+/* settings */
+.srow{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 16px;font-size:17px}
+.sw{width:51px;height:31px;border-radius:99px;background:var(--accent);position:relative;flex:none}
+.sw::after{content:'';position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.sw.off{background:var(--toggle-off)}.sw.off::after{right:auto;left:2px}
+.sgh{font-size:13px;color:var(--text2);padding:22px 32px 7px;font-weight:500}
+
+/* statistics */
+.gt{width:100%;border-collapse:collapse;font-size:15px}
+.gt th{font-size:11.5px;font-weight:500;color:var(--text2);text-align:right;padding:12px 10px 6px 0}
+.gt th:first-child{text-align:left;padding-left:16px}
+.gt td{padding:10px 10px 10px 0;text-align:right;font-weight:300;font-size:17px}
+.gt td:first-child{text-align:left;padding-left:16px;font-weight:500;font-size:16px}
+.gt td:last-child,.gt th:last-child{padding-right:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.ncard{display:grid;grid-template-columns:1fr 1fr;padding:4px 0}
+.ncard .st{padding:11px 16px}
+
+/* PC */
+.pc{width:1280px;height:800px;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--text);position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 30px 60px -20px rgba(0,0,0,.35);font-variant-numeric:lining-nums tabular-nums;flex:none}
+.pc .wbar{height:34px;background:var(--chip);display:flex;align-items:center;gap:7px;padding:0 14px;font-size:12px;color:var(--text2)}
+.pc .wbar i{width:11px;height:11px;border-radius:50%;background:var(--text3)}
+.wide-body{display:flex;gap:48px;padding:40px 48px;align-items:center;justify-content:center;height:766px}
+.wide-right{width:340px;display:flex;flex-direction:column;gap:20px;flex:none}
+.wide-head{display:flex;align-items:center;justify-content:space-between}
+.wide-head .tb-title{font-size:24px}
+.wide-info{display:flex;gap:18px;font-size:13px;color:var(--text2)}
+.wide-info b{color:var(--text);font-weight:600}
+.wide-info b.mis{color:var(--wrong)}
+.howcard{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:11px;font-size:14px}
+.howcard .hr{display:flex;align-items:center;gap:12px}
+.howcard .hr .t{color:var(--text2);line-height:1.35}
+.howcard .hr .t b{color:var(--text);font-weight:600}
+.kbd{font-size:12.5px;color:var(--text2);line-height:1.8}
+.kbd kbd{font:600 11px -apple-system,system-ui,'Segoe UI',sans-serif;border:1px solid var(--sep);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--text);background:var(--card)}
+.pc .swrow{padding:0;justify-content:flex-start}
+.dintro{padding:22px 24px 0}.dintro h1{font-size:22px}.dintro p{color:#555;margin-top:4px;font-size:14px}
+.gal{padding:0 16px 60px}
+.dq{background:#fff;border-radius:18px;padding:16px 18px 18px;margin-top:20px;max-width:760px}
+.dq h2{font-size:18px}.dq>p{font-size:14px;color:#444;margin:4px 0 14px;line-height:1.45}
+.dgrid{display:flex;gap:8px;flex-wrap:wrap}
+.dopt{display:flex;flex-direction:column;gap:8px;width:178px}
+.dopt .t{font-weight:600;font-size:14px;min-height:36px}.dopt .t em{display:block;font-style:normal;color:#C45500;font-size:12px}
+.dopt .n{font-size:12.5px;color:#555;line-height:1.4}
+.dopt .phone{zoom:.45}
+</style>
+</head>
+<body>
+<div class="dintro"><h1>Mines: 2 things left to decide</h1>
+<p>Already chosen: shaded grid cells · quiet coloured numbers · the Open | Flag switch. The phones are drawn at less than half size.</p><div hidden id="sw1"></div><div hidden id="sw2"></div><div hidden id="sw3"></div></div>
+<div class="gal" id="gal"></div>
+
+<script>
+// ------------------------------------------------------------------ icons
+const P = {
+  games:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  play:'<path d="M7 4.5v15l12.5-7.5Z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  book:'<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2Z"/><path d="M22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7Z"/>',
+  chart:'<path d="M3 21h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="5" width="3" height="13" rx="1"/><rect x="16" y="13" width="3" height="5" rx="1"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  chev:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  bulb:'<path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.7h6c0-.7.3-1.3.8-1.7A6.5 6.5 0 0 0 12 2.5Z"/>',
+  more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  mouse:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v3"/>',
+  fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  open:'<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+  flag:'<path d="M6 21V3.5"/><path d="M6 4h11.5l-3 4.25 3 4.25H6" fill="currentColor"/>',
+  hand:'<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.4 15a1.5 1.5 0 0 1 2.4-1.8L9 15.5"/>',
+};
+const ic=(n,s=22,w=1.8)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+const icFill=(n,s)=>ic(n,s,0).replace('fill="none"','fill="currentColor"');
+const STAR='M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.86l-5.5 2.9 1.05-6.12L3.1 9.3l6.15-.9Z';
+
+// ------------------------------------------------------------------ choices (redraw everything)
+let LOOK='B', NUM='B', SW='A';
+const LOOKS={A:'Tiles',B:'Shaded grid',C:'Sunken'};
+const NUMS={A:'Ink',B:'Quiet colours (chosen)'};
+const SWS={A:'Open | Flag pill',B:'Flag button',C:'Two big keys'};
+
+// ------------------------------------------------------------------ fields: generator + technique solver (prototype)
+function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function nbrs(F,i){const w=F.w,h=F.h,x=i%w,y=(i/w)|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h)o.push(Y*w+X);}return o;}
+function makeField(w,h,m,start,seed){
+  const r=rng(seed),F={w,h,m,mine:new Uint8Array(w*h),num:new Int8Array(w*h),start};
+  const sx=start%w,sy=(start/w)|0;let k=0;
+  while(k<m){const i=(r()*w*h)|0,x=i%w,y=(i/w)|0;if(F.mine[i]||(Math.abs(x-sx)<=1&&Math.abs(y-sy)<=1))continue;F.mine[i]=1;k++;}
+  for(let i=0;i<w*h;i++)F.num[i]=nbrs(F,i).reduce((a,j)=>a+F.mine[j],0);
+  return F;
+}
+function newState(F){return {open:new Uint8Array(F.w*F.h),known:new Uint8Array(F.w*F.h)};}
+function cloneSt(S){return {open:S.open.slice(),known:S.known.slice()};}
+function openCell(F,S,i){const st=[i];while(st.length){const c=st.pop();if(S.open[c]||F.mine[c])continue;S.open[c]=1;if(F.num[c]===0)nbrs(F,c).forEach(j=>{if(!S.open[j])st.push(j);});}}
+// one technique step (easiest first). returns {tech, cell, cell2, open:[...], mines:[...]} or null
+function findStep(F,S,allowSubset=true){
+  const N=F.w*F.h;
+  const info=i=>{const nb=nbrs(F,i);const U=nb.filter(j=>!S.open[j]&&!S.known[j]);const K=nb.filter(j=>S.known[j]).length;return {U,need:F.num[i]-K};};
+  for(let i=0;i<N;i++){if(!S.open[i]||!F.num[i])continue;const {U,need}=info(i);if(U.length&&need===0)return {tech:'full',cell:i,open:U,mines:[]};}
+  for(let i=0;i<N;i++){if(!S.open[i]||!F.num[i])continue;const {U,need}=info(i);if(U.length&&need===U.length)return {tech:'all',cell:i,open:[],mines:U};}
+  if(!allowSubset)return null;
+  for(let a=0;a<N;a++){if(!S.open[a]||!F.num[a])continue;const A=info(a);if(!A.U.length)continue;
+    const ax=a%F.w,ay=(a/F.w)|0;
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=ax+dx,Y=ay+dy;if((!dx&&!dy)||X<0||Y<0||X>=F.w||Y>=F.h)continue;const b=Y*F.w+X;
+      if(!S.open[b]||!F.num[b])continue;const B=info(b);if(!A.U.every(j=>B.U.includes(j)))continue;const D=B.U.filter(j=>!A.U.includes(j));if(!D.length)continue;
+      if(B.need-A.need===0)return {tech:'overlap',cell:a,cell2:b,inner:A.U,open:D,mines:[]};
+      if(B.need-A.need===D.length)return {tech:'overlap',cell:a,cell2:b,inner:A.U,open:[],mines:D};}}
+  return null;
+}
+function applyStep(F,S,s){s.mines.forEach(j=>S.known[j]=1);s.open.forEach(j=>openCell(F,S,j));}
+function solve(F,maxSteps=1e9){const S=newState(F);openCell(F,S,F.start);const steps=[];
+  while(steps.length<maxSteps){const s=findStep(F,S);if(!s)break;steps.push({s,before:cloneSt(S)});applyStep(F,S,s);}
+  let safeLeft=0;for(let i=0;i<F.w*F.h;i++)if(!F.mine[i]&&!S.open[i])safeLeft++;
+  return {S,steps,solved:safeLeft===0};}
+function findField(w,h,m,start,seed0,need){for(let s=seed0;s<seed0+4000;s++){const F=makeField(w,h,m,start,s);const R=solve(F);if(need(R,F))return {F,R,seed:s};}throw 'no field';}
+
+// Small: solvable, needs at least one overlap step, decent opening
+const openCount=st=>st.open.reduce((a,v)=>a+v,0);
+const SM=findField(9,9,10,40,11,(R,F)=>R.solved&&R.steps.length>=14&&openCount(R.steps[0].before)<=26&&R.steps.findIndex(x=>x.s.tech==='overlap')>=5&&R.steps.findIndex(x=>x.s.tech==='overlap')<=R.steps.length*.6);
+// Medium: solvable
+const MD=findField(16,16,40,8*16+7,301,(R)=>R.solved&&openCount(R.steps[0].before)<=60);
+// Large upright (16 wide × 30 tall): solvable
+const LG=findField(16,30,99,14*16+8,901,(R)=>R.solved);
+// Large on PC (30 wide × 16 tall): the same field turned
+function turn(F){const w=F.h,h=F.w,G={w,h,m:F.m,mine:new Uint8Array(w*h),num:new Int8Array(w*h)};
+  for(let y=0;y<F.h;y++)for(let x=0;x<F.w;x++){const i=y*F.w+x,X=F.h-1-y,Y=x;G.mine[Y*w+X]=F.mine[i];G.num[Y*w+X]=F.num[i];}
+  G.start=(()=>{const x=F.start%F.w,y=(F.start/F.w)|0;return x*w+(F.h-1-y);})();return G;}
+const LGW={F:turn(LG.F)};LGW.R=solve(LGW.F);
+
+// play state = solver state after k steps, plus flags on the mines it found
+function playState(G,k,{flagAll=true}={}){const st=k<G.R.steps.length?G.R.steps[k].before:G.R.S;
+  const flag=new Uint8Array(G.F.w*G.F.h);if(flagAll)st.known.forEach((v,i)=>{if(v)flag[i]=1;});return {open:st.open.slice(),flag};}
+const ovIdx=SM.R.steps.findIndex(x=>x.s.tech==='overlap');
+const fullIdx=SM.R.steps.findIndex((x,k)=>k>2&&x.s.tech==='full');
+const MID=ovIdx;
+const smMid=()=>playState(SM,MID);
+const minesLeft=(G,st)=>G.F.m-st.flag.reduce((a,v)=>a+(v?1:0),0)-(st.boomed||[]).length;
+// helpers to find cells
+const closedSafe=(G,st)=>{const o=[];for(let i=0;i<G.F.w*G.F.h;i++)if(!st.open[i]&&!G.F.mine[i]&&!st.flag[i])o.push(i);return o;};
+const closedMine=(G,st)=>{const o=[];for(let i=0;i<G.F.w*G.F.h;i++)if(!st.open[i]&&G.F.mine[i]&&!st.flag[i])o.push(i);return o;};
+const frontier=(G,st,list)=>list.filter(i=>nbrs(G.F,i).some(j=>st.open[j]));
+
+// ------------------------------------------------------------------ drawing the board
+const mineG=(cx,cy,cs,col)=>{const r=cs*.17,l=cs*.29,w=Math.max(1.2,cs*.07);let s=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}"/>`;
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,x1=cx+Math.cos(a)*r*.6,y1=cy+Math.sin(a)*r*.6,x2=cx+Math.cos(a)*l,y2=cy+Math.sin(a)*l;s+=`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;}
+  return s+`<circle cx="${cx-r*.35}" cy="${cy-r*.35}" r="${r*.28}" fill="var(--card)" opacity=".55"/>`;};
+const flagG=(cx,cy,cs,{pole='var(--text)',pen='var(--accent)',dash=false}={})=>{const px=cx-cs*.13,t=cy-cs*.28,b=cy+cs*.25,w=Math.max(1.3,cs*.065);
+  const pen1=`M${px} ${t}L${cx+cs*.25} ${t+cs*.15}L${px} ${t+cs*.3}Z`;
+  if(dash)return `<path d="M${px} ${t}V${b}M${px-cs*.1} ${b}H${px+cs*.2}" stroke="${pen}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${cs*.07} ${cs*.07}"/><path d="${pen1}" fill="none" stroke="${pen}" stroke-width="${w}" stroke-linejoin="round" stroke-dasharray="${cs*.07} ${cs*.06}"/>`;
+  return `<path d="M${px} ${t}V${b}M${px-cs*.11} ${b}H${px+cs*.2}" stroke="${pole}" stroke-width="${w}" stroke-linecap="round"/><path d="${pen1}" fill="${pen}" stroke="${pen}" stroke-width="${w*.6}" stroke-linejoin="round"/>`;};
+const numCol=(n,o)=>(o.num||NUM)==='B'?`var(--n${n})`:'var(--text)';
+/* st: {open, flag (0 none / 1 flag / 2 wrong flag (red, Standard) / 3 hinted flag), boomed:[cells]}
+   o: cs, look, num, ring, finger, press (0..1), reveal ('lost'|'gaveup'), boom, view {x,y,w,h} in cells, hl {house, key, open, ghost, bad}, pressed:[cells] */
+function mboard(G,st,o={}){
+  const F=G.F,w=F.w,h=F.h,cs=o.cs||Math.floor(369/w*100)/100,look=o.look||LOOK;
+  const W=w*cs,H=h*cs;let s=`<rect width="${W}" height="${H}" fill="var(--card)"/>`;
+  const hl=o.hl||{};const house=new Set(hl.house||[]),key=new Set(hl.key||[]),hopen=new Set(hl.open||[]),ghost=new Set(hl.ghost||[]);
+  const pressed=new Set(o.pressed||[]);
+  const boom=new Set(st.boomed||[]);if(o.boom!=null)boom.add(o.boom);
+  const isOpen=i=>st.open[i]||boom.has(i);
+  // cell backgrounds
+  for(let i=0;i<w*h;i++){const x=(i%w)*cs,y=((i/w)|0)*cs;
+    if(isOpen(i)){
+      let f=look==='C'?'var(--m-well)':null;
+      if(boom.has(i))f='var(--lost-bg)';
+      if(f)s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${f}"/>`;
+    } else {
+      const lost=(o.reveal&&st.flag[i]&&!F.mine[i]);
+      if(look==='A'){const g=Math.max(1,cs*.05),r=cs*.16;
+        s+=`<rect x="${x+g}" y="${y+g+Math.max(1,cs*.04)}" width="${cs-2*g}" height="${cs-2*g}" rx="${r}" fill="var(--m-closed-lo)"/>`;
+        s+=`<rect x="${x+g}" y="${y+g}" width="${cs-2*g}" height="${cs-2*g}" rx="${r}" fill="${lost?'var(--lost-bg)':pressed.has(i)?'var(--m-closed-lo)':'var(--m-closed)'}"/>`;}
+      else if(look==='B'){s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${lost?'var(--lost-bg)':pressed.has(i)?'var(--m-line-closed)':'var(--m-closed-b)'}"/>`;}
+      else {if(lost||pressed.has(i))s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${lost?'var(--lost-bg)':'var(--chip)'}"/>`;
+        else if(!st.flag[i]&&!(o.reveal&&F.mine[i]))s+=`<circle cx="${x+cs/2}" cy="${y+cs/2}" r="${Math.max(1.2,cs*.055)}" fill="var(--m-dot)"/>`;}
+    }}
+  // grid lines
+  if(look==='A'){for(let i=0;i<w*h;i++){if(!isOpen(i))continue;const x=(i%w)*cs,y=((i/w)|0)*cs;
+      if(i%w<w-1&&isOpen(i+1))s+=`<path d="M${x+cs} ${y}v${cs}" stroke="var(--grid-thin)"/>`;
+      if(((i/w)|0)<h-1&&isOpen(i+w))s+=`<path d="M${x} ${y+cs}h${cs}" stroke="var(--grid-thin)"/>`;}}
+  else if(look==='B'){for(let k=1;k<w;k++)s+=`<path d="M${k*cs} 0V${H}" stroke="var(--grid-thin)"/>`;for(let k=1;k<h;k++)s+=`<path d="M0 ${k*cs}H${W}" stroke="var(--grid-thin)"/>`;
+      for(let i=0;i<w*h;i++){if(isOpen(i))continue;const x=(i%w)*cs,y=((i/w)|0)*cs;
+        if(i%w<w-1&&!isOpen(i+1))s+=`<path d="M${x+cs} ${y}v${cs}" stroke="var(--m-line-closed)"/>`;
+        if(((i/w)|0)<h-1&&!isOpen(i+w))s+=`<path d="M${x} ${y+cs}h${cs}" stroke="var(--m-line-closed)"/>`;}}
+  else {for(let k=1;k<w;k++)s+=`<path d="M${k*cs} 0V${H}" stroke="var(--grid-thin)"/>`;for(let k=1;k<h;k++)s+=`<path d="M0 ${k*cs}H${W}" stroke="var(--grid-thin)"/>`;}
+  // contents
+  const fs=cs*.58;
+  for(let i=0;i<w*h;i++){const x=(i%w)*cs,y=((i/w)|0)*cs,cx=x+cs/2,cy=y+cs/2;
+    if(boom.has(i)){s+=mineG(cx,cy,cs,'var(--wrong)');continue;}
+    if(st.open[i]){const n=F.num[i];if(n)s+=`<text x="${cx}" y="${cy+fs*.36}" font-size="${fs}" font-weight="600" text-anchor="middle" fill="${numCol(n,o)}">${n}</text>`;continue;}
+    const f=st.flag[i];
+    if(o.reveal){
+      if(f&&!F.mine[i]){s+=flagG(cx,cy,cs,{pole:'var(--text2)',pen:'var(--text2)'});const d=cs*.32;s+=`<path d="M${cx-d} ${cy-d}L${cx+d} ${cy+d}M${cx+d} ${cy-d}L${cx-d} ${cy+d}" stroke="var(--wrong)" stroke-width="${Math.max(1.5,cs*.07)}" stroke-linecap="round"/>`;continue;}
+      if(f){s+=flagG(cx,cy,cs);continue;}
+      if(F.mine[i]){s+=mineG(cx,cy,cs,'var(--text2)');continue;}
+      continue;}
+    if(f===1)s+=flagG(cx,cy,cs);
+    else if(f===2)s+=flagG(cx,cy,cs,{pole:'var(--wrong)',pen:'var(--wrong)'});
+    else if(f===3){s+=flagG(cx,cy,cs);s+=`<circle cx="${x+cs*.84}" cy="${y+cs*.16}" r="${Math.max(2.2,cs*.065)}" fill="var(--accent)"/>`;}
+    if(hopen.has(i))s+=`<circle cx="${cx}" cy="${cy}" r="${cs*.2}" fill="none" stroke="var(--accent)" stroke-width="${Math.max(1.6,cs*.07)}"/>`;
+    if(ghost.has(i))s+=flagG(cx,cy,cs,{dash:true});
+  }
+  if(house.size)for(let i=0;i<w*h;i++){if(house.has(i))continue;const x=(i%w)*cs,y=((i/w)|0)*cs;s+=`<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="var(--card)" opacity=".68"/>`;}
+  key.forEach(i=>{const x=(i%w)*cs,y=((i/w)|0)*cs;s+=`<rect x="${x+2}" y="${y+2}" width="${cs-4}" height="${cs-4}" rx="${cs*.2}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>`;});
+  if(hl.bad!=null){const i=hl.bad,x=(i%w)*cs,y=((i/w)|0)*cs;s+=`<rect x="${x+2}" y="${y+2}" width="${cs-4}" height="${cs-4}" rx="${cs*.2}" fill="none" stroke="var(--wrong)" stroke-width="2.4"/>`;}
+  if(o.ring!=null){const i=o.ring,x=(i%w)*cs,y=((i/w)|0)*cs;s+=`<rect x="${x+2.5}" y="${y+2.5}" width="${cs-5}" height="${cs-5}" rx="${Math.min(7,cs*.2)}" fill="none" stroke="var(--text)" stroke-width="2.5"/>`;}
+  if(o.finger!=null){const i=o.finger,x=(i%w+.5)*cs,y=((i/w|0)+.5)*cs,R=Math.max(cs*.5,20);s+=`<circle cx="${x}" cy="${y}" r="${R}" fill="var(--text)" opacity=".13"/>`;
+    if(o.press){const C=2*Math.PI*(R+4);s+=`<circle cx="${x}" cy="${y}" r="${R+4}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*o.press} ${C}" transform="rotate(-90 ${x} ${y})"/>`;}}
+  const v=o.view;
+  if(v)return `<svg class="mboard" width="${v.pw}" height="${v.ph}" viewBox="${v.x*cs} ${v.y*cs} ${v.pw} ${v.ph}">${s}</svg>`;
+  return `<svg class="mboard" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`;
+}
+function minimap(G,st,view,cs){const F=G.F,k=Math.min(3.4,64/Math.max(F.w,F.h));let s='';
+  for(let i=0;i<F.w*F.h;i++){const x=(i%F.w)*k,y=((i/F.w)|0)*k;s+=`<rect x="${x}" y="${y}" width="${k}" height="${k}" fill="${st.open[i]?'var(--card)':'var(--text3)'}"/>`;}
+  s+=`<rect x="${view.x*k}" y="${view.y*k}" width="${view.pw/cs*k}" height="${view.ph/cs*k}" fill="none" stroke="var(--accent)" stroke-width="1.6" rx="1.5"/>`;
+  return `<div class="minimap"><svg width="${F.w*k}" height="${F.h*k}" style="display:block;border-radius:3px">${s}</svg></div>`;}
+
+// ------------------------------------------------------------------ frames
+const phone=(theme,html)=>`<div class="phone" data-theme="${theme}"><div class="sb"><span>21:45</span><span>●●●</span></div><div class="island"></div>${html}<div class="hi"></div></div>`;
+const col=(inner,label)=>`<div class="pcol">${inner}<div class="plabel">${label}</div></div>`;
+const topTabs=(on)=>`<nav class="tabbar">${[['games','Games'],['chart','Statistics'],['gear','Settings']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+const spaceTabs=(on)=>`<nav class="tabbar">${[['play','Play'],['book','Learn']].map(([i,l])=>`<div class="tab ${l===on?'on':''}">${ic(i,25,1.7)}<span>${l}</span></div>`).join('')}</nav>`;
+let gal;
+function section(h,n,items,cls='phones'){gal.insertAdjacentHTML('beforeend',`<section class="shot">${h?`<div class="shot-h">${h}</div>`:''}<div class="shot-n">${n}</div><div class="${cls}">${items.join('')}</div></section>`)}
+
+// the controls under the board, per switch option
+const ctl=(i,l,extra='',cls='')=>`<div class="ctl"><span class="ib ${cls}">${ic(i)}${extra}</span>${l}</div>`;
+function lowerHtml(o){
+  const sw=o.sw||SW,flagOn=!!o.flagMode,left=o.left??7;
+  const remind=o.remind??(o.notStarted?'Tap any cell to start':flagOn?'Tap: flag · Hold: open':'Tap: open · Hold: flag');
+  if(o.card)return `<div style="display:grid"><div style="visibility:hidden;grid-area:1/1">${lowerHtml({...o,card:null})}</div><div style="grid-area:1/1;align-self:end">${o.card}</div></div>`;
+  if(sw==='A')return `<div class="mhint">${remind}</div><div class="swrow">${ctl('undo','Undo')}<div class="swA"><span class="${flagOn?'':'on'}">${ic('open',18,2)}Open</span><span class="${flagOn?'on':''}">${ic('flag',17,2)}Flag <small>${left}</small></span></div>${ctl('bulb','Hint')}</div>`;
+  if(sw==='B')return `<div class="mhint">${remind}</div><div class="ctrls">${ctl('undo','Undo')}${ctl('flag','Flag',`${flagOn?'<span class="badge">ON</span>':''}<span class="cnt" style="${flagOn?'display:none':''}">${left}</span>`,flagOn?'inv':'')}${ctl('bulb','Hint')}</div>`;
+  return `<div class="mhint">${remind}</div><div class="swC"><span class="${flagOn?'':'on'}">${ic('open',19,2)}Open</span><span class="${flagOn?'on':''}">${ic('flag',18,2)}Flag <small>${left} left</small></span></div><div class="ctrls">${ctl('undo','Undo')}${ctl('bulb','Hint')}</div>`;
+}
+function game(o={}){
+  const G=o.G||SM,mode=o.mode||'Paper',std=mode==='Standard';
+  const st=o.st||smMid();
+  const lowH=(o.sw||SW)==='C'?226:150;
+  let board;
+  if(o.zoom){const z=o.zoom,cs=z.cs,pw=369,ph=z.ph||(852-148-lowH-14);const view={x:z.x,y:z.y,pw,ph};
+    board=`<div class="zoomwrap" style="width:${pw}px;height:${ph}px">${mboard(G,st,{...o.b,cs,view})}${z.map?minimap(G,st,view,cs):''}${z.fit?`<span class="fitbtn">${ic('fit',18,2)}</span>`:''}${z.bar?`<span class="scrollbar" style="top:${z.bar[0]}px;height:${z.bar[1]}px"></span>`:''}</div>`;}
+  else board=mboard(G,st,o.b||{});
+  return `<div class="scr">
+    <div class="topbar"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><span class="tb-title">${o.size||'Small'} · ${mode}</span><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+    <div class="info"><div class="inf"><div>Hints</div><div class="inf-v ${o.card&&o.hints?'up':''}">${o.hints??0}</div></div><div class="timer">${ic('pause',13,2.4)}<span>${o.time||'1:24'}</span></div><div class="inf r">${std?`<div>Mistakes</div><div class="inf-v mis">${o.mis??1}/3</div>`:''}</div></div>
+    <div class="barea" style="bottom:${lowH}px">${board}</div>
+    <div class="lower">${lowerHtml({...o,left:o.left??minesLeft(G,st)})}</div>
+  </div>${o.sheet||''}`;
+}
+
+// ------------------------------------------------------------------ start screen pictures
+function artMines(look=LOOK,num=NUM){
+  const G={F:{w:5,h:5,m:3,mine:new Uint8Array(25),num:new Int8Array(25)}};
+  // a small corner: opened area with numbers, a flag, closed cells
+  const N=[0,0,1,9,9, 0,1,2,9,9, 1,2,9,9,9, 9,9,9,9,9, 9,9,9,9,9];
+  const open=new Uint8Array(25),flag=new Uint8Array(25);
+  [0,1,2,5,6,7,10,11].forEach(i=>open[i]=1);G.F.num=Int8Array.from(N.map(v=>v===9?0:v));
+  flag[12]=1;G.F.mine[12]=1;
+  return mboard(G,{open,flag},{cs:20,look,num}).replace('class="mboard"','class="art" style="background:var(--card)"');
+}
+function artSudoku(){const d='5 3 . . 7 . . . . 6 . . 1 9 5 . . . . 9 8 . . . . 6 .'.split(' ');let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const v=d[r*5+c];s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="var(--card)" stroke="var(--grid-thin)"/>`+(v&&v!=='.'?`<text x="${c*20+10}" y="${r*20+14.5}" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="600">${v}</text>`:'');}
+  s+=`<rect x="40" y="40" width="20" height="20" fill="var(--same)"/><text x="50" y="54.5" font-size="12" text-anchor="middle" fill="var(--text)" font-weight="300">4</text><path d="M60 0v100M0 60h100" stroke="var(--grid-thick)" stroke-width="2"/>`;
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;}
+const TL={light:['#E9D8B8','#CDE0C8','#DDCDE8','#EFCFC4','#C8D9EA'],dark:['#4C4030','#34473A','#463A52','#503A33','#31445A']};
+function artStars(theme){const R=['11223','11233','14433','44553','44555'];let s='';
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){s+=`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="${TL[theme][+R[r][c]-1]}" stroke="var(--grid-thin)" stroke-width=".6"/>`;}
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){if(c<4&&R[r][c]!==R[r][c+1])s+=`<path d="M${c*20+20} ${r*20}v20" stroke="var(--grid-thick)" stroke-width="2"/>`;if(r<4&&R[r][c]!==R[r+1][c])s+=`<path d="M${c*20} ${r*20+20}h20" stroke="var(--grid-thick)" stroke-width="2"/>`;}
+  [[0,1],[2,4]].forEach(([r,c])=>s+=`<path d="${STAR}" transform="translate(${c*20+3} ${r*20+3}) scale(.58)" fill="var(--text)"/>`);
+  [[1,0],[1,1],[1,2],[0,0],[0,2]].forEach(([r,c])=>s+=`<path d="M${c*20+7} ${r*20+7}l6 6M${c*20+13} ${r*20+7}l-6 6" stroke="var(--text3)" stroke-width="1.4" stroke-linecap="round"/>`);
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100">${s}</svg>`;}
+function artDuo(){const G=['01.0','.10.','1..0','0.1.'];let s='';
+  const sym=(v,cx,cy,sz,col)=>v===0?`<circle cx="${cx}" cy="${cy}" r="${sz*.42}" fill="${col}"/>`:(()=>{const h=sz*.43,y0=cy-h+sz*.02,y1=cy+h*.78+sz*.02;return `<path d="M${cx} ${y0}L${cx+h} ${y1}L${cx-h} ${y1}Z" fill="${col}" stroke="${col}" stroke-width="${sz*.13}" stroke-linejoin="round"/>`;})();
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++){s+=`<rect x="${c*25}" y="${r*25}" width="25" height="25" fill="var(--card)" stroke="var(--grid-thin)"/>`;const v=G[r][c];if(v!=='.')s+=sym(+v,c*25+12.5,r*25+12.5,12.5,v==='0'?'var(--text)':'var(--accent)');}
+  const badge=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="5.2" fill="var(--card)"/>`+(t==='='?`<path d="M${x-2.6} ${y-1.3}h5.2M${x-2.6} ${y+1.3}h5.2" stroke="var(--clue)" stroke-width="1.3" stroke-linecap="round"/>`:`<path d="M${x-2.1} ${y-2.1}l4.2 4.2M${x+2.1} ${y-2.1}l-4.2 4.2" stroke="var(--clue)" stroke-width="1.3" stroke-linecap="round"/>`);
+  s+=badge(50,37.5,'=')+badge(62.5,75,'x');
+  return `<svg class="art" width="100" height="100" viewBox="0 0 100 100" style="background:var(--card)">${s}</svg>`;}
+function iconApp(size=110,withFlag=true){
+  const PAPER='#FFFDF8',TILE='#2D2B27',INK='#141311',OR='#FF6A00';
+  const flag=withFlag?`<path d="M62 74V57M62 57.5h12l-3.4 4.6 3.4 4.6H62" fill="${PAPER}" stroke="${PAPER}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`:'';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="display:block;border-radius:${size*.225}px"><rect width="100" height="100" fill="${INK}"/>
+    <rect x="18" y="18" width="30" height="30" rx="7" fill="${TILE}"/><path d="M27.2 27.3H38.8L31.4 41.6" fill="none" stroke="${PAPER}" stroke-width="3.4"/>
+    <rect x="52" y="18" width="30" height="30" rx="7" fill="${TILE}"/><path d="${STAR}" transform="translate(56 21.5) scale(.92)" fill="${PAPER}"/>
+    <rect x="18" y="52" width="30" height="30" rx="7" fill="${TILE}"/><circle cx="26.6" cy="67" r="4.6" fill="${PAPER}"/><path d="M39.4 62.3L44 70.6H34.8Z" fill="${PAPER}" stroke="${PAPER}" stroke-width="1.4" stroke-linejoin="round"/>
+    <rect x="52" y="52" width="30" height="30" rx="7" fill="${OR}"/>${flag}</svg>`;
+}
+
+// ------------------------------------------------------------------ hint card
+const TN={full:'Count is full',all:'All must be mines',overlap:'Overlap'};
+function hcard(h){
+  const x=`<span class="x">${ic('x',15,2.4)}</span>`;
+  if(h.kind==='wrong')return `<div class="hc">${x}<div class="hh"><span class="bad">${ic('x',13,2.8)}</span><span class="tn">Something here is wrong</span></div>
+    <div class="tx">${h.line} Fix it before going on: the next step depends on it.</div><div class="hb"><span class="b1">Clear it</span><span class="b2">Close</span></div></div>`;
+  if(h.kind==='nudge')return `<div class="hc">${x}<div class="hh"><span class="bulb">${ic('bulb',14,2)}</span>Where to look</div><div class="tx big">${h.text}</div><div class="hb"><span class="b1">Show why</span></div></div>`;
+  return `<div class="hc">${x}<div class="hh"><span class="bulb">${ic('bulb',14,2)}</span><span class="tn">${TN[h.tech]}</span><span class="stp">${h.k+1} of ${h.n}</span></div>
+    <div class="tx">${h.text}</div><span class="learn" style="opacity:.45">Learn this technique ${ic('chevR',14,2.4)}</span>
+    <div class="hb"><span class="rb ${h.k===0?'off':''}">${ic('chev',18,2.4)}</span><span class="sdots">${Array.from({length:h.n},(_,j)=>`<i class="${j===h.k?'on':''}"></i>`).join('')}</span>${h.k<h.n-1?`<span class="rb">${ic('chevR',18,2.4)}</span>`:''}<span class="b1">Do it</span></div></div>`;
+}
+
+function render(){
+gal=document.getElementById('gal');gal.innerHTML='';
+const bt=(v,cur,set,lab)=>`<button class="${v===cur?'on':''}" onclick="${set}='${v}';render()">${lab}</button>`;
+document.getElementById('sw1').innerHTML='1 · Cells:'+Object.keys(LOOKS).map(k=>bt(k,LOOK,'LOOK',k)).join('');
+document.getElementById('sw2').innerHTML='2 · Numbers:'+Object.keys(NUMS).map(k=>bt(k,NUM,'NUM',k)).join('');
+document.getElementById('sw3').innerHTML='3 · Switch:'+Object.keys(SWS).map(k=>bt(k,SW,'SW',k)).join('');
+
+// ------------------------------------------------------------------ 1 · Cell look
+const sample=(theme,look,num)=>`<div data-theme="${theme}" style="background:var(--bg);padding:12px;border-radius:16px">${mboard(SM,smMid(),{cs:30,look,num})}</div>`;
+const lookCard=k=>`<div class="optcard" style="width:auto;max-width:700px"><h4>${k} · ${LOOKS[k]} ${k==='B'?'<span class="rec">(recommended)</span>':''}</h4>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${sample('light',k)}${sample('dark',k)}</div>
+  <p>${{A:'Closed cells are small raised tiles with a soft edge underneath; opened cells are flat paper with fine lines. The most "pressable" look and the clearest difference between closed and open. But it is a new look in the app (the other boards are flat grids), and the gaps get tight on Medium and Large on the phone.',
+        B:'The same flat, fine-line board as Sudoku and Duo. Closed cells are filled in warm grey; opened cells are paper. It reads at once (grey = still to do), stays clean at every size, and fits design D best: it looks like one of the family.',
+        C:'The other way round: closed cells are plain paper with a tiny dot, opened cells are pressed into the board in a slightly darker shade. Quiet and unusual, but the difference between closed and open is the weakest of the three, especially in dark mode.'}[k]}</p></div>`;
+section('1 · The cell look (pick A, B or C)',
+  `How closed and opened cells look. Every cell state is drawn the same way in all three: <b>numbers</b> (option 2), a <b>flag</b> (ink pole, orange flag, since a flag is something I decided), and at the end the <b>mines</b> (an ink mine; the one that went off on a red tint). The switch at the top redraws all screens with your pick. <b>B · shaded grid is my recommendation.</b>`,
+  ['A','B','C'].map(lookCard));
+
+// every state
+function statesStrip(theme){
+  const cs=46;const one=(open,flag,num,mine,opts={})=>{const G={F:{w:1,h:1,m:1,mine:new Uint8Array([mine?1:0]),num:new Int8Array([num])}};return mboard(G,{open:new Uint8Array([open]),flag:new Uint8Array([flag]),boomed:opts.boom?[0]:[]},{cs,reveal:opts.reveal,pressed:opts.pressed?[0]:[],hl:opts.hl,ring:opts.ring});};
+  const it=(svg,l)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:62px;font-size:11px;color:var(--text2);text-align:center;line-height:1.25">${svg}<span>${l}</span></div>`;
+  const nums=[1,2,3,4,5,6,7,8].map(n=>one(1,0,n,0)).join('');
+  return `<div data-theme="${theme}" style="background:var(--bg);color:var(--text);padding:16px 16px 14px;border-radius:18px;display:flex;flex-direction:column;gap:14px;width:720px">
+    <div style="display:flex;gap:4px;flex-wrap:wrap">${it(one(0,0,0,0),'closed')}${it(one(0,0,0,0,{pressed:1}),'pressed')}${it(one(1,0,0,0),'open, 0')}${it(one(0,1,0,1),'flag')}${it(one(0,3,0,1),'flag from a hint')}${it(one(0,2,0,0),'wrong flag (Standard)')}${it(one(0,0,0,1,{boom:1}),'mine that went off')}${it(one(0,0,0,1,{reveal:1}),'mine shown at the end')}${it(one(0,1,0,0,{reveal:1}),'wrong flag at the end')}</div>
+    <div style="display:flex;gap:6px;align-items:center"><span style="font-size:12px;color:var(--text2);width:58px">numbers</span>${nums}</div></div>`;
+}
+section('',`<b>Every cell state</b> with the chosen look (switch at the top): closed, pressed (while my finger is down), open, the eight numbers, a flag, a flag placed by a hint's "Do it" (small orange corner dot, locked), a wrong flag in Standard (all red), and at the end of a game: the mine that went off (red, on a red tint), the mines I hadn't found (grey), and a wrong flag (grey flag, red ✕ on a red tint).`,
+  [statesStrip('light'),statesStrip('dark')]);
+
+// ------------------------------------------------------------------ 2 · Numbers
+const numCard=k=>`<div class="optcard" style="width:auto;max-width:700px"><h4>${k} · ${NUMS[k]} ${k==='A'?'<span class="rec">(recommended)</span>':''}</h4>
+  <div style="display:flex;gap:8px">${sample('light',LOOK,k)}${sample('dark',LOOK,k)}</div>
+  <p>${{A:'All numbers in ink, like Sudoku\'s printed numbers. Pure design D: ink and paper, orange only for what I did (flags). You read the digit, not a colour. Slightly slower to scan a big Large field at a glance.',
+        B:'Each number gets its own quiet colour (1 slate blue, 2 green, 3 brick, 4 plum, 5 brown, 6 teal, 7 ink, 8 grey), muted to sit with the warm paper, lighter in dark mode. Many players scan by colour ("all the 1s"), which helps on Large. But it brings six new colours into an app that has almost none, and the 3 sits near the red used for mistakes.'}[k]}</p></div>`;
+section('2 · The numbers: chosen · B\'s colours in A\'s font weight',
+  `<b>Chosen:</b> the quiet colours of B, drawn in the same weight as A (600, like Sudoku\'s printed numbers). Both cards below now use that weight. Classic Minesweeper gives every number its own bright colour. Design D is ink and paper with one accent, so here are two ways. <b>A · ink is my recommendation</b>; B is the softened classic.`,
+  ['A','B'].map(numCard));
+
+// ------------------------------------------------------------------ 3 · Switch
+const swCard=k=>`<div class="pcol">${phone('light',game({sw:k}))}<div class="plabel"><b>${k} · ${SWS[k]}</b>${k==='A'?' (recommended)':''}</div>${phone('light',game({sw:k,flagMode:true}))}<div class="plabel">${k}: switched to Flag</div></div>`;
+section('3 · The Open / Flag switch (pick A, B or C)',
+  `The switch decides what a <b>tap</b> does; a <b>long-press</b> always does the other one (section 5). The small line above it always says what tap and hold do right now. The number next to the flag is <b>mines left</b> (mines minus flags; it can go below zero), so it sits where you look when flagging.<br>
+  <b>A · Open | Flag pill (recommended):</b> one wide segmented pill between Undo and Hint, like Paper / Standard on New game. Both choices are always visible, so you always see which one is on, and it's one big target for the thumb. In Mines a tap in the wrong mode can cost the game, so being obvious matters most.<br>
+  <b>B · Flag button:</b> a third round control like Sudoku's Notes: inverted with a small orange ON badge when flag mode is on, mines left as a little count on it. The most familiar in this app and the most compact, but "on or off?" is easier to miss mid-game.<br>
+  <b>C · Two big keys:</b> two pill keys, Open and Flag, like Duo's practice keys, with Undo and Hint underneath. The clearest of all, but it takes about 75 px more height, so the board area shrinks (more zooming on Medium and Large).`,
+  ['A','B','C'].map(swCard));
+
+// ------------------------------------------------------------------ 4 · Board, first tap
+const blank=()=>({open:new Uint8Array(81),flag:new Uint8Array(81)});
+const first=()=>{const S=newState(SM.F);openCell(SM.F,S,SM.F.start);return {open:S.open,flag:new Uint8Array(81)};};
+section('4 · The Small board and the first tap',
+  `<b>Before the first tap</b> the board is all closed cells and the timer shows 0:00; the line says "Tap any cell to start". <b>The first tap can be anywhere:</b> the app instantly picks an unplayed field from the bank (and a turn or mirror of it) where that cell and its neighbours are safe and the rest can be solved by logic, then opens from there. The timer starts. Small (9×9) fits the phone without zooming: cells are 41 px, as big as Sudoku's.`,
+  [col(phone('light',game({st:blank(),time:'0:00',notStarted:true,left:10,b:{finger:40}})),'Before the first tap (finger on the middle cell)'),
+   col(phone('light',game({st:first(),time:'0:01',left:10})),'Right after: an area opens, the timer runs'),
+   col(phone('light',game({b:{ring:null}})),'A minute later, with flags'),
+   col(phone('dark',game({})),'Dark')]);
+
+// ------------------------------------------------------------------ 5 · Long-press and chord
+const smS=smMid();
+const cSafe=frontier(SM,smS,closedSafe(SM,smS)),cMine=frontier(SM,smS,closedMine(SM,smS));
+const lp=cMine[0]??cSafe[0];
+const lpDone=()=>{const s=smMid();s.flag=s.flag.slice();s.flag[lp]=1;return s;};
+// chord: find an open number whose known mines are all flagged and has closed unknown neighbours
+function findChord(){const st=smMid();for(let i=0;i<81;i++){if(!st.open[i]||!SM.F.num[i])continue;const nb=nbrs(SM.F,i);const fl=nb.filter(j=>st.flag[j]).length;const cl=nb.filter(j=>!st.open[j]&&!st.flag[j]);if(fl===SM.F.num[i]&&cl.length&&fl>0)return {i,cl};}return null;}
+const CH=findChord();
+const chordAfter=()=>{const s=smMid();const S={open:s.open.slice(),known:new Uint8Array(81)};CH.cl.forEach(j=>openCell(SM.F,S,j));return {open:S.open,flag:s.flag};};
+section('5 · Long-press and the chord',
+  `<b>Tap</b> acts when the finger lifts (in the other games a tap reacts on touch-down, but Mines has to wait, so that a hold or a pinch never opens a cell by accident). <b>Hold</b> a closed cell: after a short moment (about 0.4 s) a thin orange ring fills around the finger and the other action happens at once (a flag in Open mode), before you lift. Moving the finger cancels it (that's a scroll). <b>Chord:</b> tap an opened number that already has exactly that many flags around it, and its other closed neighbours open. While the finger is on that number, those neighbours show as pressed. Holding a flag in Open mode takes it away again.`,
+  [col(phone('light',game({b:{finger:lp,press:.55}})),'Holding a closed cell: the ring fills'),
+   col(phone('light',game({st:lpDone(),b:{ring:lp}})),'At 0.4 s: the flag is placed (mines left goes down)'),
+   CH?col(phone('light',game({b:{finger:CH.i,pressed:CH.cl}})),'Chord: finger on a number whose flags are complete'):'',
+   CH?col(phone('light',game({st:chordAfter(),b:{ring:CH.i}})),'…its other neighbours open'):'']);
+
+// ------------------------------------------------------------------ 6 · Zoom, Medium, Large upright
+const mdMid=()=>playState(MD,Math.floor(MD.R.steps.length*.45));
+const lgMid=()=>playState(LG,Math.floor(LG.R.steps.length*.4));
+const lgEnd=()=>playState(LG,Math.floor(LG.R.steps.length*.8));
+section('6 · Medium and Large: zoom and scroll',
+  `<b>Medium (16×16)</b> opens fitted: the whole field is visible (cells ≈23 px). <b>Pinch</b> to zoom in (up to about 46 px cells) and <b>drag</b> with one finger to move around; a quick tap still opens, a hold still flags. While zoomed in, a small <b>map</b> in the corner shows the whole field and where you are, and a round <b>fit</b> button zooms back out. <b>Large</b> stands <b>upright</b> on the phone: <b>16 wide × 30 tall</b>. It opens fitted to the width, so you scroll up and down (a thin scroll bar on the right); pinch works the same. The zoom you leave a game at is kept when you come back to it.`,
+  [col(phone('light',game({G:MD,st:mdMid(),size:'Medium',time:'4:37'})),'Medium, fitted: the whole field'),
+   col(phone('light',game({G:MD,st:mdMid(),size:'Medium',time:'4:41',zoom:{cs:40,x:4,y:3.5,map:true,fit:true}})),'Medium, pinched in: map and fit button'),
+   col(phone('light',game({G:LG,st:lgMid(),size:'Large',time:'7:05',zoom:{cs:23.06,x:0,y:4,bar:[90,370]}})),'Large upright (16 × 30), fitted to the width, scrolled'),
+   col(phone('dark',game({G:LG,st:lgEnd(),size:'Large',time:'15:52',zoom:{cs:40,x:6,y:15,map:true,fit:true}})),'Large, pinched in (dark)')]);
+
+// ------------------------------------------------------------------ 7 · Paper loss, Standard mistakes
+const boomCell=cSafe.length?cMine[1]??cMine[0]:cMine[0];
+const paperBoom=()=>{const s=smMid();s.flag=s.flag.slice();const wf=cSafe.find(i=>i!==boomCell);if(wf!=null)s.flag[wf]=1;return s;};
+const stdState=()=>{const s=smMid();s.flag=s.flag.slice();const wf=cSafe[0];s.flag[wf]=2;s.boomed=[cMine[0]];return {s,wf};};
+const SD=stdState();
+function lostScreen(theme,o){
+  const pb=paperBoom();
+  return `<div class="scr"><div class="res" style="padding-top:22px"><div class="win-ic lost sm">${ic('x',22,2.6)}</div><div class="win-h" style="font-size:30px">Game over</div><div class="win-sub">${o.sub}</div>
+    <div class="lost-msg">${o.msg}</div>
+    <div style="display:flex;justify-content:center;margin-top:14px">${mboard(SM,o.std?{...SD.s,flag:SD.s.flag.map(v=>v===2?1:v)}:pb,{cs:36,reveal:'lost',boom:o.std?null:boomCell})}</div>
+    <div class="legend">${o.legend}</div>
+    <div class="card stats" style="margin-top:14px !important"><div class="st"><div class="st-k">Time</div><div class="st-v">${o.time}</div></div><div class="st"><div class="st-k">Cleared</div><div class="st-v">${o.cleared}</div></div></div>
+    <div style="height:18px"></div><div class="btn">New game</div><div class="link">Home</div><div class="link" style="padding-top:8px">See statistics ${ic('chevR',15,2)}</div></div></div>`;
+}
+const lg=(svg,l)=>`<span>${svg} ${l}</span>`;
+const oneCell=(open,flag,mine,opts={})=>{const G={F:{w:1,h:1,m:1,mine:new Uint8Array([mine?1:0]),num:new Int8Array([0])}};return mboard(G,{open:new Uint8Array([open]),flag:new Uint8Array([flag]),boomed:opts.boom?[0]:[]},{cs:18,reveal:opts.reveal}).replace('class="mboard"','style="border-radius:4px;display:block"');};
+const legendLost=`${lg(oneCell(0,0,1,{boom:1}),'went off')}${lg(oneCell(0,0,1,{reveal:1}),'mine')}${lg(oneCell(0,1,1),'your flag')}${lg(oneCell(0,1,0,{reveal:1}),'wrong flag')}`;
+section('7 · Paper: a mine ends the game · Standard: three mistakes',
+  `<b>Paper</b> (the default, classic): opening a mine ends the game at once as <b>Lost</b> (also when a chord opens one). The board shows it for a moment, the mine on a red tint, every other mine appearing in grey and my wrong flags crossed, then the <b>Game over</b> screen comes up with the whole field. Flags are never checked during play.<br>
+  <b>Standard:</b> opening a mine <b>shows it</b> (red, on a red tint), counts as a mistake, and I play on; it stays as a known mine (it counts as found for "mines left"). A <b>wrong flag turns red</b> at once and counts as a mistake too; tapping it away (in Flag mode, or a hold) removes it, but the mistake stays counted. <b>3 mistakes → Lost.</b>`,
+  [col(phone('light',game({st:paperBoom(),time:'1:12',b:{reveal:'lost',boom:boomCell}})),'Paper: the moment a mine is opened'),
+   col(phone('light',lostScreen('light',{sub:'Small · Paper · 1:12',msg:'You opened a mine.',legend:legendLost,time:'1:12',cleared:'78%'})),'Paper: Game over, with the field'),
+   col(phone('light',game({st:SD.s,mode:'Standard',mis:2,time:'2:03',b:{ring:SD.wf}})),'Standard: a mine opened and a wrong flag: 2/3'),
+   col(phone('dark',game({st:SD.s,mode:'Standard',mis:2,time:'2:03'})),'Standard · dark')]);
+
+// ------------------------------------------------------------------ 8 · Results
+function won(theme){return `<div class="scr"><div class="res"><div class="win-ic">${ic('check',30,2.6)}</div><div class="win-h">Cleared</div><div class="win-sub">Medium · Standard</div><div class="win-time">6:48</div>
+  <div class="nb">★ New best time!</div><div class="prev">Previous best 7:31</div>
+  <div class="card stats"><div class="st"><div class="st-k">Average time</div><div class="st-v">8:12</div></div><div class="st"><div class="st-k">Win streak</div><div class="st-v">4</div></div><div class="st"><div class="st-k">Hints used</div><div class="st-v">0</div></div><div class="st"><div class="st-k">Mistakes</div><div class="st-v">1/3</div></div></div>
+  <div style="height:26px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+function gaveUp(){const st=mdMid();st.flag=st.flag.slice();const cs2=closedSafe(MD,st);st.flag[frontier(MD,st,cs2)[2]]=1;
+  return `<div class="scr"><div class="res" style="padding-top:26px"><div class="win-h" style="font-size:30px">Field</div><div class="win-sub">Medium · Paper · Gave up · 5:30</div>
+  <div style="display:flex;justify-content:center;margin-top:18px">${mboard(MD,st,{cs:22.5,reveal:'gaveup'})}</div>
+  <div class="legend">${lg(oneCell(0,0,1,{reveal:1}),'mine you hadn\'t found')}${lg(oneCell(0,1,1),'your flag')}${lg(oneCell(0,1,0,{reveal:1}),'wrong flag')}</div>
+  <div style="height:22px"></div><div class="btn">New game</div><div style="height:10px"></div><div class="btn2">Home</div><div class="link">See statistics ${ic('chevR',15,2)}</div></div></div>`;}
+section('8 · Result screens',
+  `Like the other games', with the size instead of a level. <b>Won</b> says <b>"Cleared"</b>: time, New best time, average, streak, hints, mistakes (Standard) for Mines + that size + mode. <b>Lost</b> (section 7) shows the whole field, so there is <b>no "Try again"</b> in Mines: the same field would no longer be a puzzle once you've seen its mines. It offers New game and Home instead, plus how much of the field I'd cleared. <b>Gave up</b> shows the field: mines I hadn't found in grey, my flags, wrong flags crossed. All get "See statistics ›".`,
+  [col(phone('light',won()),'Won (Standard)'),col(phone('dark',won()),'Won · dark'),col(phone('light',lostScreen('light',{std:1,sub:'Small · Standard · 2:40',msg:'Three mistakes.',legend:`${lg(oneCell(0,0,1,{boom:1}),'opened')}${lg(oneCell(0,0,1,{reveal:1}),'mine')}${lg(oneCell(0,1,1),'your flag')}${lg(oneCell(0,1,0,{reveal:1}),'wrong flag')}`,time:'2:40',cleared:'81%'})),'Lost in Standard'),col(phone('light',gaveUp()),'Gave up (Medium)'),col(phone('dark',gaveUp()),'Gave up · dark')]);
+
+// ------------------------------------------------------------------ 9 · Play home, start screen, Learn, Settings
+function minesPlay(){
+  const S=[['Small','9×9 · 10 mines'],['Medium','16×16 · 40 mines'],['Large','30×16 · 99 mines']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Mines</div>
+    <div class="cont"><div style="flex:1"><div class="k">CONTINUE</div><div class="t1">Medium · Paper</div><div class="t2">4:37 so far</div></div><div class="playbtn">${icFill('play',20)}</div></div>
+    <div class="sec-h">New game</div>
+    <div class="dlist">${S.map(([l,sz],i)=>`<div class="row ${i===0?'on':''}"><span class="row-t">${l}</span><span class="row-sz">${sz}</span><span class="row-chk">${i===0?ic('check',18,2.4):''}</span></div>`).join('')}</div>
+    <div style="height:18px"></div><div class="seg"><span class="on">Paper</span><span>Standard</span></div>
+    <div style="height:18px"></div><div class="btn">Start Small game</div>
+  </div>${spaceTabs('Play')}`;
+}
+function gamesHome(theme){
+  const cards=[['Sudoku',artSudoku(),'<b>Continue</b> · Expert · 12:48'],['Stars',artStars(theme),''],['Duo',artDuo(),'<b>Continue</b> · Easy · 2:08'],['Mines',artMines(),'<b>Continue</b> · Medium · 4:37']];
+  return `<div class="scr"><div class="lt">Puzzles</div>${cards.map(([n,a,s])=>`<div class="acard">${a}<div class="t"><div class="n">${n}</div>${s?`<div class="s">${s}</div>`:''}</div></div>`).join('')}</div>${topTabs('Games')}`;
+}
+function minesLearn(){
+  const B=[['The rules','Numbers, mines, flags, no guessing'],['How this app works','First tap, Open / Flag, hold, chord, zoom, Paper and Standard']];
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Puzzles</span></div>
+    <div class="lt" style="padding-top:4px">Learn</div>
+    <div style="font-size:15px;line-height:1.45;color:var(--text2);padding:0 20px 4px">How Mines works. Technique lessons follow in a later update.</div>
+    <div class="sec-h">Basics</div>
+    <div class="card">${B.map(([a,b])=>`<div class="lrow"><div style="flex:1"><div class="a">${a}</div><div class="b">${b}</div></div><span style="color:var(--text3)">${ic('chevR',18,2)}</span></div>`).join('')}</div>
+    <div class="sec-h">Techniques</div>
+    <div class="soonbox"><span style="color:var(--text3);margin-top:2px">${ic('flag',20,2)}</span><div><b>Lessons coming later</b>Step-by-step lessons for every technique, from the easiest up, with practice boards.</div></div>
+  </div>${spaceTabs('Learn')}`;
+}
+function rulesPage(){
+  const st=smMid();let c=-1;for(let i=0;i<81;i++){if(st.open[i]&&SM.F.num[i]>=2&&nbrs(SM.F,i).some(j=>!st.open[j])){c=i;break;}}
+  const nb=nbrs(SM.F,c);
+  return `<div class="scr"><div class="nav">${ic('chev',24,2.2)}<span>Learn</span></div>
+    <div class="lt" style="padding-top:4px;font-size:28px">The rules</div>
+    <div style="display:flex;justify-content:center">${mboard(SM,st,{cs:36,hl:{house:[...nb,c],key:[c]}})}</div>
+    <div class="stepcard"><div class="k">Step 2 of 5</div>A number tells how many of its <b>8 neighbours</b> hide a mine. This <b>${SM.F.num[c]}</b> touches exactly ${SM.F.num[c]} mines among the cells around it.</div>
+    <div class="stepnav"><span class="b">Back</span><span class="d"><i></i><i class="on"></i><i></i><i></i><i></i></span><span class="b p">Next</span></div>
+  </div>${spaceTabs('Learn')}`;
+}
+section('9 · Mines Play home and New game, the start screen, Learn',
+  `<b>Play home</b> like the others: the Continue card, then <b>New game</b> with the three <b>sizes</b> — each row with its grid and number of mines, no level dots — then Paper / Standard (Paper preselected, last choice remembered) and "Start Small game". No "What you need" link (there are no levels). <b>Start screen:</b> a fourth card, <b>Mines</b>, with a small picture of a field corner (numbers, closed cells and a flag) in the chosen look; four cards still fit without scrolling. <b>Learn:</b> Basics with <i>The rules</i> (stepped through on a small board: closed cells, numbers and their 8 neighbours, the flood of zeros, flags and mines left, no guessing) and <i>How this app works</i> (plain text), then "Lessons coming later" (Stage 11).`,
+  [col(phone('light',minesPlay()),'Mines · Play'),col(phone('dark',minesPlay()),'Play · dark'),col(phone('light',gamesHome('light')),'Start screen: four cards'),col(phone('dark',gamesHome('dark')),'Start screen · dark'),col(phone('light',minesLearn()),'Mines · Learn'),col(phone('dark',rulesPage()),'The rules, step 2 (dark)')]);
+
+section('',`<b>App icon (proposal):</b> the icon already has four tiles, three games and an orange one. With a fourth game, the orange tile gets a <b>small paper flag</b>, so every game has its tile. (If you'd rather keep the icon as it is, say so.)`,
+  [col(`<div style="display:flex;gap:24px;align-items:center">${iconApp(110,false)}<span style="font-size:22px;color:#6e6e73">→</span>${iconApp(110,true)}</div>`,'Today → with the flag')]);
+
+// Settings options
+function settingsScr(opt){
+  return `<div class="scr"><div class="lt">Settings</div>
+    <div class="sgh" style="padding-top:4px">STARS</div><div class="card"><div class="srow">Auto-✕<span class="sw"></span></div></div>
+    ${opt==='B'?`<div class="sgh">MINES</div><div class="card"><div class="srow" style="flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px 14px"><span>Hold to switch</span><div class="seg" style="margin:0"><span>Quick</span><span class="on">Normal</span><span>Slow</span></div></div></div>
+    <div class="sec-f" style="padding:8px 32px 0">How long to hold a cell before it does the other action (0.3 s · 0.4 s · 0.6 s).</div>`:''}
+    <div class="sgh">BACKUP</div><div class="card"><div class="srow" style="font-weight:500">Export backup</div><div class="srow" style="font-weight:500">Import backup</div><div class="srow">Last backup<span style="color:var(--text2)">Today, 21:40</span></div></div>
+    <div class="sec-f" style="padding:8px 32px 0">One backup file holds every game (Sudoku, Stars, Duo and Mines) and the settings.</div>
+    <div class="sgh">RESET</div><div class="card"><div class="srow" style="color:var(--wrong)">Delete games…</div></div>
+  </div>${topTabs('Settings')}`;
+}
+function deleteSheet(){
+  return `<div class="scr" style="background:var(--bg)"></div><div class="dim-ov"></div><div class="sheet" style="padding-bottom:34px"><div class="grab"></div><h2>Delete games</h2><p>Which game's finished games should be deleted?</p>
+    <div class="card">${[['Sudoku','24'],['Stars','9'],['Duo','6'],['Mines','11'],['All games','50']].map(([n,c],i)=>`<div class="srow" style="${i===3?'background:var(--peer)':''}">${n}<span style="display:flex;gap:10px;align-items:center;color:var(--text2)">${c}${i===3?`<span style="color:var(--accent)">${ic('check',18,2.4)}</span>`:''}</span></div>`).join('')}</div>
+    <div style="height:16px"></div><div class="btn2">Export a backup first</div><div style="height:10px"></div><div class="btn" style="background:var(--wrong);color:#fff">Delete 11 Mines games</div><div class="link">Cancel</div></div>`;
+}
+section('10 · Settings (pick A or B) and Delete games',
+  `<b>A · no Mines group (recommended):</b> Mines works without options; a hold takes about 0.4 s, like most phone games. If the hold ever feels too quick or too slow in use, the option in B can be added later. <b>B · a Mines group</b> with one option: how long to hold (Quick 0.3 s · Normal 0.4 s · Slow 0.6 s). Either way, the Backup footnote and the <b>Delete games</b> sheet now name Mines too.`,
+  [col(phone('light',settingsScr('A')),'<b>A</b> · no Mines group (recommended)'),col(phone('light',settingsScr('B')),'<b>B</b> · a Mines group'),col(phone('light',deleteSheet()),'Delete games: Mines in the list')]);
+
+// ------------------------------------------------------------------ 11 · Statistics and the fourth colour
+const C4={A:['var(--c4a)','Soft orange'],B:['var(--c4b)','Middle grey'],C:['outline','Ink outline']};
+function weekChart(opt){
+  const data=[[3,1,0,0],[4,2,1,0],[2,0,2,1],[5,1,1,3],[3,2,0,2],[1,3,2,4],[4,0,1,2],[2,1,3,5]];
+  const W=330,H=150,bw=7,gap=1.5,max=6;let s='';
+  for(let k=0;k<=3;k++){const y=H-20-k*(H-34)/3;s+=`<path d="M24 ${y}H${W}" stroke="var(--sep)"/><text x="16" y="${y+4}" font-size="10" fill="var(--text2)" text-anchor="end">${k*2}</text>`;}
+  data.forEach((d,w)=>{const x0=34+w*37;d.forEach((v,g)=>{const x=x0+g*(bw+gap),hh=v/max*(H-34),y=H-20-hh;if(!v)return;
+    if(g===3&&opt==='C')s+=`<rect x="${x+.75}" y="${y+.75}" width="${bw-1.5}" height="${hh-.75}" rx="1.5" fill="none" stroke="var(--text)" stroke-width="1.5"/>`;
+    else s+=`<rect x="${x}" y="${y}" width="${bw}" height="${hh}" rx="1.5" fill="${['var(--text)','var(--accent)','var(--g3)',C4[opt][0]][g]}"/>`;});
+    s+=`<text x="${x0+14}" y="${H-5}" font-size="10" fill="var(--text2)" text-anchor="middle">${['Nov 2','9','16','23','30','Dec 7','14','21'][w]}</text>`;});
+  return `<svg width="${W}" height="${H}">${s}</svg>`;
+}
+const dotFor=(opt)=>opt==='C'?`<span class="dot" style="background:none;box-shadow:inset 0 0 0 1.6px var(--text)"></span>`:`<span class="dot" style="background:${C4[opt][0]}"></span>`;
+function overview(opt){
+  const rows=[['var(--text)','Sudoku','24','79%','6 h 12 m','7'],['var(--accent)','Stars','9','89%','52 m','5'],['var(--g3)','Duo','6','83%','24 m','3']];
+  return `<div class="scr"><div class="lt">Statistics</div>
+    <div class="seg sm"><span class="on">Overview</span><span>Sudoku</span><span>Stars</span><span>Duo</span><span>Mines</span></div>
+    <div style="height:14px"></div>
+    <div class="card"><table class="gt"><tr><th>Game</th><th>Played</th><th>Win rate</th><th>Time</th><th>Best streak</th></tr>
+      ${rows.map(([c,n,p,w,t,b])=>`<tr><td><span class="dot" style="background:${c}"></span>${n}</td><td>${p}</td><td>${w}</td><td style="font-size:15px">${t}</td><td>${b}</td></tr>`).join('')}
+      <tr><td>${dotFor(opt)}Mines</td><td>11</td><td>64%</td><td style="font-size:15px">1 h 05 m</td><td>4</td></tr></table></div>
+    <div style="height:14px"></div>
+    <div class="card" style="padding:14px 16px 10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px;font-weight:600">Games per week</b></div>
+      <div style="display:flex;gap:12px;font-size:12px;color:var(--text2);margin:6px 0 8px">${[['var(--text)','Sudoku'],['var(--accent)','Stars'],['var(--g3)','Duo']].map(([c,n])=>`<span><span class="dot" style="background:${c};margin-right:5px"></span>${n}</span>`).join('')}<span>${dotFor(opt).replace('margin-right:8px','margin-right:5px')}Mines</span></div>
+      ${weekChart(opt)}</div>
+  </div>${topTabs('Statistics')}`;
+}
+const colCard=k=>`<div class="optcard" style="width:auto"><h4>${k} · ${C4[k][1]} ${k==='A'?'<span class="rec">(recommended)</span>':''}</h4>
+  <div style="display:flex;gap:30px">${phone('light',overview(k))}${phone('dark',overview(k))}</div>
+  <p style="max-width:800px">${{A:'A paler, softer orange (light #F5B07A, dark #A55F2C) next to Stars\' full orange. No new hue: it\'s the accent, quieter. The four bars read as dark, bright, pale and grey, which tells them apart easily, also in dark mode. Stars and Mines are both "orange-ish", so the legend matters a little more.',
+        B:'A grey between ink and Duo\'s grey (light #857F73, dark #B3AC9F). The calmest option, but three of the four games are then greys of different strength, which is harder to tell apart, especially in dark mode where ink is light.',
+        C:'Mines\' bars and dot are drawn as an ink outline instead of filled. No new colour at all and very easy to spot. Thin outlined bars look a little busier, and an outline is unusual in a chart that is otherwise all filled.'}[k]}</p></div>`;
+section('11 · Statistics: Mines\' colour (pick A, B or C)',
+  `Each game has one fixed colour wherever games are compared (Sudoku = ink, Stars = orange, Duo = grey). Mines needs a fourth, without bringing in a new bright colour. Each option is shown in the Overview (rows and the Games per week chart), light and dark. <b>A · soft orange is my recommendation.</b>`,
+  ['A','B','C'].map(colCard),'phones');
+
+function minesStats(theme){
+  const N=[['Played','11'],['Wins','7'],['Win rate','64%'],['Perfect wins','3'],['Best time','6:48','Today'],['Average time','8:12','of 4 wins'],['Current streak','4'],['Best streak','4']];
+  return `<div class="scr"><div class="lt">Statistics</div>
+    <div class="seg sm"><span>Overview</span><span>Sudoku</span><span>Stars</span><span>Duo</span><span class="on">Mines</span></div>
+    <div style="height:12px"></div><div class="seg sm"><span>Small</span><span class="on">Medium</span><span class="off">Large</span></div>
+    <div style="height:8px"></div><div class="seg sm"><span class="on">All</span><span>Standard</span><span>Paper</span></div>
+    <div style="height:14px"></div>
+    <div class="card ncard">${N.map(([k,v,u])=>`<div class="st"><div class="st-k">${k}</div><div class="st-v">${v}</div>${u?`<div style="font-size:12px;color:var(--text2);margin-top:1px">${u}</div>`:''}</div>`).join('')}</div>
+    <div style="font-size:13px;color:var(--text2);padding:14px 20px 0">…then the Solve times chart and the History, as for the other games. History rows say "Medium · Paper".</div>
+  </div>${topTabs('Statistics')}`;
+}
+section('',`<b>Mines' own page</b> is the same page as the other games', with three <b>size tabs</b> (Small · Medium · Large) in place of level tabs; sizes with no games yet are light grey. Best time, average and streaks are per size and mode.`,
+  [col(phone('light',minesStats('light')),'Mines page, Medium'),col(phone('dark',minesStats('dark')),'Mines page · dark')]);
+
+// ------------------------------------------------------------------ 12 · Hints
+const ov=SM.R.steps[ovIdx];const ovSt=playState(SM,ovIdx);const oS=ov.s;
+const a=oS.cell,b=oS.cell2,na=SM.F.num[a],nb_=SM.F.num[b];
+const need=(i)=>SM.F.num[i]-nbrs(SM.F,i).filter(j=>ovSt.flag[j]).length;
+const ra=need(a),rb=need(b),isMine=oS.mines.length>0,diff=isMine?oS.mines:oS.open;
+const nA=nbrs(SM.F,a),nB=nbrs(SM.F,b);
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const ovSteps=[
+  {text:`Look at the <b>${na}</b> and the <b>${nb_}</b> next to it.`,hl:{house:[...new Set([...nA,...nB,a,b])],key:[a,b]}},
+  {text:`The ${na} still needs <b>${plural(ra,'mine')}</b>, and it has only these ${oS.inner.length} closed cells left. So ${ra===1?'one of them is a mine':`${ra} of them are mines`}.`,hl:{house:[...nA,a],key:[a]}},
+  {text:`All of those cells also touch the ${nb_}. So the ${nb_} gets ${plural(ra,'mine')} from them${rb-ra?`, and needs <b>${rb-ra} more</b>`:', and needs <b>no more</b>'}.`,hl:{house:[...nA,...nB,a,b],key:[a,b]}},
+  {text:isMine?`The ${nb_} has only <b>${plural(diff.length,'other closed cell')}</b> left, so ${diff.length===1?'it is a mine':'they are all mines'}.`:`So the ${nb_}'s other closed ${diff.length===1?'cell is':'cells are'} <b>safe</b> to open.`,hl:{house:[...nB,a,b],key:[a,b],ghost:isMine?diff:[],open:isMine?[]:diff}},
+];
+const doneSt=()=>{const s=playState(SM,ovIdx);s.flag=s.flag.slice();if(isMine)diff.forEach(j=>s.flag[j]=3);else{const S={open:s.open.slice(),known:new Uint8Array(81)};diff.forEach(j=>openCell(SM.F,S,j));s.open=S.open;}return s;};
+const wrongSt=()=>{const s=playState(SM,ovIdx);s.flag=s.flag.slice();const wf=frontier(SM,s,closedSafe(SM,s))[0];s.flag[wf]=1;return {s,wf};};
+const WR=wrongSt();
+section('12 · Explaining hints (the Stage 9 system)',
+  `Exactly like the other games: the card takes the place of the switch and controls. The first tap on Hint is a <b>nudge</b> (where to look); <b>Show why</b> steps through the reasoning, one sentence at a time, with the board lighting up what it says (a <b>spotlight</b>, like Stars' hints: the numbers it talks about get an orange ring, the cells around them stay clear, and the rest of the board fades back); <b>Do it</b> makes the move: it <b>opens</b> the safe cells or puts the <b>flag</b>, which gets the hinted look (orange corner dot) and is locked. Cells a step will open get an <b>orange circle</b>; a mine it finds gets a <b>dashed orange flag</b>. <b>Mistakes first:</b> a wrong flag gets "Something here is wrong" with Clear it (in Paper too, but only when I ask for a hint). The example is a real step from this field: an <b>Overlap</b> (one number's closed cells lie inside another's).`,
+  [col(phone('light',game({st:ovSt,hints:1,b:{hl:ovSteps[0].hl},card:hcard({kind:'nudge',text:ovSteps[0].text})})),'Nudge: where to look'),
+   col(phone('light',game({st:ovSt,hints:1,b:{hl:ovSteps[2].hl},card:hcard({kind:'why',tech:'overlap',k:1,n:3,text:ovSteps[2].text})})),'Show why, step 2 of 3'),
+   col(phone('light',game({st:ovSt,hints:1,b:{hl:ovSteps[3].hl},card:hcard({kind:'why',tech:'overlap',k:2,n:3,text:ovSteps[3].text})})),'Show why, step 3: what to do'),
+   col(phone('light',game({st:doneSt(),hints:1,b:{}})),`After Do it: ${isMine?'the flag has the hint dot':'the safe cells are open'}`),
+   col(phone('dark',game({st:WR.s,hints:2,b:{hl:{bad:WR.wf}},card:hcard({kind:'wrong',line:'This flag isn\'t right.'})})),'Something here is wrong (a wrong flag, dark)')]);
+
+// ------------------------------------------------------------------ 13 · PC
+function pcGame(theme,big){
+  const G=big?LGW:MD,st=big?playState(LGW,Math.floor(LGW.R.steps.length*.5)):mdMid();
+  const cs=big?28:38.75;
+  const right=`<div class="wide-right" style="${big?'width:300px':''}">
+        <div class="wide-head"><div class="tb-back">${ic('chev',24,2.2)}<span>Play</span></div><div class="tb-more"><span>${ic('more',20)}</span></div></div>
+        <div class="wide-head"><span class="tb-title">${big?'Large':'Medium'} · ${big?'Standard':'Paper'}</span><div class="timer">${ic('pause',13,2.4)}<span>${big?'12:09':'4:37'}</span></div></div>
+        <div class="wide-info"><span>Hints <b>0</b></span><span>Mines left <b>${minesLeft(G,st)}</b></span>${big?'<span>Mistakes <b class="mis">1/3</b></span>':''}</div>
+        <div class="howcard">
+          <div class="hr"><span style="color:var(--text2)">${ic('mouse',20)}</span><span class="t"><b>Click</b> does what the switch says (Open)</span></div>
+          <div class="hr"><span style="color:var(--text2)">${ic('flag',20)}</span><span class="t"><b>Right-click</b> does the other (Flag)</span></div>
+          <div class="hr"><span style="color:var(--text2)">${ic('open',20)}</span><span class="t"><b>Click a number</b> whose flags are complete to open the rest</span></div>
+        </div>
+        ${lowerHtml({sw:SW,left:minesLeft(G,st),remind:''}).replace('<div class="mhint"></div>','')}
+        <div class="kbd">Arrow keys move the ring · <kbd>Enter</kbd> or <kbd>O</kbd> open · <kbd>F</kbd> flag · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint · <kbd>Space</kbd> pause</div>
+      </div>`;
+  return `<div class="pc" data-theme="${theme}"><div class="wbar"><i></i><i></i><i></i><span style="margin-left:10px">Puzzles</span></div>
+    <div class="wide-body" style="${big?'gap:36px;padding:40px 36px':''}">${mboard(G,st,{cs,ring:big?null:(()=>{for(let i=0;i<256;i++)if(st.open[i]&&MD.F.num[i]&&nbrs(MD.F,i).some(j=>!st.open[j]))return i;})()})}${right}</div></div>`;
+}
+section('13 · On the PC (wide window), mouse and keyboard',
+  `Like the other games' wide layout: the board on the left, on the right the title and timer, hints / <b>mines left</b> / mistakes, a small card on the mouse, the switch with Undo and Hint, and the keyboard line. Medium gets a 620 px board (cells ≈39 px). <b>Large is 30 wide on the PC</b> (cells 28 px, board 840 × 448) with a slightly narrower right column. No zooming is needed on the PC. <b>Mouse:</b> click = tap (what the switch says, Open by default), <b>right-click = the other action</b> (Flag), the same as a long-press; clicking a number whose flags are complete opens the rest (chord). <b>Keyboard:</b> arrow keys move a ring; <b>Enter</b> or <b>O</b> opens the ringed cell (or chords on a number), <b>F</b> puts or takes away a flag, <b>Ctrl+Z</b> undoes a flag, <b>H</b> hint (Enter / ← → / L / Esc in the card, as today), <b>Space</b> pauses.`,
+  [col(pcGame('light',false),'PC · Medium · light'),col(pcGame('dark',true),'PC · Large 30 × 16 · Standard · dark')]);
+function settingsSmall(opt){
+  return `<div class="scr"><div class="lt">Settings</div>
+    <div class="sgh" style="padding-top:4px">GENERAL</div><div class="card"><div class="srow">Theme<div class="seg" style="margin:0;width:190px"><span class="on">Phone</span><span>Light</span><span>Dark</span></div></div><div class="srow">Show timer<span class="sw"></span></div></div>
+    <div class="sgh">SUDOKU</div><div class="card"><div class="srow">Highlight same numbers<span class="sw"></span></div><div class="srow">Auto-remove notes<span class="sw"></span></div></div>
+    <div class="sgh">STARS</div><div class="card"><div class="srow">Auto-✕<span class="sw"></span></div></div>
+    ${opt==='B'?`<div class="sgh">MINES</div><div class="card" style="box-shadow:0 0 0 3px var(--accent)"><div class="srow" style="flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px 14px"><span>Hold to flag</span><div class="seg" style="margin:0"><span>Quick</span><span class="on">Normal</span><span>Slow</span></div></div></div>`:''}
+    <div class="sgh">BACKUP</div><div class="card"><div class="srow" style="font-weight:500">Export backup</div><div class="srow" style="font-weight:500">Import backup</div></div>
+  </div>${topTabs('Settings')}`;
+}
+function decide(){
+  gal.innerHTML='';
+  const notes={A:'A paler orange next to Stars\' full orange. Easy to tell apart in both light and dark.',
+    B:'A darker grey. Calm, but then three games are shades of grey.',
+    C:'An empty bar with a black edge. No new colour, but it looks busier.'};
+  gal.insertAdjacentHTML('beforeend',`<div class="dq"><h2>1 · Which colour does Mines get in Statistics?</h2>
+    <p>Each game has its own colour in Statistics: Sudoku black, Stars orange, Duo light grey. Mines needs a fourth. It shows in two places: the dot in the table and Mines' bar in "Games per week" (each game has its own bar, next to each other).</p>
+    <div class="dgrid">${['A','B','C'].map(k=>`<div class="dopt"><div class="t">${k} · ${C4[k][1].replace('Ink','Black')}${k==='A'?'<em>recommended</em>':''}</div>${phone('light',overview(k))}${phone('dark',overview(k))}<div class="n">${notes[k]}</div></div>`).join('')}</div></div>
+  <div class="dq"><h2>2 · Should Settings get a Mines group?</h2>
+    <p>In Mines you hold a cell to flag it. Should you be able to change how long that hold takes?</p>
+    <div class="dgrid"><div class="dopt"><div class="t">A · No Mines group<em>recommended</em></div>${phone('light',settingsSmall('A'))}<div class="n">Settings stay as they are. A hold always takes 0.4 seconds.</div></div>
+    <div class="dopt"><div class="t">B · A Mines group</div>${phone('light',settingsSmall('B'))}<div class="n">One new setting (orange edge): Quick 0.3 s, Normal 0.4 s or Slow 0.6 s.</div></div></div></div>`);
+}
+decide();
+}
+render();
+</script>
+</body>
+</html>
