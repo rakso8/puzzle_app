@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22 — Sudoku: orange number keys in Notes mode
+
+- While **Notes** is on, the nine numbers on the number pad are orange, so it's clear that a tap writes a note. They go back to black (white in dark mode) when Notes is off. Same on the phone and the PC.
+
 ## 2026-12-22 — Stage 10: Mines
 
 - **A fourth game, Mines** (SPEC §5A, §14.15): a Minesweeper-style game in our own look that **never needs a guess**. No levels, three sizes: **Small** 9×9 with 10 mines, **Medium** 16×16 with 40, **Large** 30×16 with 99. Paper (opening a mine ends the game) and Standard (an opened mine or a wrong flag is a mistake; three lose the game).

@@ -443,7 +443,7 @@ export function Game({ initial, settings, onExit, onFinished, onLearn }: Props) 
   );
 
   const pad = (
-    <div className="pad">
+    <div className={`pad ${notesMode ? 'note-mode' : ''}`}>
       {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) =>
         left[d] <= 0 ? (
           <div key={d} className="key gone" />

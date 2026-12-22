@@ -858,6 +858,11 @@ html.theme-anim * {
   font-weight: 300;
   color: var(--text);
   line-height: 1;
+  transition: color 0.15s ease;
+}
+/* Notes mode: the digits turn orange, so it's clear a tap writes a note */
+.pad.note-mode .key b {
+  color: var(--note-hl);
 }
 .key small {
   font-size: 10.5px;
